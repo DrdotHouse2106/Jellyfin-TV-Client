@@ -1,6 +1,7 @@
 package org.jellyfin.androidtv.auth.repository
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import org.jellyfin.androidtv.tvclient.TvClientLocalAddress
 import org.jellyfin.androidtv.util.sdk.forUser
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
+import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.clientLogApi
 import org.jellyfin.sdk.api.client.extensions.userApi
 import org.jellyfin.sdk.model.DeviceInfo
@@ -143,7 +145,7 @@ class SessionRepositoryImpl(
 		if (applied && session != null) {
 			try {
 				val user = withContext(Dispatchers.IO) {
-					userApiClient.userApi.getCurrentUser().content
+					fetchCurrentUser(authenticationStore.getServer(session.serverId)?.address)
 				}
 				userRepository.setCurrentUser(user)
 				serverRepository.setCurrentServer(server)
@@ -166,6 +168,32 @@ class SessionRepositoryImpl(
 		if (session != null) TvClientLocalAddress.recheck()
 
 		return true
+	}
+
+	/**
+	 * Jellyfin-TV-Client: Benutzer abfragen, bei Netzproblemen mehrmals – direkt nach dem Einschalten des Fernsehers
+	 * ist das WLAN oft noch nicht bereit, und die Profilwahl wurde sonst sofort wieder verworfen. Ab dem zweiten
+	 * Fehlschlag über die normale Server-Adresse statt der Heimnetz-Adresse. Abgelehnte Anmeldung (401/403) sofort.
+	 */
+	private suspend fun fetchCurrentUser(remoteAddress: String?): org.jellyfin.sdk.model.api.UserDto {
+		var last: ApiClientException? = null
+		for (attempt in 1..NETWORK_ATTEMPTS) {
+			try {
+				return userApiClient.userApi.getCurrentUser().content
+			} catch (err: ApiClientException) {
+				if (err is InvalidStatusException && (err.status == 401 || err.status == 403)) throw err
+				last = err
+				Timber.w(err, "Benutzer nicht erreichbar (Versuch %d von %d) – Netz startet evtl. noch", attempt, NETWORK_ATTEMPTS)
+				if (attempt == 2 && remoteAddress != null && userApiClient.baseUrl != remoteAddress) userApiClient.update(baseUrl = remoteAddress)
+				if (attempt < NETWORK_ATTEMPTS) delay(attempt * 1_000L)
+			}
+		}
+		throw last ?: ApiClientException("Benutzer nicht erreichbar")
+	}
+
+	private companion object {
+		/** Versuche mit 1, 2, 3, 4, 5 s Pause – zusammen etwa 15 Sekunden. */
+		const val NETWORK_ATTEMPTS = 6
 	}
 
 	private fun createLastUserSession(): Session? {

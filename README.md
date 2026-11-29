@@ -175,6 +175,10 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 - *Ursache:* Ein Fehler in der Sicherheitsprüfung von 1.44.1: Die App ließ nur Antworten von den Download-Hosts zu und lehnte damit die Antwort der GitHub-API ab, über die sie nach neuen Versionen fragt. Jede Prüfung scheiterte (in den Einstellungen „Update fehlgeschlagen“). Die kurze Umbenennung des Repos (13.–16.11.) kam noch dazu.
 - *Lösung:* Ab 1.47.1 behoben. Geräte mit 1.44.1 bis 1.47.0 einmal von Hand aktualisieren – in Downloader `https://github.com/DrdotHouse2106/Jellyfin-TV-Client/releases/latest/download/quallenkino.apk` eingeben und installieren (Einstellungen und Anmeldung bleiben erhalten). Danach aktualisiert sich die App wieder selbst. Die Fassung aus dem Amazon Appstore ist nicht betroffen.
 
+**Nach dem Einschalten Profil gewählt – kurz weg, dann wieder „Wer schaut gerade?“**
+- *Ursache (bis 1.47.7):* Direkt nach dem Einschalten des Fernsehers ist das Netz oft noch nicht bereit. Die erste Anfrage an den Server scheiterte, und die App verwarf die Profilwahl.
+- *Lösung (ab 1.47.8):* Bei Netzproblemen versucht die App es bis zu etwa 15 Sekunden lang weiter (Ladekreis), notfalls über die normale statt der Heimnetz-Adresse.
+
 **Bild friert ein, Ton läuft weiter (z. B. AV1 auf dem waipu.tv Stick)**
 - *Ursache:* Der Bild-Decoder mancher Sticks bleibt nach dem Start oder einem Sprung gelegentlich stehen, ohne Fehlermeldung; neu geladen läuft derselbe Titel.
 - *Lösung (ab 1.47.7 automatisch):* Nach 6 Sekunden ohne neues Bild lädt die App an derselben Stelle frisch. Friert es beim selben Titel noch einmal ein, wandelt der Server das Bild um.

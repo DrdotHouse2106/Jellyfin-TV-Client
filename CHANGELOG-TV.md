@@ -1,5 +1,9 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
+## 1.47.8 – 2026-11-29
+
+- **Profilwahl direkt nach dem Einschalten des Fernsehers:** Wurde gleich nach dem Start ein Profil gewählt, war das Netz (WLAN, Namensauflösung) oft noch nicht bereit – die Abfrage beim Server scheiterte, und die App zeigte sofort wieder „Wer schaut gerade?“. Jetzt versucht sie es bei Netzproblemen bis zu etwa 15 Sekunden lang weiter (Ladekreis), ab dem zweiten Versuch über die normale Server-Adresse statt der Heimnetz-Adresse. Nur eine abgelehnte Anmeldung führt sofort zurück zur Auswahl.
+
 ## 1.47.7 – 2026-11-25
 
 - **Bild friert ein, Ton läuft weiter:** Gibt der Bild-Decoder nach Start oder Sprung keine Bilder mehr aus (beobachtet bei AV1 auf Amlogic-Sticks wie dem waipu.tv 4K Stick, sporadisch, ohne Fehlermeldung), erkennt die App das jetzt nach 6 Sekunden: Sie lädt den Titel an derselben Stelle frisch (bleibt Direktwiedergabe). Friert es beim selben Titel erneut ein, lässt sie den Server das Bild umwandeln (wie in 1.47.6).
