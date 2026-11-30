@@ -6,7 +6,6 @@ import android.content.Intent
 import android.view.KeyEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jellyfin.androidtv.ui.navigation.ActivityDestinations
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.sdk.model.api.GeneralCommandType
@@ -70,9 +69,7 @@ object RemoteNavigation {
 			GeneralCommandType.GO_HOME -> navigationRepository.reset(Destinations.home, true)
 			GeneralCommandType.GO_TO_SEARCH -> navigationRepository.navigate(Destinations.search())
 			GeneralCommandType.GUIDE -> navigationRepository.navigate(Destinations.liveTvGuide)
-			GeneralCommandType.GO_TO_SETTINGS -> context.startActivity(
-				ActivityDestinations.userPreferences(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-			)
+			GeneralCommandType.GO_TO_SETTINGS -> navigationRepository.navigate(Destinations.quickSettings)
 
 			else -> Unit
 		}

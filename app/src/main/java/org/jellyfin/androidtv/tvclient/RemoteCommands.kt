@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jellyfin.androidtv.ui.navigation.ActivityDestinations
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import timber.log.Timber
@@ -44,9 +43,7 @@ object RemoteCommands {
 				"guide" -> navigationRepository.navigate(Destinations.liveTvGuide)
 				"recordings" -> navigationRepository.navigate(Destinations.liveTvRecordings)
 				"schedule" -> navigationRepository.navigate(Destinations.liveTvSchedule)
-				"settings" -> context.startActivity(
-					ActivityDestinations.userPreferences(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-				)
+				"settings" -> navigationRepository.navigate(Destinations.quickSettings)
 
 				else -> Timber.w("Unbekannter Bereich %s", value)
 			}

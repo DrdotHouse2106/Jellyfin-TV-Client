@@ -1,20 +1,23 @@
 package org.jellyfin.androidtv.ui.itemhandling
 
 import android.content.Context
-import androidx.core.content.ContextCompat
-import org.jellyfin.androidtv.R
-import org.jellyfin.androidtv.constant.ImageType
-import org.jellyfin.androidtv.util.ImageHelper
-import org.jellyfin.androidtv.util.TimeUtils
+import org.jellyfin.androidtv.util.apiclient.JellyfinImage
+import org.jellyfin.androidtv.util.apiclient.albumPrimaryImage
+import org.jellyfin.androidtv.util.apiclient.itemBackdropImages
+import org.jellyfin.androidtv.util.apiclient.itemImages
+import org.jellyfin.androidtv.util.apiclient.parentBackdropImages
+import org.jellyfin.androidtv.util.apiclient.parentImages
 import org.jellyfin.androidtv.util.apiclient.seriesPrimaryImage
+import org.jellyfin.androidtv.util.apiclient.seriesThumbImage
 import org.jellyfin.androidtv.util.getTimeFormatter
 import org.jellyfin.androidtv.util.locale
 import org.jellyfin.androidtv.util.sdk.getFullName
 import org.jellyfin.androidtv.util.sdk.getSubName
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
-import org.jellyfin.sdk.model.extensions.ticks
+import org.jellyfin.sdk.model.api.ImageType
 import java.time.format.DateTimeFormatter
+import org.jellyfin.androidtv.constant.ImageType as BaseRowImageType
 
 open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	item: BaseItemDto,
@@ -22,6 +25,7 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	staticHeight: Boolean = false,
 	selectAction: BaseRowItemSelectAction = BaseRowItemSelectAction.ShowDetails,
 	val preferSeriesPoster: Boolean = false,
+	private val showParentTitle: Boolean = false,
 	/** Jellyfin-TV-Client: Serien, Staffeln und Folgen einheitlich im Querformat (z. B. „Kürzlich hinzugefügt“). */
 	val uniformCards: Boolean = false,
 ) : BaseRowItem(
@@ -44,6 +48,7 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	override val showCardInfoOverlay
 		get() = when (baseItem?.type) {
 			BaseItemKind.FOLDER,
+			BaseItemKind.CHANNEL_FOLDER_ITEM,
 			BaseItemKind.PHOTO_ALBUM,
 			BaseItemKind.USER_VIEW,
 			BaseItemKind.COLLECTION_FOLDER,
@@ -61,33 +66,16 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	override val isFavorite get() = baseItem?.userData?.isFavorite == true
 	override val isPlayed get() = baseItem?.userData?.played == true
 
-	val childCountStr: String?
-		get() {
-			// Playlist
-			if (baseItem?.type == BaseItemKind.PLAYLIST) {
-				val childCount = baseItem.cumulativeRunTimeTicks?.ticks?.let { duration ->
-					TimeUtils.formatMillis(duration.inWholeMilliseconds)
-				}
-				if (childCount != null) return childCount
-			}
-
-			// Folder
-			if (baseItem?.isFolder == true && baseItem.type != BaseItemKind.MUSIC_ARTIST) {
-				val childCount = baseItem.childCount
-				if (childCount != null && childCount > 0) return childCount.toString()
-			}
-
-			// Default
-			return null
-		}
-
 	override fun getCardName(context: Context) = when {
 		// Jellyfin-TV-Client: einheitliche Karten – oben immer der Serienname
 		uniformCards && (baseItem?.type == BaseItemKind.EPISODE || baseItem?.type == BaseItemKind.SEASON) && baseItem.seriesName != null -> baseItem.seriesName
+		showParentTitle && baseItem?.type == BaseItemKind.SEASON && !baseItem.seriesName.isNullOrBlank() -> baseItem.seriesName
+
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.artists != null -> baseItem.artists?.joinToString(", ")
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.albumArtists != null -> baseItem.albumArtists?.joinToString(", ")
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.albumArtist != null -> baseItem.albumArtist
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.album != null -> baseItem.album
+
 		else -> baseItem?.getFullName(context)
 	}
 
@@ -138,61 +126,46 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 			"$title $timestamp"
 		}
 
+		BaseItemKind.SEASON if showParentTitle && !baseItem.seriesName.isNullOrBlank() -> baseItem.name
+		BaseItemKind.SEASON -> baseItem.getSubName(context)
+
 		else -> baseItem?.getSubName(context)
 	}
 
-	override fun getImageUrl(
-		context: Context,
-		imageHelper: ImageHelper,
-		imageType: ImageType,
-		fillWidth: Int,
-		fillHeight: Int
-	): String? {
-		val seriesPrimaryImage = baseItem?.seriesPrimaryImage
+	override fun getImage(imageType: BaseRowImageType): JellyfinImage? {
+		val primaryImage = when {
+			preferSeriesPoster && baseItem?.type == BaseItemKind.EPISODE -> baseItem.parentImages[ImageType.PRIMARY]
+				?: baseItem.seriesPrimaryImage
 
-		return when {
-			preferSeriesPoster && seriesPrimaryImage != null -> imageHelper.getImageUrl(seriesPrimaryImage, fillWidth, fillHeight)
+			preferParentThumb && baseItem?.type == BaseItemKind.EPISODE -> baseItem.parentImages[ImageType.THUMB]
+				?: baseItem.seriesThumbImage
 
-			imageType == ImageType.BANNER -> imageHelper.getBannerImageUrl(
-				requireNotNull(
-					baseItem
-				), fillWidth, fillHeight
-			)
+			baseItem?.type == BaseItemKind.SEASON -> baseItem.itemImages[ImageType.PRIMARY]
+				?: baseItem.seriesPrimaryImage
 
-			imageType == ImageType.THUMB -> imageHelper.getThumbImageUrl(
-				requireNotNull(
-					baseItem
-				), fillWidth, fillHeight
-			)
+			baseItem?.type == BaseItemKind.USER_VIEW -> baseItem.itemImages[ImageType.PRIMARY]
+				?: baseItem.parentImages[ImageType.PRIMARY]
 
-			else -> imageHelper.getPrimaryImageUrl(
-				baseItem!!,
-				preferParentThumb,
-				null,
-				fillHeight
-			)
+			baseItem?.type == BaseItemKind.PROGRAM -> baseItem.itemImages[ImageType.THUMB]
+			baseItem?.type == BaseItemKind.AUDIO -> baseItem.albumPrimaryImage
+			else -> null
+		} ?: baseItem?.itemImages[ImageType.PRIMARY]
+
+		return when (imageType) {
+			BaseRowImageType.BANNER -> baseItem?.itemImages[ImageType.BANNER] ?: primaryImage
+			// Jellyfin-TV-Client: Querformat – ohne Thumb auf Folgenbild, Hintergrundbild oder Serienbild zurückfallen
+			BaseRowImageType.THUMB -> baseItem?.itemImages[ImageType.THUMB]
+				?: (if (baseItem?.type == BaseItemKind.EPISODE) baseItem.itemImages[ImageType.PRIMARY] else null)
+				?: baseItem?.itemBackdropImages?.firstOrNull()
+				?: baseItem?.parentImages[ImageType.THUMB]
+				?: baseItem?.parentBackdropImages?.firstOrNull()
+				?: primaryImage
+			else -> primaryImage
 		}
 	}
 
-	override fun getBadgeImage(
-		context: Context,
-		imageHelper: ImageHelper,
-	) = when (baseItem?.type) {
-		BaseItemKind.LIVE_TV_PROGRAM,
-		BaseItemKind.PROGRAM -> when {
-			baseItem.seriesTimerId != null -> R.drawable.ic_record_series_red
-			baseItem.timerId != null -> R.drawable.ic_record_red
-
-			else -> null
-		}
-
-		else -> when {
-			baseItem?.criticRating != null -> when {
-				baseItem.criticRating!! > 59f -> R.drawable.ic_rt_fresh
-				else -> R.drawable.ic_rt_rotten
-			}
-
-			else -> null
-		}
-	}?.let { ContextCompat.getDrawable(context, it) }
+	override fun equals(other: Any?): Boolean {
+		if (other is BaseItemDtoBaseRowItem) return other.baseItem == baseItem
+		return super.equals(other)
+	}
 }

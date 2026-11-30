@@ -1,19 +1,36 @@
 package org.jellyfin.androidtv.tvclient
 
 import android.content.Context
-import android.graphics.drawable.InsetDrawable
-import android.util.TypedValue
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import androidx.annotation.ColorInt
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.findViewTreeCompositionContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.Row
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.findViewTreeSavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import org.jellyfin.androidtv.R
-import org.jellyfin.androidtv.ui.card.LegacyImageCardView
+import org.jellyfin.androidtv.ui.base.JellyfinTheme
+import org.jellyfin.androidtv.ui.base.Text
+import org.jellyfin.androidtv.ui.composable.item.ItemCard
+import org.jellyfin.androidtv.ui.composable.item.ItemPreview
 import org.jellyfin.androidtv.ui.home.HomeFragmentRow
 import org.jellyfin.androidtv.ui.presentation.CardPresenter
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
@@ -63,40 +80,50 @@ fun onDeviceCardClicked(context: Context, item: Any?): Boolean = when (item) {
 	else -> false
 }
 
+/** Karte für eine App oder eine Geräte-Abkürzung: Bild im Querformat, Name darunter. */
 private class DeviceCardPresenter : Presenter() {
 	override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
-		val cardView = LegacyImageCardView(parent.context, true)
-		cardView.isFocusable = true
-		cardView.isFocusableInTouchMode = true
-
-		val typedValue = TypedValue()
-		parent.context.theme.resolveAttribute(R.attr.cardViewBackground, typedValue, true)
-		@ColorInt val color = typedValue.data
-		cardView.setBackgroundColor(color)
-
-		return ViewHolder(cardView)
+		val view = ComposeView(parent.context).apply {
+			setParentCompositionContext(parent.findViewTreeCompositionContext())
+			setViewTreeLifecycleOwner(parent.findViewTreeLifecycleOwner())
+			setViewTreeSavedStateRegistryOwner(parent.findViewTreeSavedStateRegistryOwner())
+			isFocusable = true
+			isFocusableInTouchMode = true
+		}
+		return ViewHolder(view)
 	}
 
 	override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
-		val cardView = viewHolder.view as LegacyImageCardView
-		val context = cardView.context
-
-		when (item) {
-			is DeviceApps.App -> {
-				val banner = DeviceApps.hasBanner(context, item.packageName)
-				cardView.setMainImageDimensions(CARD_WIDTH, CARD_HEIGHT, if (banner) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER)
-				cardView.mainImageView.load(placeholder = DeviceApps.getImage(context, item.packageName))
-				cardView.setTitleText(item.label)
-			}
-
-			is DeviceApps.SettingsShortcut -> {
-				cardView.setMainImageDimensions(CARD_WIDTH, CARD_HEIGHT, ImageView.ScaleType.FIT_CENTER)
-				// Symbol mit Rand, damit es nicht die ganze Kachel füllt
-				val inset = (CARD_HEIGHT * ICON_INSET * context.resources.displayMetrics.density).toInt()
-				val icon = ContextCompat.getDrawable(context, item.icon)?.let { InsetDrawable(it, inset) }
-				cardView.mainImageView.load(placeholder = icon)
-				cardView.setTitleText(context.getString(item.title))
-			}
+		val view = viewHolder.view as ComposeView
+		val context = view.context
+		val (drawable, title, crop) = when (item) {
+			is DeviceApps.App -> Triple(DeviceApps.getImage(context, item.packageName), item.label, DeviceApps.hasBanner(context, item.packageName))
+			is DeviceApps.SettingsShortcut -> Triple(ContextCompat.getDrawable(context, item.icon), context.getString(item.title), false)
+			else -> return
+		}
+		val focused = mutableStateOf(view.isFocused)
+		view.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus -> focused.value = hasFocus }
+		view.setContent {
+			ItemPreview(
+				card = {
+					ItemCard(
+						image = {
+							AndroidView(
+								factory = { ImageView(it) },
+								update = {
+									it.scaleType = if (crop) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
+									it.setImageDrawable(drawable)
+								},
+								// Symbole mit Rand, damit sie nicht die ganze Kachel füllen
+								modifier = if (crop) Modifier.fillMaxSize() else Modifier.fillMaxSize(if (item is DeviceApps.App) 0.8f else 0.4f).align(Alignment.Center),
+							)
+						},
+						modifier = Modifier.size(CARD_WIDTH.dp, CARD_HEIGHT.dp)
+							.then(if (focused.value) Modifier.border(2.dp, Color.White, JellyfinTheme.shapes.medium) else Modifier),
+					)
+				},
+				title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+			)
 		}
 	}
 
@@ -105,6 +132,5 @@ private class DeviceCardPresenter : Presenter() {
 	companion object {
 		private const val CARD_WIDTH = 224
 		private const val CARD_HEIGHT = 126
-		private const val ICON_INSET = 0.3f
 	}
 }

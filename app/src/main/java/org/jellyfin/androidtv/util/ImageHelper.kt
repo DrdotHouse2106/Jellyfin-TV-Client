@@ -11,15 +11,12 @@ import org.jellyfin.androidtv.util.apiclient.itemBackdropImages
 import org.jellyfin.androidtv.util.apiclient.itemImages
 import org.jellyfin.androidtv.util.apiclient.parentBackdropImages
 import org.jellyfin.androidtv.util.apiclient.parentImages
-import org.jellyfin.androidtv.util.apiclient.primaryImage
 import org.jellyfin.androidtv.util.apiclient.seriesPrimaryImage
 import org.jellyfin.androidtv.util.apiclient.seriesThumbImage
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
-import org.jellyfin.sdk.model.api.BaseItemPerson
 import org.jellyfin.sdk.model.api.ImageType
-import org.jellyfin.sdk.model.api.UserDto
 
 class ImageHelper(
 	private val api: ApiClient,
@@ -52,15 +49,6 @@ class ImageHelper(
 	}
 
 	fun getPrimaryImageUrl(
-		item: BaseItemPerson,
-		maxHeight: Int? = null,
-	): String? = item.primaryImage?.getUrl(api, maxHeight = maxHeight)
-
-	fun getPrimaryImageUrl(
-		item: UserDto,
-	): String? = item.primaryImage?.getUrl(api)
-
-	fun getPrimaryImageUrl(
 		item: BaseItemDto,
 		width: Int? = null,
 		height: Int? = null,
@@ -74,7 +62,7 @@ class ImageHelper(
 	): String? {
 		val image = when {
 			preferParentThumb && item.type == BaseItemKind.EPISODE -> item.parentImages[ImageType.THUMB] ?: item.seriesThumbImage
-			item.type == BaseItemKind.SEASON -> item.seriesPrimaryImage
+			item.type == BaseItemKind.SEASON -> item.itemImages[ImageType.PRIMARY] ?: item.seriesPrimaryImage
 			item.type == BaseItemKind.PROGRAM && item.imageTags?.containsKey(ImageType.THUMB) == true -> item.itemImages[ImageType.THUMB]
 			item.type == BaseItemKind.AUDIO -> item.albumPrimaryImage
 			else -> null
@@ -94,26 +82,6 @@ class ImageHelper(
 		val image = item?.itemImages[ImageType.LOGO] ?: item?.parentImages[ImageType.LOGO]
 		return image?.getUrl(api, maxWidth = maxWidth)
 	}
-
-	fun getThumbImageUrl(
-		item: BaseItemDto,
-		fillWidth: Int,
-		fillHeight: Int,
-	): String? {
-		// Jellyfin-TV-Client: Querformat für die Netflix-Ansicht – ohne Thumb auf Hintergrundbild,
-		// Serienbild oder (bei Folgen) das Folgenbild zurückfallen
-		val image = item.itemImages[ImageType.THUMB]
-			?: (if (item.type == BaseItemKind.EPISODE) item.itemImages[ImageType.PRIMARY] else null)
-			?: item.itemBackdropImages.firstOrNull()
-			?: item.parentImages[ImageType.THUMB]
-			?: item.parentBackdropImages.firstOrNull()
-		return image?.getUrl(api, fillWidth = fillWidth, fillHeight = fillHeight)
-			?: getPrimaryImageUrl(item, true, fillWidth, fillHeight)
-	}
-
-	fun getBannerImageUrl(item: BaseItemDto, fillWidth: Int, fillHeight: Int): String? =
-		item.itemImages[ImageType.BANNER]?.getUrl(api, fillWidth = fillWidth, fillHeight = fillHeight)
-			?: getPrimaryImageUrl(item, true, fillWidth, fillHeight)
 
 	/**
 	 * A utility to return a URL reference to an image resource

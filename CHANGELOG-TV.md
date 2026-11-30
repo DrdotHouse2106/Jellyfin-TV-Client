@@ -1,5 +1,13 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
+## 1.48.0 – 2026-11-30
+
+- **Basis aktualisiert auf jellyfin-androidtv 0.20.1** (vorher 0.19.10). Neu von Jellyfin u. a.: komplett neue Einstellungen (als Seitenleiste über dem Bild), Spul-Vorschaubilder immer an, Schalter je Tonformat (AC3, E-AC3, DTS, TrueHD), HDR-Formate einzeln erzwingen oder abschalten, Pufferlänge wählbar, Dolby Vision Profil 7 auf bekannten Geräten, neue Karten auf Compose-Basis.
+- Alle Quallenkino-Funktionen bleiben: Netflix-Startseite, Empfehlungen, Momente, Welten, „Alle Titel durchstöbern“, automatische Ton- und HDR-Erkennung, Hänger-Rückfälle, Problemberichte, Bildschirmschoner mit Teasern (OK öffnet den Titel).
+- Die früheren Quallenkino-Punkte der alten Einstellungen (Startseiten-Zeilen, Netflix-Ansicht, 24-Stunden-Uhr, Jellyseerr-Adresse und -Schlüssel, Intro-Countdown, persönlicher Bildschirmschoner, Autostart, Fehlerhinweise) stehen jetzt in den Schnelleinstellungen. „Weitere Einstellungen …“ öffnet die neuen Jellyfin-Einstellungen.
+- Weiterhin keine automatische Anmeldung: beim Start fragt immer „Wer schaut gerade?“.
+- Mindestens Android 6 (vorher Android 5), wie in der offiziellen App.
+
 ## 1.47.8 – 2026-11-29
 
 - **Profilwahl direkt nach dem Einschalten des Fernsehers:** Wurde gleich nach dem Start ein Profil gewählt, war das Netz (WLAN, Namensauflösung) oft noch nicht bereit – die Abfrage beim Server scheiterte, und die App zeigte sofort wieder „Wer schaut gerade?“. Jetzt versucht sie es bei Netzproblemen bis zu etwa 15 Sekunden lang weiter (Ladekreis), ab dem zweiten Versuch über die normale Server-Adresse statt der Heimnetz-Adresse. Nur eine abgelehnte Anmeldung führt sofort zurück zur Auswahl.

@@ -12,6 +12,8 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,7 +59,10 @@ import org.jellyfin.androidtv.auth.repository.ServerRepository
 import org.jellyfin.androidtv.auth.repository.ServerUserRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.data.service.BackgroundService
+import org.jellyfin.androidtv.preference.TelemetryPreferences
 import org.jellyfin.androidtv.preference.UserPreferences
+import org.jellyfin.androidtv.ui.settings.compat.SettingsViewModel
+import org.koin.compose.viewmodel.koinActivityViewModel
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.composable.AsyncImage
 import org.jellyfin.androidtv.ui.base.Text
@@ -97,10 +102,13 @@ class QuickSettingsFragment : Fragment() {
 
 private class Choice<T>(val value: T, val label: String)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QuickSettings(onChooseAvatar: () -> Unit) {
 	val context = LocalContext.current
 	val prefs = koinInject<UserPreferences>()
+	val telemetry = koinInject<TelemetryPreferences>()
+	val settingsViewModel = koinActivityViewModel<SettingsViewModel>()
 	val sessionRepository = koinInject<SessionRepository>()
 	val serverRepository = koinInject<ServerRepository>()
 	val serverUserRepository = koinInject<ServerUserRepository>()
@@ -182,9 +190,6 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 		) { set(TvClientSubtitles.modePreference, it) }
 		if (TvClientSubtitles.mode() == TvClientSubtitles.SMART) Hint(stringResource(R.string.tvclient_quick_subtitles_hint))
 
-		Section(stringResource(R.string.tvclient_trickplay))
-		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[UserPreferences.trickPlayEnabled]) { set(UserPreferences.trickPlayEnabled, it) }
-
 		Section(stringResource(R.string.tvclient_subtitle_effects))
 		Choices(
 			listOf(
@@ -235,7 +240,14 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 			prefs[UserPreferences.audioBehaviour],
 		) { set(UserPreferences.audioBehaviour, it) }
 		Section(stringResource(R.string.lbl_bitstream_ac3))
-		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[UserPreferences.ac3Enabled]) { set(UserPreferences.ac3Enabled, it) }
+		Choices(
+			listOf(
+				Choice(org.jellyfin.androidtv.preference.constant.BitstreamAudioMode.AUTO, stringResource(R.string.tvclient_bitstream_dts_auto)),
+				Choice(org.jellyfin.androidtv.preference.constant.BitstreamAudioMode.ENABLE, on),
+				Choice(org.jellyfin.androidtv.preference.constant.BitstreamAudioMode.DISABLE, off),
+			),
+			prefs[UserPreferences.bitstreamAc3],
+		) { set(UserPreferences.bitstreamAc3, it) }
 		Hint(stringResource(R.string.tvclient_audio_output_hint))
 
 		Section(stringResource(R.string.tvclient_bitstream_dts))
@@ -328,6 +340,50 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 
 		Section(stringResource(R.string.tvclient_jellyseerr_title))
 		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[Jellyseerr.enabledPreference]) { set(Jellyseerr.enabledPreference, it) }
+		if (prefs[Jellyseerr.enabledPreference]) {
+			Hint(stringResource(R.string.tvclient_jellyseerr_direct))
+			Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 10.dp)) {
+				ActionChip(prefs[Jellyseerr.urlPreference].ifBlank { stringResource(R.string.tvclient_jellyseerr_url) }, R.drawable.ic_house) {
+					editText(context, R.string.tvclient_jellyseerr_url, prefs[Jellyseerr.urlPreference], context.getString(R.string.tvclient_jellyseerr_url_hint)) {
+						set(Jellyseerr.urlPreference, Jellyseerr.normalizeUrl(it))
+					}
+				}
+				ActionChip(stringResource(R.string.tvclient_jellyseerr_api_key), R.drawable.ic_settings) {
+					editText(context, R.string.tvclient_jellyseerr_api_key, prefs[Jellyseerr.apiKeyPreference], null) {
+						set(Jellyseerr.apiKeyPreference, it.trim())
+					}
+				}
+			}
+		}
+
+		// Startseite: Ansicht und Zeilen (früher unter Einstellungen → Startseite)
+		Section(stringResource(R.string.tvclient_home_hero))
+		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[HomeRow.heroPreference]) { set(HomeRow.heroPreference, it) }
+		Section(stringResource(R.string.tvclient_24h))
+		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[TimeFormat.use24HourPreference]) { set(TimeFormat.use24HourPreference, it) }
+		Section(stringResource(R.string.tvclient_home_rows))
+		FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+			HomeRow.entries.forEach { row ->
+				Chip(stringResource(row.title), selected = prefs[row.preference], icon = null) { set(row.preference, !prefs[row.preference]) }
+			}
+		}
+
+		Section(stringResource(R.string.tvclient_skip_countdown_pref))
+		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[TvClientSkip.autoSkipPreference]) { set(TvClientSkip.autoSkipPreference, it) }
+		Section(stringResource(R.string.tvclient_personal_screensaver))
+		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[PersonalScreensaver.enabledPreference]) { set(PersonalScreensaver.enabledPreference, it) }
+		if (AutoStart.supported) {
+			Section(stringResource(R.string.tvclient_autostart))
+			Choices(listOf(Choice(true, on), Choice(false, off)), prefs[AutoStart.preference]) {
+				set(AutoStart.preference, it)
+				AutoStart.sync(context)
+			}
+		}
+		Section(stringResource(R.string.tvclient_pref_client_diagnostics))
+		Choices(listOf(Choice(true, on), Choice(false, off)), telemetry[TelemetryPreferences.diagnosticsEnabled]) {
+			telemetry[TelemetryPreferences.diagnosticsEnabled] = it
+			revision++
+		}
 
 		Section(stringResource(R.string.tvclient_settings_account))
 		Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -349,7 +405,7 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 				}
 			}
 			ActionChip(stringResource(R.string.tvclient_quick_servers), R.drawable.ic_users) {
-				context.startActivity(ActivityDestinations.authPreferences(context))
+				settingsViewModel.show()
 			}
 		}
 
@@ -411,7 +467,7 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 
 		Section(stringResource(R.string.tvclient_quick_more))
 		ActionChip(stringResource(R.string.tvclient_quick_more_button), R.drawable.ic_settings) {
-			context.startActivity(ActivityDestinations.userPreferences(context))
+			settingsViewModel.show()
 		}
 
 		// Updates direkt aus den GitHub-Releases – nicht bei Installation aus einem Store (Updates kommen von dort)
@@ -436,6 +492,22 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 		Text(stringResource(R.string.tvclient_quick_tmdb), fontSize = 14.sp, color = Color(0xFF8A8F99), modifier = Modifier.padding(top = 4.dp))
 		Spacer(Modifier.height(48.dp))
 	}
+}
+
+/** Einfacher Eingabedialog für Text (Adresse, API-Schlüssel). */
+private fun editText(context: android.content.Context, title: Int, value: String, hint: String?, onSave: (String) -> Unit) {
+	val input = android.widget.EditText(context).apply {
+		setText(value)
+		setSingleLine()
+		inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+		hint?.let { this.hint = it }
+	}
+	android.app.AlertDialog.Builder(context)
+		.setTitle(title)
+		.setView(input)
+		.setPositiveButton(R.string.lbl_ok) { _, _ -> onSave(input.text.toString()) }
+		.setNegativeButton(R.string.lbl_cancel, null)
+		.show()
 }
 
 /** Eingabe der Heimadresse (klassischer Dialog, damit die Bildschirmtastatur zuverlässig erscheint). */
