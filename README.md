@@ -68,7 +68,7 @@ Alles andere ist wie in der offiziellen App: Player, Live-TV, Intro Skipper, Bed
 > English version: [README.en.md](README.en.md) · Original-README: [README.upstream.md](README.upstream.md)
 
 > [!NOTE]
-> Basis ist die offizielle App **v0.19.10** (GPL v2). Alle Rechte an der eigentlichen App liegen beim Jellyfin-Team. Die eigenen Änderungen sind mit Kommentaren „Jellyfin-TV-Client“ markiert, neue Dateien liegen in `tvclient/`. Alle Änderungen: [CHANGELOG-TV.md](CHANGELOG-TV.md).
+> Basis ist die offizielle App **v0.20.1** (GPL v2). Alle Rechte an der eigentlichen App liegen beim Jellyfin-Team. Die eigenen Änderungen sind mit Kommentaren „Jellyfin-TV-Client“ markiert, neue Dateien liegen in `tvclient/`. Alle Änderungen: [CHANGELOG-TV.md](CHANGELOG-TV.md).
 
 ## Download
 

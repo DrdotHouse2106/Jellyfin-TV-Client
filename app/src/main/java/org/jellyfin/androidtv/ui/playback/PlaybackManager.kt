@@ -111,6 +111,7 @@ class PlaybackManager(
 					allowVideoStreamCopy = options.allowVideoStreamCopy,
 					allowAudioStreamCopy = true,
 					autoOpenLiveStream = true,
+					alwaysBurnInSubtitleWhenTranscoding = options.alwaysBurnInSubtitleWhenTranscoding,
 				)
 			).content
 		}

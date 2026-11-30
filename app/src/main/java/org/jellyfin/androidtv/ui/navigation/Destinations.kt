@@ -35,109 +35,106 @@ object Destinations {
 	val home = fragmentDestination<HomeFragment>()
 	// Jellyfin-TV-Client: Filme/Serien bei Jellyseerr anfragen
 	val jellyseerr = fragmentDestination<org.jellyfin.androidtv.tvclient.JellyseerrFragment>()
-	fun jellyseerrPerson(personId: Int) = fragmentDestination<org.jellyfin.androidtv.tvclient.JellyseerrPersonFragment>(
-		org.jellyfin.androidtv.tvclient.JellyseerrPersonFragment.ARG_ID to personId,
-	)
-	fun jellyseerrDetails(type: String, tmdbId: Int) = fragmentDestination<org.jellyfin.androidtv.tvclient.JellyseerrDetailsFragment>(
-		org.jellyfin.androidtv.tvclient.JellyseerrDetailsFragment.ARG_TYPE to type,
-		org.jellyfin.androidtv.tvclient.JellyseerrDetailsFragment.ARG_ID to tmdbId,
-	)
+	fun jellyseerrPerson(personId: Int) = fragmentDestination<org.jellyfin.androidtv.tvclient.JellyseerrPersonFragment> {
+		putInt(org.jellyfin.androidtv.tvclient.JellyseerrPersonFragment.ARG_ID, personId)
+	}
+	fun jellyseerrDetails(type: String, tmdbId: Int) = fragmentDestination<org.jellyfin.androidtv.tvclient.JellyseerrDetailsFragment> {
+		putString(org.jellyfin.androidtv.tvclient.JellyseerrDetailsFragment.ARG_TYPE, type)
+		putInt(org.jellyfin.androidtv.tvclient.JellyseerrDetailsFragment.ARG_ID, tmdbId)
+	}
 	// Jellyfin-TV-Client: schlanke Einstellungen (wie webOS)
 	val quickSettings = fragmentDestination<org.jellyfin.androidtv.tvclient.QuickSettingsFragment>()
 	// Jellyfin-TV-Client: Welten (Marvel, Disney, …)
-	fun movieSeries(id: String) = fragmentDestination<org.jellyfin.androidtv.tvclient.MovieSeriesFragment>(
-		org.jellyfin.androidtv.tvclient.MovieSeriesFragment.ARG_ID to id,
-	)
+	fun movieSeries(id: String) = fragmentDestination<org.jellyfin.androidtv.tvclient.MovieSeriesFragment> {
+		putString(org.jellyfin.androidtv.tvclient.MovieSeriesFragment.ARG_ID, id)
+	}
 	// Jellyfin-TV-Client: „Alle Titel“ (Link ganz unten auf der Startseite)
 	val allTitles = fragmentDestination<org.jellyfin.androidtv.tvclient.AllTitlesFragment>()
-	fun world(key: String) = fragmentDestination<org.jellyfin.androidtv.tvclient.WorldFragment>(
-		org.jellyfin.androidtv.tvclient.WorldFragment.ARG_KEY to key,
-	)
-	fun search(query: String? = null) = fragmentDestination<SearchFragment>(
-		SearchFragment.EXTRA_QUERY to query,
-	)
+	fun world(key: String) = fragmentDestination<org.jellyfin.androidtv.tvclient.WorldFragment> {
+		putString(org.jellyfin.androidtv.tvclient.WorldFragment.ARG_KEY, key)
+	}
+	fun search(query: String? = null) = fragmentDestination<SearchFragment> {
+		putString(SearchFragment.EXTRA_QUERY, query)
+	}
 
 	// Browsing
 	// TODO only pass item id instead of complete JSON to browsing destinations
-	fun libraryBrowser(item: BaseItemDto) = fragmentDestination<BrowseGridFragment>(
-		Extras.Folder to Json.Default.encodeToString(item),
-	)
+	fun libraryBrowser(item: BaseItemDto, includeType: String? = null) =
+		fragmentDestination<BrowseGridFragment> {
+			putString(Extras.Folder, Json.encodeToString(item))
+			putString(Extras.IncludeType, includeType)
+		}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
-	fun libraryBrowser(item: BaseItemDto, includeType: String) =
-		fragmentDestination<BrowseGridFragment>(
-			Extras.Folder to Json.Default.encodeToString(item),
-			Extras.IncludeType to includeType,
-		)
+	fun librarySmartScreen(item: BaseItemDto) = fragmentDestination<BrowseViewFragment> {
+		putString(Extras.Folder, Json.encodeToString(item))
+	}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
-	fun librarySmartScreen(item: BaseItemDto) = fragmentDestination<BrowseViewFragment>(
-		Extras.Folder to Json.Default.encodeToString(item),
-	)
+	fun collectionBrowser(item: BaseItemDto) = fragmentDestination<CollectionFragment> {
+		putString(Extras.Folder, Json.encodeToString(item))
+	}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
-	fun collectionBrowser(item: BaseItemDto) = fragmentDestination<CollectionFragment>(
-		Extras.Folder to Json.Default.encodeToString(item),
-	)
-
-	// TODO only pass item id instead of complete JSON to browsing destinations
-	fun folderBrowser(item: BaseItemDto) = fragmentDestination<GenericFolderFragment>(
-		Extras.Folder to Json.Default.encodeToString(item),
-	)
+	fun folderBrowser(item: BaseItemDto) = fragmentDestination<GenericFolderFragment> {
+		putString(Extras.Folder, Json.encodeToString(item))
+	}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
 	fun libraryByGenres(item: BaseItemDto, includeType: String) =
-		fragmentDestination<ByGenreFragment>(
-			Extras.Folder to Json.Default.encodeToString(item),
-			Extras.IncludeType to includeType,
-		)
+		fragmentDestination<ByGenreFragment> {
+			putString(Extras.Folder, Json.encodeToString(item))
+			putString(Extras.IncludeType, includeType)
+		}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
 	fun libraryByLetter(item: BaseItemDto, includeType: String) =
-		fragmentDestination<ByLetterFragment>(
-			Extras.Folder to Json.Default.encodeToString(item),
-			Extras.IncludeType to includeType,
-		)
+		fragmentDestination<ByLetterFragment> {
+			putString(Extras.Folder, Json.encodeToString(item))
+			putString(Extras.IncludeType, includeType)
+		}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
 	fun librarySuggestions(item: BaseItemDto) =
-		fragmentDestination<SuggestedMoviesFragment>(
-			Extras.Folder to Json.Default.encodeToString(item),
-		)
+		fragmentDestination<SuggestedMoviesFragment> {
+			putString(Extras.Folder, Json.encodeToString(item))
+		}
 
 	// Item details
-	fun itemDetails(item: UUID) = fragmentDestination<FullDetailsFragment>(
-		"ItemId" to item.toString(),
-	)
+	fun itemDetails(item: UUID) = fragmentDestination<FullDetailsFragment> {
+		putString("ItemId", item.toString())
+	}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
 	fun channelDetails(item: UUID, channel: UUID, programInfo: BaseItemDto) =
-		fragmentDestination<FullDetailsFragment>(
-			"ItemId" to item.toString(),
-			"ChannelId" to channel.toString(),
-			"ProgramInfo" to Json.Default.encodeToString(programInfo),
-		)
+		fragmentDestination<FullDetailsFragment> {
+			putString("ItemId", item.toString())
+			putString("ChannelId", channel.toString())
+			putString("ProgramInfo", Json.encodeToString(programInfo))
+		}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
 	fun seriesTimerDetails(item: UUID, seriesTimer: SeriesTimerInfoDto) =
-		fragmentDestination<FullDetailsFragment>(
-			"ItemId" to item.toString(),
-			"SeriesTimer" to Json.Default.encodeToString(seriesTimer),
-		)
+		fragmentDestination<FullDetailsFragment> {
+			putString("ItemId", item.toString())
+			putString("SeriesTimer", Json.encodeToString(seriesTimer))
+		}
 
-	fun itemList(item: UUID) = fragmentDestination<ItemListFragment>(
-		"ItemId" to item.toString(),
-	)
+	fun itemList(item: UUID) = fragmentDestination<ItemListFragment> {
+		putString("ItemId", item.toString())
+	}
 
-	fun musicFavorites(parent: UUID) = fragmentDestination<MusicFavoritesListFragment>(
-		"ParentId" to parent.toString(),
-	)
+	fun musicFavorites(parent: UUID) = fragmentDestination<MusicFavoritesListFragment> {
+		putString("ParentId", parent.toString())
+	}
 
 	// Live TV
 	val liveTvGuide = fragmentDestination<LiveTvGuideFragment>()
 	val liveTvSchedule = fragmentDestination<BrowseScheduleFragment>()
 	val liveTvRecordings = fragmentDestination<BrowseRecordingsFragment>()
-	val liveTvSeriesRecordings = fragmentDestination<BrowseViewFragment>(Extras.IsLiveTvSeriesRecordings to true)
+	val liveTvSeriesRecordings = fragmentDestination<BrowseViewFragment> {
+		putBoolean(Extras.IsLiveTvSeriesRecordings, true)
+	}
 
 	// Playback
 	val nowPlaying = fragmentDestination<AudioNowPlayingFragment>()
@@ -147,26 +144,26 @@ object Destinations {
 		autoPlay: Boolean,
 		albumSortBy: ItemSortBy?,
 		albumSortOrder: SortOrder?,
-	) = fragmentDestination<PhotoPlayerFragment>(
-		PhotoPlayerFragment.ARGUMENT_ITEM_ID to item.toString(),
-		PhotoPlayerFragment.ARGUMENT_ALBUM_SORT_BY to albumSortBy?.serialName,
-		PhotoPlayerFragment.ARGUMENT_ALBUM_SORT_ORDER to albumSortOrder?.serialName,
-		PhotoPlayerFragment.ARGUMENT_AUTO_PLAY to autoPlay,
-	)
+	) = fragmentDestination<PhotoPlayerFragment> {
+		putString(PhotoPlayerFragment.ARGUMENT_ITEM_ID, item.toString())
+		putString(PhotoPlayerFragment.ARGUMENT_ALBUM_SORT_BY, albumSortBy?.serialName)
+		putString(PhotoPlayerFragment.ARGUMENT_ALBUM_SORT_ORDER, albumSortOrder?.serialName)
+		putBoolean(PhotoPlayerFragment.ARGUMENT_AUTO_PLAY, autoPlay)
+	}
 
-	fun videoPlayer(position: Int?) = fragmentDestination<CustomPlaybackOverlayFragment>(
-		"Position" to (position ?: 0)
-	)
+	fun videoPlayer(position: Int?) = fragmentDestination<CustomPlaybackOverlayFragment> {
+		putInt("Position", position ?: 0)
+	}
 
-	fun videoPlayerNew(position: Int?) = fragmentDestination<VideoPlayerFragment>(
-		VideoPlayerFragment.EXTRA_POSITION to position
-	)
+	fun videoPlayerNew(position: Int?) = fragmentDestination<VideoPlayerFragment> {
+		putInt(VideoPlayerFragment.EXTRA_POSITION, position ?: 0)
+	}
 
-	fun nextUp(item: UUID) = fragmentDestination<NextUpFragment>(
-		NextUpFragment.ARGUMENT_ITEM_ID to item.toString()
-	)
+	fun nextUp(item: UUID) = fragmentDestination<NextUpFragment> {
+		putString(NextUpFragment.ARGUMENT_ITEM_ID, item.toString())
+	}
 
-	fun stillWatching(item: UUID) = fragmentDestination<StillWatchingFragment>(
-		NextUpFragment.ARGUMENT_ITEM_ID to item.toString()
-	)
+	fun stillWatching(item: UUID) = fragmentDestination<StillWatchingFragment> {
+		putString(NextUpFragment.ARGUMENT_ITEM_ID, item.toString())
+	}
 }
