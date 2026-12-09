@@ -311,4 +311,9 @@
     <string name="tvclient_all_titles_sort_rating">Rating</string>
     <string name="tvclient_all_titles_count">%1$d titles</string>
     <string name="tvclient_decoder_stall">Playback was stuck – the server now converts the video.</string>
+    <string name="tvclient_decoder_memory_title">Remembered playback problems: %1$d</string>
+    <string name="tvclient_decoder_memory_hint">If playback stalls and converting the picture helps, this device remembers the kind of video (e.g. AV1 in 4K) and has the server convert such titles right away next time. After an app update it tries direct playback again.</string>
+    <string name="tvclient_decoder_memory_list">Remembered: %1$s</string>
+    <string name="tvclient_decoder_memory_forget">Forget</string>
+    <string name="tvclient_decoder_memory_forgotten">Forgotten – such titles play directly again.</string>
 </resources>

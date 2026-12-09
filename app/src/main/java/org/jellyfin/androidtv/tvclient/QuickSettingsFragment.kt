@@ -260,6 +260,22 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 		) { set(UserPreferences.hdrMode, it) }
 		Hint(stringResource(R.string.tvclient_hdr_mode_desc))
 
+		// Gerätegedächtnis für Decoder-Hänger: was gemerkt ist, und „Vergessen“
+		val decoderProblems = DecoderMemory.known(context)
+		Section(stringResource(R.string.tvclient_decoder_memory_title, decoderProblems.size))
+		if (decoderProblems.isNotEmpty()) {
+			val forgotten = stringResource(R.string.tvclient_decoder_memory_forgotten)
+			Row {
+				ActionChip(stringResource(R.string.tvclient_decoder_memory_forget), R.drawable.ic_delete) {
+					DecoderMemory.forget(context)
+					revision++
+					android.widget.Toast.makeText(context, forgotten, android.widget.Toast.LENGTH_SHORT).show()
+				}
+			}
+			Hint(stringResource(R.string.tvclient_decoder_memory_list, decoderProblems.sorted().joinToString(", ") { DecoderMemory.describe(it) }))
+		}
+		Hint(stringResource(R.string.tvclient_decoder_memory_hint))
+
 		Section(stringResource(R.string.tvclient_trailer_preview))
 		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[TrailerPreview.enabledPreference]) { set(TrailerPreview.enabledPreference, it) }
 		Section(stringResource(R.string.tvclient_trailer_preview_rows))

@@ -18,6 +18,12 @@ class PlaybackStallWatch(private val onRecover: (positionMs: Long) -> Unit) {
 	private var recoveries = 0
 	private var reported = false
 
+	/** Neuer Titel bzw. neu geladener Datenstrom: wieder ein Neuansatz frei (sonst galt der erste Hänger des Abends für alle Folgen). */
+	fun newTitle() {
+		recoveries = 0
+		reset()
+	}
+
 	/** Neue Wiedergabe bzw. nach Pause: von vorn zählen. */
 	fun reset() {
 		lastPosition = -1L

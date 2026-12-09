@@ -311,4 +311,9 @@
     <string name="tvclient_all_titles_sort_rating">Bewertung</string>
     <string name="tvclient_all_titles_count">%1$d Titel</string>
     <string name="tvclient_decoder_stall">Die Wiedergabe hing – der Server wandelt das Bild jetzt um.</string>
+    <string name="tvclient_decoder_memory_title">Gemerkte Wiedergabe-Probleme: %1$d</string>
+    <string name="tvclient_decoder_memory_hint">Hängt die Wiedergabe und hilft „Bild umwandeln“, merkt sich dieses Gerät die Art des Bildes (z. B. AV1 in 4K) und lässt solche Titel beim nächsten Mal sofort vom Server umwandeln. Nach einem App-Update probiert es wieder direkt.</string>
+    <string name="tvclient_decoder_memory_list">Gemerkt: %1$s</string>
+    <string name="tvclient_decoder_memory_forget">Vergessen</string>
+    <string name="tvclient_decoder_memory_forgotten">Vergessen – solche Titel laufen wieder direkt.</string>
 </resources>

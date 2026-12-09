@@ -512,7 +512,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         if (playbackRetries > 1) internalOptions.setEnableDirectStream(false);
         // Jellyfin-TV-Client: nach einem Decoder-Hänger das Bild vom Server neu kodieren lassen (Remux kopiert
         // denselben Datenstrom und hängt genauso)
-        if (forceVideoTranscode) {
+        // … oder gleich, wenn sich das Gerät diese Kombination (Codec, Auflösung, HDR) als Hänger gemerkt hat
+        if (forceVideoTranscode || (!isLiveTv && org.jellyfin.androidtv.tvclient.DecoderMemory.knows(mFragment.getContext(), getCurrentMediaSource()))) {
             internalOptions.setEnableDirectPlay(false);
             internalOptions.setEnableDirectStream(false);
             internalOptions.setAllowVideoStreamCopy(false);
@@ -931,20 +932,26 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private void resetPlayerErrors() {
         playbackRetries = 0;
         forceVideoTranscode = false;
+        decoderTrial = null;
     }
+
+    /** Jellyfin-TV-Client: Probelauf nach einem Decoder-Hänger – läuft die Umwandlung, merkt sich das Gerät die Kombination. */
+    @Nullable private org.jellyfin.androidtv.tvclient.DecoderMemory.Trial decoderTrial = null;
 
     /** Jellyfin-TV-Client: nach einem Decoder-Hänger für diesen Titel das Bild umwandeln lassen. */
     private boolean forceVideoTranscode = false;
 
     @Override
     public void onDecoderStall() {
-        if (forceVideoTranscode) {
-            // Hängt auch die Umwandlung: wie ein normaler Abspielfehler behandeln
+        if (forceVideoTranscode || (mFragment != null && org.jellyfin.androidtv.tvclient.DecoderMemory.knows(mFragment.getContext(), getCurrentMediaSource()))) {
+            // Hängt auch die Umwandlung: wie ein normaler Abspielfehler behandeln (und nichts merken)
+            decoderTrial = null;
             onError();
             return;
         }
         Timber.w("Decoder-Hänger – Neustart an derselben Stelle mit Umwandlung des Bildes");
         forceVideoTranscode = true;
+        decoderTrial = org.jellyfin.androidtv.tvclient.DecoderMemory.trial(getCurrentMediaSource());
         if (mFragment != null) Utils.showToast(mFragment.getContext(), mFragment.getString(R.string.tvclient_decoder_stall));
         refreshCurrentPosition();
         stop();
@@ -1325,6 +1332,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     public void onProgress() {
         refreshCurrentPosition();
         if (isPlaying()) {
+            // Jellyfin-TV-Client: Umwandlung nach einem Decoder-Hänger läuft – Kombination für dieses Gerät merken
+            if (decoderTrial != null && decoderTrial.confirm(mFragment != null ? mFragment.getContext() : null, android.os.SystemClock.elapsedRealtime())) decoderTrial = null;
             if (!spinnerOff) {
                 if (mStartPosition > 0) {
                     initialSeek(mStartPosition);

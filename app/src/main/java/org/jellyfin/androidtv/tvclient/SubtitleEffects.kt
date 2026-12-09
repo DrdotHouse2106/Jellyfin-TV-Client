@@ -18,8 +18,9 @@ object SubtitleEffects {
 	/** „Automatisch“ hat auf diesem Gerät beim Abspielen zu viele Bilder verloren – dann einfacher Text. */
 	val autoDisabledPreference = booleanPreference("pref_tvclient_subtitle_effects_auto_off", false)
 
-	/** So viele verlorene Bilder (bei laufenden Effekt-Untertiteln) gelten als „zu schwach“. */
+	/** So viele verlorene Bilder (bei laufenden Effekt-Untertiteln) innerhalb von [DROPPED_FRAMES_WINDOW_MS] gelten als „zu schwach“. */
 	const val DROPPED_FRAMES_LIMIT = 60
+	const val DROPPED_FRAMES_WINDOW_MS = 60_000L
 
 	/** Effekte für diese Wiedergabe einschalten? */
 	@JvmStatic
@@ -49,5 +50,28 @@ object SubtitleEffects {
 		if (prefs[modePreference] != Mode.AUTO || prefs[autoDisabledPreference]) return
 		prefs[autoDisabledPreference] = true
 		ClientDiagnostics.report("Untertitel-Effekte: $droppedFrames verlorene Bilder – „Automatisch“ zeigt auf diesem Gerät ab jetzt einfachen Text")
+	}
+}
+
+/**
+ * Verlorene Bilder in einem gleitenden Zeitfenster zählen (Vorgabe: je Minute). Einzelne Ruckler über einen langen
+ * Abend verteilt schalten die Effekte so nicht mehr ab – nur ein Gerät, das dauerhaft nicht hinterherkommt.
+ */
+class DroppedFrameWindow(
+	private val windowMs: Long = SubtitleEffects.DROPPED_FRAMES_WINDOW_MS,
+	private val limit: Int = SubtitleEffects.DROPPED_FRAMES_LIMIT,
+) {
+	private val events = ArrayDeque<Pair<Long, Int>>()
+
+	/** Verlorene Bilder im aktuellen Fenster. */
+	var count = 0
+		private set
+
+	/** [dropped] Bilder zum Zeitpunkt [now] (ms) verloren; true = Grenze im Fenster erreicht. */
+	fun add(dropped: Int, now: Long): Boolean {
+		events.addLast(now to dropped)
+		count += dropped
+		while (events.isNotEmpty() && now - events.first().first >= windowMs) count -= events.removeFirst().second
+		return count >= limit
 	}
 }

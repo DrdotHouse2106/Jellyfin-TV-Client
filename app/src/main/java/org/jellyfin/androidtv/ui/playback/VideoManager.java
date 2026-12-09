@@ -99,14 +99,15 @@ public class VideoManager {
         mExoPlayer = configureExoplayerBuilder(activity, assHandler).build();
         if (assHandler != null) {
             mExoPlayer.addAnalyticsListener(new AnalyticsListener() {
-                private int dropped = 0;
+                // Verlorene Bilder je Minute, nicht über die ganze Lebensdauer des Players (ein langer Serienabend
+                // sammelte sonst auch auf starken Geräten genug zusammen)
+                private final org.jellyfin.androidtv.tvclient.DroppedFrameWindow dropped = new org.jellyfin.androidtv.tvclient.DroppedFrameWindow();
 
                 @Override
                 public void onDroppedVideoFrames(@NonNull AnalyticsListener.EventTime eventTime, int droppedFrames, long elapsedMs) {
                     // Nur zählen, solange eine ASS-Spur mit Effekten läuft
                     if (assHandler == null || !assHandler.hasTracks()) return;
-                    dropped += droppedFrames;
-                    if (dropped >= SubtitleEffects.DROPPED_FRAMES_LIMIT) SubtitleEffects.disableAuto(userPreferences, dropped);
+                    if (dropped.add(droppedFrames, android.os.SystemClock.elapsedRealtime())) SubtitleEffects.disableAuto(userPreferences, dropped.getCount());
                 }
             });
         }
@@ -439,6 +440,7 @@ public class VideoManager {
                     .build();
 
                 frozenReloaded = false;
+                stallWatch.newTitle();
         if (startPositionMs > 0) mExoPlayer.setMediaItem(mediaItem, startPositionMs);
             else mExoPlayer.setMediaItem(mediaItem);
             mExoPlayer.prepare();
