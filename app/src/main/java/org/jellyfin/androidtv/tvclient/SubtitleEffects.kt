@@ -40,7 +40,7 @@ object SubtitleEffects {
 	fun handlerConfig(): io.github.peerless2012.ass.media.AssHandlerConfig =
 		io.github.peerless2012.ass.media.AssHandlerConfig(5_000, 64, 1920 * 1080)
 
-	private fun lowRam(context: Context): Boolean = runCatching {
+	internal fun lowRam(context: Context): Boolean = runCatching {
 		(context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isLowRamDevice
 	}.getOrDefault(false)
 

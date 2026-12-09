@@ -364,4 +364,7 @@
     <string name="tvclient_year_unavailable">Für %1$d gibt es noch zu wenig Gesehenes für einen Rückblick.</string>
     <string name="tvclient_year_error">Der Rückblick konnte nicht geladen werden.</string>
     <string name="tvclient_home_year_description">Nur im Dezember und Januar: dein Jahresrückblick.</string>
+    <string name="tvclient_crash_title">Quallenkino wurde mehrmals unerwartet beendet</string>
+    <string name="tvclient_crash_message">Die App ist zuletzt mehrmals kurz nach dem Start abgestürzt. Vielleicht behebt eine neuere Version das Problem.</string>
+    <string name="tvclient_crash_start">Normal starten</string>
 </resources>

@@ -87,6 +87,7 @@ class StartupActivity : FragmentActivity() {
 
 		// Jellyfin-TV-Client: Autostart-Dienst passend zur Einstellung starten
 		org.jellyfin.androidtv.tvclient.AutoStart.sync(this)
+		org.jellyfin.androidtv.tvclient.TrailerPreview.applyLowRamDefault(this)
 
 		binding = ActivityStartupBinding.inflate(layoutInflater)
 		binding.background.setContent { AppBackground() }
@@ -96,7 +97,10 @@ class StartupActivity : FragmentActivity() {
 		if (!intent.getBooleanExtra(EXTRA_HIDE_SPLASH, false)) showSplash()
 
 		// Ensure basic permissions
-		networkPermissionsRequester.launch(arrayOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE))
+		// Jellyfin-TV-Client: nach wiederholtem Absturz kurz nach dem Start zuerst die Update-Prüfung anbieten
+		org.jellyfin.androidtv.tvclient.CrashGuard.start(this) {
+			networkPermissionsRequester.launch(arrayOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE))
+		}
 	}
 
 	override fun onResume() {

@@ -41,7 +41,9 @@ object TvClientReminders {
 	private val _remembered = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 	val remembered = _remembered.asStateFlow()
 
+	@Volatile
 	private var availableFor: String? = null
+	@Volatile
 	private var available = false
 
 	private val json = Json { ignoreUnknownKeys = true }
