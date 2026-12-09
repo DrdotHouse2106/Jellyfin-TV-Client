@@ -163,6 +163,7 @@
     <string name="tvclient_update_checking">Suche nach Updates …</string>
     <string name="tvclient_update_current">Quallenkino %1$s ist aktuell.</string>
     <string name="tvclient_update_failed">Update fehlgeschlagen. Bitte später erneut versuchen.</string>
+    <string name="tvclient_update_too_old">Quallenkino %1$s braucht %2$s oder neuer. Dieses Gerät bleibt bei %3$s.</string>
     <string name="tvclient_update_available">Update verfügbar (%1$s)</string>
     <string name="tvclient_update_no_notes">Eine neue Version von Quallenkino ist verfügbar.</string>
     <string name="tvclient_update_install">Jetzt installieren</string>

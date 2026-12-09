@@ -163,6 +163,7 @@
     <string name="tvclient_update_checking">Checking for updates …</string>
     <string name="tvclient_update_current">Quallenkino %1$s is up to date.</string>
     <string name="tvclient_update_failed">Update failed. Please try again later.</string>
+    <string name="tvclient_update_too_old">Quallenkino %1$s needs %2$s or newer. This device stays on %3$s.</string>
     <string name="tvclient_update_available">Update available (%1$s)</string>
     <string name="tvclient_update_no_notes">A new version of Quallenkino is available.</string>
     <string name="tvclient_update_install">Install now</string>
