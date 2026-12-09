@@ -60,6 +60,9 @@ Angepasste Version der offiziellen **Jellyfin-App für Android TV und Fire TV** 
 - **Bildschirmschoner** mit persönlichen Empfehlungen statt Zufall (nur Ungesehenes, nichts Angefangenes – wie im Web), auf Wunsch mit **Trailern** vom Server (nur echte Trailer, keine anderen Extras); er startet nie, solange ein Video oder Trailer läuft
 - **Autostart** beim Einschalten des Geräts (bis Android 9, z. B. Fire TV Stick mit Fire OS 7; standardmäßig aus)
 - Steuerung komplett per Handy, z. B. mit [Jellyfin Remote](https://github.com/DrdotHouse2106/Quallenkino-Fernbedienung)
+- **Einschlaf-Timer** (ab 1.47.9): 15/30/45/60/90 Min. oder „Bis zum Ende der Folge“, im Player und in den Schnelleinstellungen; eine Minute vorher fragt die App nach. Dazu **„Schaust du noch?“** nach mehreren Folgen am Stück (Vorgabe 3, einstellbar bzw. abschaltbar).
+- **„Dein Kinojahr“** (ab 1.47.9, Plugin ab 12.66)*: Jahresrückblick des Profils – Stunden, Filme, Folgen, Top-Titel, Genres, Besetzung. Im Dezember und Januar als Hinweis auf der Startseite, ganzjährig in den Schnelleinstellungen.
+- **Gedächtnis für Wiedergabe-Probleme** (ab 1.47.9): Hängt der Bild-Decoder bei einer Kombination aus Codec, Auflösung und HDR, merkt sich das Gerät das und lässt solche Titel gleich vom Server umwandeln. In den Schnelleinstellungen sichtbar und löschbar; nach einem App- oder System-Update wird neu probiert.
 
 \* benötigt das Server-Plugin „Local Recommendations“ (Top 10 über alle Benutzer und Daumen ab **12.6.0**, Live-TV-Besetzung ab **12.7.1**, Begründungen ab **12.9.0**). Ohne Plugin funktioniert die App normal, nur ohne diese Zeilen.
 
@@ -110,6 +113,8 @@ Alternativ per ADB: `adb install quallenkino.apk`.
 ### Updates
 
 Quallenkino aktualisiert sich selbst – ohne App-Store. Höchstens einmal am Tag sucht die App nach einer neuen Version; ist eine da, fragt sie beim Öffnen bzw. bei der Rückkehr in die App, ob sie installiert werden soll (dieselbe Version höchstens alle 12 Stunden); Android verlangt dabei immer eine Bestätigung – ganz ohne Tastendruck geht ein Update nicht; außerdem erscheint links in der Navigation unter den Einstellungen ein grüner Download-Knopf. Von Hand geht es unter **Einstellungen → Updates → „Nach Updates suchen“**. Bei einer neuen Version erscheinen die Änderungen; „Jetzt installieren“ lädt die APK aus den GitHub-Releases, prüft Prüfsumme und Signatur und startet die Installation. Einstellungen und Anmeldung bleiben erhalten.
+
+Braucht eine neue Version ein neueres Android als das Gerät hat, bietet die App sie nicht an (ab 1.47.9; die Angabe steht als Zeile `Mindest-Android: API <n>` im Release) – das Gerät bleibt bei der letzten passenden Version. Stürzt die App zweimal hintereinander kurz nach dem Start ab, bietet schon der Startbildschirm „Nach Updates suchen“ an.
 
 Einmalig nötig: Beim ersten Update fragt Quallenkino nach der Erlaubnis **„Unbekannte Apps installieren“** (Fire TV: **„Apps unbekannter Herkunft“**) und öffnet die passende Einstellung. Danach bestätigt man jede Installation mit einem Klick – das verlangt Android.
 
@@ -170,6 +175,24 @@ Hinweise:
 ## Probleme und Lösungen
 
 Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und Lösung.
+
+**Altes Gerät (z. B. Android 5) bekommt eine neue Version nicht angeboten**
+- *Ursache:* Die neue Version verlangt ein neueres Android. Ab 1.47.9 liest das Selbst-Update die Zeile `Mindest-Android: API <n>` aus dem Release und bietet die Version dann nicht an; „Nach Updates suchen“ nennt den Grund. Versionen vor 1.47.9 kennen die Angabe nicht – sie würden die Version anbieten, und die Installation schlüge fehl.
+- *Lösung:* Nichts zu tun, das Gerät bleibt bei der letzten passenden Version. Wichtig für uns: Vor einer Version mit höherem Mindest-Android muss 1.47.9 (oder neuer) auf den alten Geräten angekommen sein.
+
+**App stürzt gleich nach dem Start ab – man kommt nicht mehr in die Einstellungen**
+- *Lösung:* Ab 1.47.9 zählt die App Abstürze in der ersten Minute. Nach dem zweiten bietet der Startbildschirm „Nach Updates suchen“ an (nicht in der Amazon-Fassung, dort aktualisiert der Store). Sonst wie bisher: neue APK über Downloader installieren.
+
+**Release-Lauf bricht ab: „Release v… gibt es schon“ oder „Version … ist nicht neuer“**
+- *Ursache:* Ab 1.47.9 überschreibt der Workflow kein vorhandenes Release mehr (früher stillschweigend) und prüft vorher Version und Änderungsprotokoll.
+- *Lösung:* `tv-client-version.txt` erhöhen, in `CHANGELOG-TV.md` einen Abschnitt `## <Version> – <Datum>` ergänzen, pushen, dann erst Tag bzw. Release-Lauf.
+
+**Actions: „Mindest-Android der APK nicht lesbar“**
+- *Ursache:* `aapt2 dump badging` nennt die Zeile `minSdkVersion:'21'`, das ältere `aapt` nannte sie `sdkVersion:'21'`. Der Workflow liest beide Schreibweisen.
+
+**Unit-Tests: `initializationError` bei `--tests '*Name'`**
+- *Ursache:* Kotest kommt mit Platzhaltern im Gradle-Filter nicht zurecht.
+- *Lösung:* Ganze Reihe laufen lassen (`./gradlew :app:testGithubDebugUnitTest`) oder die Klasse voll ausschreiben (`--tests 'org.jellyfin.androidtv.tvclient.SelfUpdateTests'`).
 
 **„Nach Updates suchen“ findet keine neue Version (1.44.1 bis 1.47.0)**
 - *Ursache:* Ein Fehler in der Sicherheitsprüfung von 1.44.1: Die App ließ nur Antworten von den Download-Hosts zu und lehnte damit die Antwort der GitHub-API ab, über die sie nach neuen Versionen fragt. Jede Prüfung scheiterte (in den Einstellungen „Update fehlgeschlagen“). Die kurze Umbenennung des Repos (13.–16.11.) kam noch dazu.
@@ -253,9 +276,12 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 
 Gebaut wird automatisch mit dem Workflow [`TV-Client / Build`](.github/workflows/tv-client-build.yaml):
 
-- **Push auf `main`** → APK als Artefakt im Workflow-Lauf (Version aus `tv-client-version.txt`).
-- **Tag `v*`** (z. B. `v1.0.1`) → zusätzlich ein GitHub-Release mit der APK.
+- **Push auf `main`** → Tests und APK als Artefakt im Workflow-Lauf (Version aus `tv-client-version.txt`). Reine Doku-Änderungen (`*.md`, Store-Texte) lösen keinen Build aus; ein neuer Push bricht den noch laufenden Build desselben Zweigs ab.
+- **Pull Request** → Tests und Debug-APK, ohne Signatur-Secrets.
+- **Tag `v*`** (z. B. `v1.0.1`) → zusätzlich ein GitHub-Release mit der APK (und das App-Bundle der Amazon-Fassung).
 - **Release ohne Tag:** Actions → „TV-Client / Build“ → *Run workflow* → Haken bei „GitHub-Release … anlegen“ → legt das Release `v{Version aus tv-client-version.txt}` an.
+
+Vor einem Release prüft der Lauf ([`tv-release-check.sh`](.github/scripts/tv-release-check.sh)): Die Version entspricht `tv-client-version.txt`, `CHANGELOG-TV.md` hat einen Abschnitt dafür, sie ist neuer als das neueste Release, und das Release gibt es noch nicht. Sonst bricht er mit einer klaren Meldung ab – ein vorhandenes Release wird nie überschrieben. In die Release-Notizen schreibt er die Zeile `Mindest-Android: API <n>` (aus der fertigen APK gelesen); das Selbst-Update richtet sich danach.
 
 ### Amazon Appstore (automatisch)
 
@@ -296,28 +322,28 @@ Ohne diese Secrets baut der Workflow nur eine Debug-APK („Quallenkino Debug“
 
 ## Update auf eine neue Version der offiziellen App
 
-Das Repository enthält die komplette Git-Historie der offiziellen App, Updates lassen sich daher einfach einspielen:
+Das Repository enthält die Git-Historie der offiziellen App, Updates lassen sich daher einspielen:
 
 ```
 git remote add upstream https://github.com/jellyfin/jellyfin-androidtv.git
 git fetch upstream --tags
-git merge v0.19.11          # gewünschte offizielle Version
-# Konflikte lösen, dann tv-client-version.txt erhöhen, CHANGELOG-TV.md ergänzen, pushen
+git merge <Tag>             # gewünschte offizielle Version, z. B. v0.20.1
+# Konflikte lösen, bauen und testen, dann tv-client-version.txt erhöhen, CHANGELOG-TV.md ergänzen, pushen
 ```
 
-Die eigenen Änderungen sind bewusst klein gehalten:
+Ein Update ist **keine Kleinigkeit mehr**: Der eigene Code liegt zwar fast ganz in eigenen Dateien (`app/src/main/java/org/jellyfin/androidtv/tvclient/`, `app/src/github/`, `app/src/amazon/`, `app/src/tvclient/res/`, `strings_localrecs.xml`, `strings_tvclient.xml`), hängt aber an vielen Stellen in Dateien der offiziellen App – markiert mit „Jellyfin-TV-Client“. Die meisten Konflikte entstehen dort:
 
-| Datei | Änderung |
+| Bereich | Dateien der offiziellen App mit eigenen Einhängepunkten |
 |---|---|
-| `app/build.gradle.kts` | Paket-ID, App-Name, Dateiname der APK |
-| `constant/HomeSectionType.kt`, `constant/QueryType.kt` | neue Zeilen-Typen |
-| `ui/itemhandling/ItemRowAdapter.java` | neue Abfrage `LocalRecommendations` |
-| `ui/home/HomeRowsFragment.kt`, `ui/home/HomeFragmentHelper.kt` | Zeilen einbauen |
-| `ui/preference/screen/HomePreferencesScreen.kt`, neu: `tvclient/HomeLayout.kt` | Startseite: feste Reihenfolge mit Ein/Aus-Schaltern |
-| neu: `LocalRecommendationsHelper.kt`, `HomeFragmentLocalRecommendationsRow.kt`, `GetLocalRecommendationsRequest.kt`, `strings_localrecs.xml` | Abfrage, Zeile, Texte (de/en) |
-| neu: `.github/workflows/tv-client-build.yaml`, `tv-client-version.txt` | Build |
-| `di/AppModule.kt`, neu: `src/tvclient/res` | Name „Quallenkino“, Symbol, Banner, Logo |
-| `data/eventhandling/SocketHandler.kt`, neu: `RemoteNavigation.kt`, `tvclient/*` | Fernsteuerung, Zeilen „Apps“ und „Gerät“ |
+| Build | `app/build.gradle.kts` (Paket-ID, Name, Fassungen `github`/`amazon`, libass), `gradle/libs.versions.toml` |
+| Startseite | `ui/home/HomeRowsFragment.kt`, `ui/home/HomeFragmentHelper.kt`, `ui/preference/screen/HomePreferencesScreen.kt`, `constant/HomeSectionType.kt`, `constant/QueryType.kt`, `ui/itemhandling/ItemRowAdapter.java` |
+| Wiedergabe | `ui/playback/PlaybackController.java`, `ui/playback/VideoManager.java`, `ui/playback/overlay/CustomPlaybackTransportControlGlue.java`, `ui/playback/stillwatching/StillWatchingFragment.kt` |
+| Start, Anmeldung, Einstellungen | `ui/startup/StartupActivity.kt`, `ui/browsing/MainActivity.kt`, `preference/UserPreferences.kt`, `di/AppModule.kt` |
+| Fernsteuerung | `data/eventhandling/SocketHandler.kt` |
+
+Die vollständige Liste liefert Git: `git diff --stat <Tag der Basis> HEAD -- app/src/main ':!app/src/main/java/org/jellyfin/androidtv/tvclient'`.
+
+Die Workflows der offiziellen App (`app-build`, `app-test`, `app-publish`, `repo-stale`, `repo-merge-conflict`) und `renovate.json` gibt es hier nicht mehr – bei einem Merge gelöscht lassen. Gebaut und getestet wird nur mit „TV-Client / Build“.
 
 ## Apps und Gerät
 
