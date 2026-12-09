@@ -147,9 +147,10 @@ jobs:
         # nicht aus den Gradle-Dateien – so stimmt die Angabe auch nach einer Umstellung von minSdk von selbst.
         id: minsdk
         run: |
+          # aapt2 nennt die Zeile minSdkVersion:'21', das ältere aapt sdkVersion:'21'
           APK="$(find app/build/outputs/apk/github -iname '*.apk' | sort | head -1)"
           AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)"
-          MINSDK="$("$AAPT" dump badging "$APK" | sed -n "s/^sdkVersion:'\([0-9][0-9]*\)'.*/\1/p" | head -1)"
+          MINSDK="$("$AAPT" dump badging "$APK" | sed -n "s/^\(minSdkVersion\|sdkVersion\):'\([0-9][0-9]*\)'.*/\2/p" | head -1)"
           if ! [[ "$MINSDK" =~ ^[0-9]+$ ]]; then echo "::error::Mindest-Android der APK nicht lesbar ($APK)"; exit 1; fi
           echo "Mindest-Android: API $MINSDK"
           echo "minsdk=$MINSDK" >> "$GITHUB_OUTPUT"
