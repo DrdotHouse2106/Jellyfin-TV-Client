@@ -1,7 +1,8 @@
-# Jellyfin-TV-Client: baut die App bei jedem Push auf main und bei jedem Tag v*.
+# Jellyfin-TV-Client: baut und testet die App bei jedem Push auf main, bei Pull Requests und bei jedem Tag v*.
 # Bei einem Tag (z. B. v1.0.0) wird zusätzlich ein GitHub-Release mit der APK angelegt.
 # Für eine signierte App müssen die Secrets KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS und
-# KEY_PASSWORD gesetzt sein (siehe README). Ohne sie entsteht nur eine Debug-APK.
+# KEY_PASSWORD gesetzt sein (siehe README). Ohne sie – und bei Pull Requests immer – entsteht nur eine Debug-APK.
+# Reine Doku-Änderungen (*.md, Store-Texte) bauen nicht; bei einem Tag gilt dieser Filter nicht.
 name: TV-Client / Build
 
 on:
@@ -10,6 +11,21 @@ on:
       - main
     tags:
       - v*
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'store/**'
+      - 'fastlane/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/FUNDING.yml'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'store/**'
+      - 'fastlane/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/FUNDING.yml'
   workflow_dispatch:
     inputs:
       release:
@@ -21,6 +37,12 @@ on:
 permissions:
   contents: read
 
+# Ein neuer Push bzw. ein neuer Stand des Pull Requests bricht den laufenden Build desselben Zweigs ab.
+# Release-Läufe (Tag oder „Release anlegen“) haben eine eigene Gruppe und werden nie abgebrochen.
+concurrency:
+  group: tv-client-build-${{ github.ref }}-${{ (startsWith(github.ref, 'refs/tags/') || inputs.release) && 'release' || 'build' }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !inputs.release }}
+
 jobs:
   build:
     name: Build
@@ -28,6 +50,7 @@ jobs:
     outputs:
       signed: ${{ steps.keystore.outputs.signed }}
       version: ${{ steps.version.outputs.version }}
+      minsdk: ${{ steps.minsdk.outputs.minsdk }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -49,6 +72,13 @@ jobs:
           fi
           echo "version=$(grep JELLYFIN_VERSION= "$GITHUB_ENV" | tail -1 | cut -d= -f2)" >> "$GITHUB_OUTPUT"
 
+      - name: Release prüfen (Version erhöht, Changelog ergänzt, noch nicht veröffentlicht)
+        # Vor dem Bauen, damit ein vergessener Schritt sofort auffällt
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/tv-release-check.sh "$JELLYFIN_VERSION"
+
       - name: Fetch libass build
         run: third_party/libass-android/fetch.sh
 
@@ -58,7 +88,8 @@ jobs:
       - name: Decode keystore
         id: keystore
         env:
-          KEYSTORE: ${{ secrets.KEYSTORE }}
+          # Bei Pull Requests nie signieren (die Secrets bleiben draußen)
+          KEYSTORE: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE || '' }}
         run: |
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/keystore.jks"
@@ -75,7 +106,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --stacktrace :app:assembleGithubRelease :app:assembleAmazonRelease :app:bundleGithubRelease
+          # Das App-Bundle (.aab) braucht nur ein Release, nicht jeder Push
+          BUNDLE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.release) && ':app:bundleGithubRelease' || '' }}
+        run: ./gradlew --stacktrace :app:assembleGithubRelease :app:assembleAmazonRelease $BUNDLE
 
       - name: Assemble debug APK
         if: steps.keystore.outputs.signed != 'true'
@@ -107,6 +140,19 @@ jobs:
           for g in missing: print(f"::error::Gegenprobe fehlgeschlagen (GitHub-APK ohne Update-Code?): {g}")
           if bad or missing: sys.exit(1)
           print("Amazon-APK ohne Selbst-Update:", *amazon)
+
+      - name: Mindest-Android der APK ermitteln
+        # Steht als Zeile „Mindest-Android: API <n>“ in den Release-Notizen. Das Selbst-Update (SelfUpdate.kt, ab 1.47.9)
+        # liest sie und bietet die Version Geräten mit älterem Android nicht an. Gelesen wird aus der fertigen APK,
+        # nicht aus den Gradle-Dateien – so stimmt die Angabe auch nach einer Umstellung von minSdk von selbst.
+        id: minsdk
+        run: |
+          APK="$(find app/build/outputs/apk/github -iname '*.apk' | sort | head -1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)"
+          MINSDK="$("$AAPT" dump badging "$APK" | sed -n "s/^sdkVersion:'\([0-9][0-9]*\)'.*/\1/p" | head -1)"
+          if ! [[ "$MINSDK" =~ ^[0-9]+$ ]]; then echo "::error::Mindest-Android der APK nicht lesbar ($APK)"; exit 1; fi
+          echo "Mindest-Android: API $MINSDK"
+          echo "minsdk=$MINSDK" >> "$GITHUB_OUTPUT"
 
       - name: Collect APKs
         run: |
@@ -149,7 +195,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           JELLYFIN_VERSION: ${{ needs.build.outputs.version }}
+          MINSDK: ${{ needs.build.outputs.minsdk }}
         run: |
           TAG="v$JELLYFIN_VERSION"
-          gh release create "$TAG" build/tv-client/* --target "$GITHUB_SHA" --title "Quallenkino $TAG" --notes "Fire TV / Android TV: quallenkino.apk (mit Selbst-Update). Für den Amazon Appstore: quallenkino-$TAG-amazon.apk (ohne Selbst-Update). Änderungen siehe CHANGELOG-TV.md." \
-            || gh release upload "$TAG" build/tv-client/* --clobber
+          # Ein bestehendes Release nie überschreiben: Geräte, die sich Prüfsumme und Größe der APK schon gemerkt
+          # haben, könnten die ersetzte Datei nicht mehr installieren. Stattdessen die Version erhöhen.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG gibt es schon – es wird nicht überschrieben. tv-client-version.txt erhöhen, CHANGELOG-TV.md ergänzen und neu veröffentlichen."
+            exit 1
+          fi
+          # Die Zeile „Mindest-Android: API <n>“ wertet das Selbst-Update aus (SelfUpdate.kt) – Form nicht ändern
+          printf '%s\n\n%s\n' \
+            "Fire TV / Android TV: quallenkino.apk (mit Selbst-Update). Für den Amazon Appstore: quallenkino-$TAG-amazon.apk (ohne Selbst-Update). Änderungen siehe CHANGELOG-TV.md." \
+            "Mindest-Android: API $MINSDK" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" build/tv-client/* --target "$GITHUB_SHA" --title "Quallenkino $TAG" --notes-file "$RUNNER_TEMP/notes.md"
