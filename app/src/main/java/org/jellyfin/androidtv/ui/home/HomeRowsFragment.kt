@@ -148,6 +148,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 						when (homeRow) {
 							HomeRow.RESUME -> listOf(helper.loadResumeVideo())
 							HomeRow.NEXT_UP -> listOf(helper.loadNextUp())
+							HomeRow.YEAR_REVIEW -> listOfNotNull(org.jellyfin.androidtv.tvclient.YearReview.homeRow())
 							HomeRow.SEASONAL -> listOfNotNull(org.jellyfin.androidtv.tvclient.TvClientSections.seasonalRow())
 							HomeRow.MOMENTS -> org.jellyfin.androidtv.tvclient.TvClientSections.momentRows()
 							HomeRow.MOVIE_SERIES -> listOfNotNull(org.jellyfin.androidtv.tvclient.TvClientSections.movieSeriesRow(getString(org.jellyfin.androidtv.R.string.tvclient_home_movie_series)))
@@ -213,6 +214,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			registerListener { _, item, _, _ -> onDeviceCardClicked(requireContext(), item) }
 			registerListener { _, item, _, _ -> onWorldClicked(item) }
 			registerListener { _, item, _, _ -> org.jellyfin.androidtv.tvclient.onAllTitlesClicked(item) }
+			registerListener { _, item, _, _ -> org.jellyfin.androidtv.tvclient.onYearReviewClicked(item) }
 			registerListener { _, item, _, _ -> org.jellyfin.androidtv.tvclient.onMovieSeriesClicked(item) }
 			registerListener { _, item, _, _ -> org.jellyfin.androidtv.tvclient.onUpcomingClicked(requireContext(), item) }
 			registerListener { _, item, _, _ -> org.jellyfin.androidtv.tvclient.onDiscoverClicked(requireContext(), item) }

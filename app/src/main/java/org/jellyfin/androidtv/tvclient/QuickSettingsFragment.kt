@@ -137,6 +137,9 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 	// Verhaltenssignale für Empfehlungen (Plugin ab 12.36): eigener Stand
 	var behavior by remember { mutableStateOf<TvClientBehavior.Me?>(null) }
 	LaunchedEffect(Unit) { behavior = TvClientBehavior.me() }
+	// „Dein Kinojahr“ nur, wenn das Plugin es meldet (ab 12.66)
+	var yearReview by remember { mutableStateOf(false) }
+	LaunchedEffect(Unit) { yearReview = TvClientSections.config().yearInReview }
 	var laterList by remember { mutableStateOf<List<TvClientBillboard.Later>?>(null) }
 	LaunchedEffect(Unit) { laterList = TvClientBillboard.laterList() }
 	LaunchedEffect(Unit) {
@@ -311,6 +314,15 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 			Hint(stringResource(R.string.tvclient_decoder_memory_list, decoderProblems.sorted().joinToString(", ") { DecoderMemory.describe(it) }))
 		}
 		Hint(stringResource(R.string.tvclient_decoder_memory_hint))
+
+		if (yearReview) {
+			Section(stringResource(R.string.tvclient_year_menu))
+			Row {
+				ActionChip(stringResource(R.string.tvclient_year_view), R.drawable.ic_time) {
+					org.koin.java.KoinJavaComponent.get<org.jellyfin.androidtv.ui.navigation.NavigationRepository>(org.jellyfin.androidtv.ui.navigation.NavigationRepository::class.java).navigate(YearReview.destination)
+				}
+			}
+		}
 
 		Section(stringResource(R.string.tvclient_trailer_preview))
 		Choices(listOf(Choice(true, on), Choice(false, off)), prefs[TrailerPreview.enabledPreference]) { set(TrailerPreview.enabledPreference, it) }

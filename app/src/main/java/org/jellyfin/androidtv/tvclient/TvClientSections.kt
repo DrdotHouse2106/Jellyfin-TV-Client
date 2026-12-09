@@ -49,6 +49,8 @@ object TvClientSections {
 		val seriesTitle: String? = null,
 		val liveTvTitle: String? = null,
 		val liveTvRow: Boolean = true,
+		/** „Dein Kinojahr“ (Plugin ab 12.66). */
+		val yearInReview: Boolean = false,
 	)
 
 	/** Begründung je Titel („Weiter mit Teil 3“, „4 Teile“): Id ohne Bindestriche → Text, für den Infobereich. */
@@ -320,6 +322,7 @@ object TvClientSections {
 				seriesTitle = obj.text("SeriesTitle"),
 				liveTvTitle = obj.text("LiveTvTitle"),
 				liveTvRow = (obj["LiveTvRow"] as? JsonPrimitive)?.booleanOrNull != false,
+				yearInReview = (obj["YearInReview"] as? JsonPrimitive)?.booleanOrNull == true,
 			)
 		}.onSuccess {
 			config = it
