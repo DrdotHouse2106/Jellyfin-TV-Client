@@ -60,7 +60,8 @@ import org.koin.compose.koinInject
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
-val TIMEOUT_IN_MS = 10.seconds.inWholeMilliseconds.toInt()
+// Jellyfin-TV-Client: 30 statt 10 Sekunden – wer eingenickt ist oder die Fernbedienung sucht, braucht etwas länger
+val TIMEOUT_IN_MS = 30.seconds.inWholeMilliseconds.toInt()
 
 @Composable
 fun StillWatchingScreen(

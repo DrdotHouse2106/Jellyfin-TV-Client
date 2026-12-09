@@ -169,6 +169,43 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 		@Suppress("UNUSED_EXPRESSION") revision
 		Text(stringResource(R.string.lbl_settings), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
 
+		// Einschlaf-Timer: dieselben Stufen wie im Player und in der Fernbedienung
+		val sleep by SleepTimer.state.collectAsState()
+		var sleepNow by remember { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
+		LaunchedEffect(sleep) {
+			while (sleep != null) {
+				sleepNow = android.os.SystemClock.elapsedRealtime()
+				delay(15_000)
+			}
+		}
+		Section(stringResource(R.string.tvclient_sleep_title))
+		Choices(
+			listOf(Choice(0, off)) + SleepTimer.MINUTES.map { Choice(it, minuteLabel.format(it.toString())) },
+			sleep?.choice ?: 0,
+			firstFocus = first,
+		) { SleepTimer.set(it) }
+		Row(modifier = Modifier.padding(top = 10.dp)) {
+			Chip(stringResource(R.string.tvclient_sleep_end_of_episode), selected = sleep?.choice == SleepTimer.END_OF_EPISODE, icon = null) {
+				SleepTimer.set(if (sleep?.choice == SleepTimer.END_OF_EPISODE) 0 else SleepTimer.END_OF_EPISODE)
+			}
+		}
+		Hint(
+			sleep?.let { timer ->
+				if (timer.choice == SleepTimer.END_OF_EPISODE) stringResource(R.string.tvclient_sleep_hint_end)
+				else stringResource(R.string.tvclient_sleep_remaining, SleepTimer.remainingMinutes(timer.endsAt, sleepNow))
+			} ?: stringResource(R.string.tvclient_sleep_hint)
+		)
+
+		// „Schaust du noch?“ der App (Still Watching): Anzahl der Folgen ohne Tastendruck, oder aus
+		Section(stringResource(R.string.tvclient_still_watching_title))
+		Choices(
+			org.jellyfin.androidtv.preference.constant.StillWatchingBehavior.entries
+				.sortedBy { if (it.enabled) it.episodeCount else 0 }
+				.map { Choice(it, if (it.enabled) stringResource(R.string.tvclient_still_watching_episodes, it.episodeCount) else off) },
+			prefs[UserPreferences.stillWatchingBehavior],
+		) { set(UserPreferences.stillWatchingBehavior, it) }
+		Hint(stringResource(R.string.tvclient_still_watching_hint))
+
 		Section(stringResource(R.string.tvclient_quick_subtitles))
 		Choices(
 			listOf(
@@ -178,7 +215,6 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 				Choice(TvClientSubtitles.SERVER, stringResource(R.string.tvclient_quick_subtitles_server)),
 			),
 			TvClientSubtitles.mode(),
-			firstFocus = first,
 		) { set(TvClientSubtitles.modePreference, it) }
 		if (TvClientSubtitles.mode() == TvClientSubtitles.SMART) Hint(stringResource(R.string.tvclient_quick_subtitles_hint))
 

@@ -316,4 +316,16 @@
     <string name="tvclient_decoder_memory_list">Remembered: %1$s</string>
     <string name="tvclient_decoder_memory_forget">Forget</string>
     <string name="tvclient_decoder_memory_forgotten">Forgotten – such titles play directly again.</string>
+    <string name="tvclient_sleep_title">Sleep timer</string>
+    <string name="tvclient_sleep_end_of_episode">Until the end of the episode</string>
+    <string name="tvclient_sleep_remaining">%1$d min left</string>
+    <string name="tvclient_sleep_hint">Pauses playback after the chosen time. One minute before, a notice with “Keep watching” appears. In the player the timer is among the additional buttons.</string>
+    <string name="tvclient_sleep_hint_end">The current episode plays to the end, then nothing else starts.</string>
+    <string name="tvclient_sleep_warning">Playback will pause in one minute.</string>
+    <string name="tvclient_sleep_continue">Keep watching</string>
+    <string name="tvclient_sleep_pause_now">Pause now</string>
+    <string name="tvclient_sleep_paused">Sleep timer: playback paused.</string>
+    <string name="tvclient_still_watching_title">Are you still watching?</string>
+    <string name="tvclient_still_watching_episodes">%1$d episodes</string>
+    <string name="tvclient_still_watching_hint">When episodes play automatically, asks after this many episodes without a key press (after 60 to 240 minutes for long episodes) whether anyone is still watching. Without an answer, playback ends after 30 seconds.</string>
 </resources>

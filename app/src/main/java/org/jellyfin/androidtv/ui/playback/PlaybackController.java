@@ -1228,6 +1228,12 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         stop();
         resetPlayerErrors();
 
+        // Jellyfin-TV-Client: Einschlaf-Timer „Bis zum Ende der Folge“ – nichts Weiteres starten
+        if (org.jellyfin.androidtv.tvclient.SleepTimer.consumeEndOfEpisode()) {
+            endPlayback(true);
+            return;
+        }
+
         BaseItemDto nextItem = getNextItem();
         BaseItemDto curItem = getCurrentlyPlayingItem();
         if (nextItem == null || curItem == null) {

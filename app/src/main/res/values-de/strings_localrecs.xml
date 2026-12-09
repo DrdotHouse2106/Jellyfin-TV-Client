@@ -316,4 +316,16 @@
     <string name="tvclient_decoder_memory_list">Gemerkt: %1$s</string>
     <string name="tvclient_decoder_memory_forget">Vergessen</string>
     <string name="tvclient_decoder_memory_forgotten">Vergessen – solche Titel laufen wieder direkt.</string>
+    <string name="tvclient_sleep_title">Einschlaf-Timer</string>
+    <string name="tvclient_sleep_end_of_episode">Bis zum Ende der Folge</string>
+    <string name="tvclient_sleep_remaining">noch %1$d Min.</string>
+    <string name="tvclient_sleep_hint">Hält die Wiedergabe nach der gewählten Zeit an. Eine Minute vorher erscheint ein Hinweis mit „Weiterschauen“. Im Player steht der Timer bei den weiteren Knöpfen.</string>
+    <string name="tvclient_sleep_hint_end">Die laufende Folge spielt zu Ende, danach startet keine weitere.</string>
+    <string name="tvclient_sleep_warning">Die Wiedergabe hält in einer Minute an.</string>
+    <string name="tvclient_sleep_continue">Weiterschauen</string>
+    <string name="tvclient_sleep_pause_now">Jetzt anhalten</string>
+    <string name="tvclient_sleep_paused">Einschlaf-Timer: Wiedergabe angehalten.</string>
+    <string name="tvclient_still_watching_title">Schaust du noch?</string>
+    <string name="tvclient_still_watching_episodes">%1$d Folgen</string>
+    <string name="tvclient_still_watching_hint">Fragt beim automatischen Weiterspielen nach so vielen Folgen ohne Tastendruck (bei langen Folgen nach 60 bis 240 Minuten), ob noch jemand schaut. Ohne Antwort endet die Wiedergabe nach 30 Sekunden.</string>
 </resources>

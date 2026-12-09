@@ -91,7 +91,8 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 		/**
 		 * Enable still watching
 		 */
-		var stillWatchingBehavior = enumPreference("enable_still_watching", StillWatchingBehavior.DISABLED)
+		// Jellyfin-TV-Client: „Schaust du noch?“ ab Werk an (3 Folgen bzw. 90 Minuten), abschaltbar in den Schnelleinstellungen
+		var stillWatchingBehavior = enumPreference("enable_still_watching", StillWatchingBehavior.DEFAULT)
 
 		/* Playback - Video */
 		/**
