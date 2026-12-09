@@ -1,5 +1,19 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
+## 1.47.9 – 2026-12-09
+
+- **Einschlaf-Timer:** 15, 30, 45, 60 oder 90 Minuten bzw. „Bis zum Ende der Folge“ – im Player (neuer Knopf in der zweiten Reihe) und in den Schnelleinstellungen, dieselben Stufen wie in der Fernbedienung. Eine Minute vor Ablauf fragt die App nach („Weiterschauen“ / „Jetzt anhalten“); ohne Antwort hält sie die Wiedergabe an.
+- **„Schaust du noch?“:** Die Rückfrage nach mehreren Folgen am Stück gab es schon, sie war aber aus und nur im alten Einstellungsmenü zu finden. Jetzt steht sie in den Schnelleinstellungen (Aus, 2, 3, 5 oder 8 Folgen), ist **als Vorgabe an (3 Folgen)** und wartet 30 statt 10 Sekunden auf eine Antwort. Wer sie nicht möchte: Schnelleinstellungen → „Schaust du noch?“ → Aus.
+- **„Dein Kinojahr“** (Plugin Local Recommendations ab 12.66): Jahresrückblick des Profils – Stunden, Filme, Folgen, Serien, Top-Titel, Genres, Besetzung, stärkster Monat. Im Dezember und Januar als Zeile auf der Startseite (nach „Als Nächstes“, abschaltbar unter Einstellungen → Startseite), ganzjährig in den Schnelleinstellungen. Aufbau und Wortlaut wie in der Web-Fassung.
+- **Gedächtnis für Wiedergabe-Probleme:** Hängt der Bild-Decoder bei einem Titel und läuft der Titel erst mit Umwandlung durch den Server mindestens 30 Sekunden, merkt sich das Gerät die Kombination aus Codec, Auflösung, HDR und Farbtiefe. Solche Titel lässt es künftig gleich umwandeln, statt wieder erst zu hängen. In den Schnelleinstellungen: „Gemerkte Wiedergabe-Probleme: N“ mit „Vergessen“. Nach einem App- oder System-Update wird neu probiert. Der Zähler für „frisch laden“ gilt jetzt je Titel statt für die ganze Sitzung.
+- **Selbst-Update, Vorbereitung auf Versionen mit höherem Mindest-Android:** Die App liest die Zeile `Mindest-Android: API <n>` aus dem Release und bietet eine Version, die auf dem Gerät nicht laufen würde, nicht an („Nach Updates suchen“ nennt den Grund). Releases ohne die Angabe werden wie bisher behandelt.
+- **Selbst-Update:** Nur eine gelungene Prüfung zählt für „einmal am Tag“. Nach einem Fehlschlag (kein Netz) versucht die App es nach 30 Minuten wieder und behält die zuletzt gefundene Version.
+- **Ausweg nach Absturz:** Stürzt die App zweimal hintereinander in der ersten Minute ab, bietet der Startbildschirm „Nach Updates suchen“ an (nicht in der Amazon-Fassung).
+- **Untertitel-Effekte:** Ausgelassene Bilder werden je Minute gezählt statt über die ganze Laufzeit – ein langer Film schaltet die Effekte nicht mehr nur wegen seiner Länge ab.
+- **Welten:** Ein fehlgeschlagenes Laden (Netzproblem beim Start) wird nicht mehr zehn Minuten gemerkt.
+- **Trailer-Vorschau:** Auf Geräten mit wenig Arbeitsspeicher als Vorgabe aus, solange dort nichts gewählt wurde (Einstellung bleibt).
+- **Build:** Der Workflow läuft auch bei Pull Requests, baut bei reinen Doku-Änderungen nicht, überschreibt kein vorhandenes Release mehr und prüft vor einem Release Version und Änderungsprotokoll. Ungenutzte Workflows der offiziellen App und `renovate.json` entfernt.
+
 ## 1.47.8 – 2026-11-29
 
 - **Profilwahl direkt nach dem Einschalten des Fernsehers:** Wurde gleich nach dem Start ein Profil gewählt, war das Netz (WLAN, Namensauflösung) oft noch nicht bereit – die Abfrage beim Server scheiterte, und die App zeigte sofort wieder „Wer schaut gerade?“. Jetzt versucht sie es bei Netzproblemen bis zu etwa 15 Sekunden lang weiter (Ladekreis), ab dem zweiten Versuch über die normale Server-Adresse statt der Heimnetz-Adresse. Nur eine abgelehnte Anmeldung führt sofort zurück zur Auswahl.
