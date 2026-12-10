@@ -9,6 +9,7 @@
 - **Selbst-Update, Vorbereitung auf Versionen mit höherem Mindest-Android:** Die App liest die Zeile `Mindest-Android: API <n>` aus dem Release und bietet eine Version, die auf dem Gerät nicht laufen würde, nicht an („Nach Updates suchen“ nennt den Grund). Releases ohne die Angabe werden wie bisher behandelt.
 - **Selbst-Update:** Nur eine gelungene Prüfung zählt für „einmal am Tag“. Nach einem Fehlschlag (kein Netz) versucht die App es nach 30 Minuten wieder und behält die zuletzt gefundene Version.
 - **Ausweg nach Absturz:** Stürzt die App zweimal hintereinander in der ersten Minute ab, bietet der Startbildschirm „Nach Updates suchen“ an (nicht in der Amazon-Fassung).
+- **Falsche Tonspur beim Start (Direktwiedergabe):** Ist in der Datei eine andere Sprache als „Standard“ markiert (z. B. Japanisch bei Anime), zeigte die App die gewünschte Sprache (z. B. Deutsch) als gewählt an, abgespielt wurde aber die Standard-Spur. Erst ein Wechsel hin und zurück half. Jetzt vergleicht die App beim Start mit der Spur, die der Player wirklich spielt, und schaltet um.
 - **Untertitel-Effekte:** Ausgelassene Bilder werden je Minute gezählt statt über die ganze Laufzeit – ein langer Film schaltet die Effekte nicht mehr nur wegen seiner Länge ab.
 - **Welten:** Ein fehlgeschlagenes Laden (Netzproblem beim Start) wird nicht mehr zehn Minuten gemerkt.
 - **Trailer-Vorschau:** Auf Geräten mit wenig Arbeitsspeicher als Vorgabe aus, solange dort nichts gewählt wurde (Einstellung bleibt).

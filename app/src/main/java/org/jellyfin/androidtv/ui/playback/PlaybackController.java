@@ -824,7 +824,13 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             );
         }
 
-        int currAudioIndex = getAudioStreamIndex();
+        // Jellyfin-TV-Client: bei Direktwiedergabe die Spur nehmen, die ExoPlayer wirklich spielt. mCurrentOptions
+        // enthält beim Start schon die gewünschte Spur – sonst bliebe ExoPlayer auf der default-Spur der Datei
+        // (z. B. Japanisch), während „Deutsch“ als gewählt angezeigt wird.
+        int currAudioIndex = -1;
+        if (!isTranscoding() && hasInitializedVideoManager())
+            currAudioIndex = mVideoManager.getExoPlayerTrack(MediaStreamType.AUDIO, currentMediaSource.getMediaStreams());
+        if (currAudioIndex < 0) currAudioIndex = getAudioStreamIndex();
         Timber.i("trying to switch audio stream from %s to %s", currAudioIndex, index);
         if (currAudioIndex == index) {
             Timber.d("skipping setting audio stream, already set to requested index %s", index);
