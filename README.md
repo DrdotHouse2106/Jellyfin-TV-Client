@@ -181,8 +181,8 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 - *Lösung:* Nichts zu tun, das Gerät bleibt bei der letzten passenden Version. Wichtig für uns: Vor einer Version mit höherem Mindest-Android muss 1.47.9 (oder neuer) auf den alten Geräten angekommen sein.
 
 **Angezeigt wird „Deutsch“, zu hören ist eine andere Sprache (z. B. Japanisch)**
-- *Ursache:* Die Datei markiert eine andere Tonspur als „Standard“. Bis 1.47.8 setzte die App die gewünschte Spur bei Direktwiedergabe nur in der Anzeige, der Player blieb auf der Standard-Spur.
-- *Lösung:* Ab 1.47.9 behoben. Mit älteren Versionen: im Player einmal eine andere Sprache und wieder zurück wählen.
+- *Ursache:* Die Datei markiert eine andere Tonspur als „Standard“. Bis 1.47.9 setzte die App die gewünschte Spur bei Direktwiedergabe nur in der Anzeige, der Player blieb auf der Standard-Spur.
+- *Lösung:* Ab 1.47.10 behoben. Mit älteren Versionen: im Player einmal eine andere Sprache und wieder zurück wählen.
 
 **App stürzt gleich nach dem Start ab – man kommt nicht mehr in die Einstellungen**
 - *Lösung:* Ab 1.47.9 zählt die App Abstürze in der ersten Minute. Nach dem zweiten bietet der Startbildschirm „Nach Updates suchen“ an (nicht in der Amazon-Fassung, dort aktualisiert der Store). Sonst wie bisher: neue APK über Downloader installieren.
