@@ -61,6 +61,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private final static long PROGRESS_REPORTING_INTERVAL = TimeUtils.secondsToMillis(3);
     // Frequency to report paused state
     private static final long PROGRESS_REPORTING_PAUSE_INTERVAL = TimeUtils.secondsToMillis(15);
+    // Jellyfin-TV-Client: so lange darf eine Pause höchstens dauern, dann wird die Wiedergabe beendet
+    private static final long PAUSE_LIMIT = TimeUtils.secondsToMillis(30 * 60);
+    private long mPausedSince;
 
     private Lazy<PlaybackManager> playbackManager = inject(PlaybackManager.class);
     private Lazy<UserPreferences> userPreferences = inject(UserPreferences.class);
@@ -898,6 +901,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             return;
         }
         mPlaybackState = PlaybackState.PAUSED;
+        mPausedSince = android.os.SystemClock.elapsedRealtime();
         if (hasInitializedVideoManager()) mVideoManager.pause();
         if (mFragment != null) {
             mFragment.setFadingEnabled(false);
@@ -1219,6 +1223,13 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
                 if (mPlaybackState != PlaybackState.PAUSED) {
                     // Playback is not paused anymore, stop reporting
+                    return;
+                }
+                // Jellyfin-TV-Client: lange Pause beenden. elapsedRealtime zählt auch die Zeit im Standby mit –
+                // der Leerlauf-Timer der App läuft dort nicht weiter, die Sitzung blieb so stundenlang offen
+                if (android.os.SystemClock.elapsedRealtime() - mPausedSince >= PAUSE_LIMIT) {
+                    Timber.i("Pause länger als %s ms, Wiedergabe wird beendet", PAUSE_LIMIT);
+                    endPlayback(true);
                     return;
                 }
                 refreshCurrentPosition();
