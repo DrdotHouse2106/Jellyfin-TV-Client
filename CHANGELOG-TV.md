@@ -3,6 +3,7 @@
 ## 1.47.10 – 2026-12-10
 
 - **Falsche Tonspur beim Start (Direktwiedergabe):** Ist in der Datei eine andere Sprache als „Standard“ markiert (z. B. Japanisch bei Anime), zeigte die App die gewünschte Sprache (z. B. Deutsch) als gewählt an, abgespielt wurde aber die Standard-Spur. Erst ein Wechsel hin und zurück half. Jetzt vergleicht die App beim Start mit der Spur, die der Player wirklich spielt, und schaltet um.
+- **Pause blieb stundenlang offen:** Ging der Stick bei pausierter Wiedergabe in den Standby (z. B. Fernseher aus), lief die 30-Minuten-Grenze für Pausen nicht weiter. Jellyfin und die Handy-Apps zeigten die Folge stundenlang als „läuft, pausiert“. Jetzt zählt die Pause auch im Standby, nach 30 Minuten wird die Wiedergabe beendet und der Fortschritt gespeichert.
 
 ## 1.47.9 – 2026-12-09
 

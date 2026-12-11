@@ -184,6 +184,10 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 - *Ursache:* Die Datei markiert eine andere Tonspur als „Standard“. Bis 1.47.9 setzte die App die gewünschte Spur bei Direktwiedergabe nur in der Anzeige, der Player blieb auf der Standard-Spur.
 - *Lösung:* Ab 1.47.10 behoben. Mit älteren Versionen: im Player einmal eine andere Sprache und wieder zurück wählen.
 
+**Eine pausierte Folge wird in Jellyfin stundenlang als „läuft“ angezeigt**
+- *Ursache:* Der Stick ging bei pausierter Wiedergabe in den Standby (z. B. Fernseher aus). Bis 1.47.9 lief die 30-Minuten-Grenze für Pausen dort nicht weiter, die App meldete die Pause weiter an den Server.
+- *Lösung:* Ab 1.47.10 behoben: Nach 30 Minuten Pause, auch im Standby, endet die Wiedergabe, der Fortschritt bleibt gespeichert. Mit älteren Versionen: die App am Stick einmal öffnen und die Wiedergabe beenden.
+
 **App stürzt gleich nach dem Start ab – man kommt nicht mehr in die Einstellungen**
 - *Lösung:* Ab 1.47.9 zählt die App Abstürze in der ersten Minute. Nach dem zweiten bietet der Startbildschirm „Nach Updates suchen“ an (nicht in der Amazon-Fassung, dort aktualisiert der Store). Sonst wie bisher: neue APK über Downloader installieren.
 
