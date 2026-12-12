@@ -184,6 +184,10 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 - *Ursache:* Die Datei markiert eine andere Tonspur als „Standard“. Bis 1.47.9 setzte die App die gewünschte Spur bei Direktwiedergabe nur in der Anzeige, der Player blieb auf der Standard-Spur.
 - *Lösung:* Ab 1.47.10 behoben. Mit älteren Versionen: im Player einmal eine andere Sprache und wieder zurück wählen.
 
+**Live-TV: Wie nehme ich eine Sendung auf, und wo finde ich Aufnahmen?**
+- *Ursache:* In der TV-Übersicht startet OK auf einer laufenden Sendung die Wiedergabe, das Aufnahme-Menü kommt erst mit **langem Druck auf OK**. Bei künftigen Sendungen öffnet schon kurzes OK das Menü. Die Aufnahmen-Ansicht war bis 1.47.9 nur über die Startseiten-Zeile „Live-TV“ erreichbar, die als Vorgabe aus ist.
+- *Lösung:* Sendung in der TV-Übersicht wählen, OK lange drücken → „Aufnehmen“ bzw. „Serie aufnehmen“. Während Live-TV läuft, gibt es im Player den Knopf „Aufnehmen“. Ab 1.47.10 führt „Aufnahmen“ in der Seitenleiste zu den Aufnahmen und geplanten Aufnahmen. Aufnehmen dürfen nur Benutzer, denen in Jellyfin die Verwaltung von Live-TV-Aufnahmen erlaubt ist.
+
 **Eine pausierte Folge wird in Jellyfin stundenlang als „läuft“ angezeigt**
 - *Ursache:* Der Stick ging bei pausierter Wiedergabe in den Standby (z. B. Fernseher aus). Bis 1.47.9 lief die 30-Minuten-Grenze für Pausen dort nicht weiter, die App meldete die Pause weiter an den Server.
 - *Lösung:* Ab 1.47.10 behoben: Nach 30 Minuten Pause, auch im Standby, endet die Wiedergabe, der Fortschritt bleibt gespeichert. Mit älteren Versionen: die App am Stick einmal öffnen und die Wiedergabe beenden.
