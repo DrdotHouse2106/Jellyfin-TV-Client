@@ -32,6 +32,8 @@ object ItemRepository {
 		ItemFields.DATE_CREATED,
 		ItemFields.GENRES,
 		ItemFields.OVERVIEW,
+		// Jellyfin-TV-Client: Dateiname für das Abzeichen „Kinomitschnitt“
+		ItemFields.PATH,
 		ItemFields.PRIMARY_IMAGE_ASPECT_RATIO,
 	)
 }

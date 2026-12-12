@@ -23,7 +23,14 @@ class MyDetailsOverviewRowPresenter(
 
 			InfoLayoutHelper.addInfoRow(view.context, row.item, row.item.mediaSources?.getOrNull(row.selectedMediaSourceIndex), binding.fdMainInfoRow, false)
 			// Jellyfin-TV-Client: Begründung der Empfehlung („Weil du … geschaut hast“) vor den Genres
-			binding.fdGenreRow.text = org.jellyfin.androidtv.tvclient.RecommendationReasons.withGenres(row.item.id, row.item.genres?.joinToString(" / "))
+			val genres = org.jellyfin.androidtv.tvclient.RecommendationReasons.withGenres(row.item.id, row.item.genres?.joinToString(" / "))
+			// Jellyfin-TV-Client: Kinomitschnitt vorne in der Zeile, orange
+			binding.fdGenreRow.text = if (org.jellyfin.androidtv.tvclient.CamRelease.isCam(row.item)) {
+				android.text.SpannableStringBuilder()
+					.append(view.context.getString(org.jellyfin.androidtv.R.string.tvclient_cam_badge), android.text.style.ForegroundColorSpan(0xFFF08A24.toInt()), 0)
+					.append(if (genres.isNullOrEmpty()) "" else " · ")
+					.append(genres ?: "")
+			} else genres
 			binding.fdGenreRow.maxLines = 1
 			binding.fdGenreRow.ellipsize = android.text.TextUtils.TruncateAt.END
 

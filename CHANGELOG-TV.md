@@ -2,6 +2,8 @@
 
 ## 1.48.0 – unveröffentlicht
 
+- **Abzeichen „Kinomitschnitt“:** Filme, deren Dateiname eine Kino-Qualität trägt (CAM, TELESYNC, TELECINE, WORKPRINT, DVDSCR, REGIONAL – so benennt Radarr die Dateien), bekommen auf der Karte ein orangefarbenes Abzeichen, auf der Detailseite steht „Kinomitschnitt“ vor den Genres. Ersetzt Radarr die Datei durch eine bessere Fassung, verschwindet die Markierung von selbst.
+- **Zeilen mit nur einem Titel als Banner:** Hat eine Zeile der Startseite nur einen Film oder eine Serie, zeigt sie ihn breit mit Hintergrundbild, Titel und Beschreibung statt einer einzelnen kleinen Karte.
 - **Basis aktualisiert auf jellyfin-androidtv 0.20.1** (vorher 0.19.10). Neu von Jellyfin u. a.: komplett neue Einstellungen (als Seitenleiste über dem Bild), Spul-Vorschaubilder immer an, Schalter je Tonformat (AC3, E-AC3, DTS, TrueHD), HDR-Formate einzeln erzwingen oder abschalten, Pufferlänge wählbar, Dolby Vision Profil 7 auf bekannten Geräten, neue Karten auf Compose-Basis.
 - Alle Quallenkino-Funktionen bleiben: Netflix-Startseite, Empfehlungen, Momente, Welten, „Alle Titel durchstöbern“, automatische Ton- und HDR-Erkennung, Hänger-Rückfälle, Problemberichte, Bildschirmschoner mit Teasern (OK öffnet den Titel).
 - Die früheren Quallenkino-Punkte der alten Einstellungen (Startseiten-Zeilen, Netflix-Ansicht, 24-Stunden-Uhr, Jellyseerr-Adresse und -Schlüssel, Intro-Countdown, persönlicher Bildschirmschoner, Autostart, Fehlerhinweise) stehen jetzt in den Schnelleinstellungen. „Weitere Einstellungen …“ öffnet die neuen Jellyfin-Einstellungen.

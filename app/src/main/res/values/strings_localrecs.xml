@@ -366,4 +366,5 @@
     <string name="tvclient_crash_title">Quallenkino closed unexpectedly several times</string>
     <string name="tvclient_crash_message">The app crashed shortly after starting several times. A newer version may fix the problem.</string>
     <string name="tvclient_crash_start">Start normally</string>
+    <string name="tvclient_cam_badge">Cam recording</string>
 </resources>

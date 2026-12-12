@@ -304,6 +304,7 @@ private fun BaseRowItem.getDefaultDisplayConfig(imageType: ImageType, uniformAsp
 
 private val NewGreen = Color(0xFF46D369)
 private val NewBadgeGreen = Color(0xFF1B8A3A)
+private val CamBadgeOrange = Color(0xFFB4530A)
 
 @Composable
 @Stable
@@ -325,6 +326,7 @@ private fun CardViewHolderContent(
 	}
 	// Jellyfin-TV-Client: heute erschienene Folge mit „NEU“ und grünem Rand (Serienseite, Plugin ab 12.52)
 	val isNew = remember(item) { SeriesUpcoming.isNew(item?.baseItem) }
+	val isCam = remember(item) { org.jellyfin.androidtv.tvclient.CamRelease.isCam(item?.baseItem) }
 	val displayConfig = remember(item, imageType, uniformAspect) { item?.getDisplayConfig(imageType, uniformAspect) }
 	if (item == null || displayConfig == null) return
 
@@ -386,6 +388,19 @@ private fun CardViewHolderContent(
 							.align(Alignment.TopStart)
 							.padding(8.dp)
 							.background(NewBadgeGreen, JellyfinTheme.shapes.extraSmall)
+							.padding(horizontal = 8.dp, vertical = 2.dp),
+					)
+				}
+				if (isCam) {
+					Text(
+						text = stringResource(R.string.tvclient_cam_badge),
+						color = Tokens.Color.colorWhite,
+						fontSize = 11.sp,
+						fontWeight = FontWeight.Bold,
+						modifier = Modifier
+							.align(Alignment.TopStart)
+							.padding(8.dp)
+							.background(CamBadgeOrange, JellyfinTheme.shapes.extraSmall)
 							.padding(horizontal = 8.dp, vertical = 2.dp),
 					)
 				}

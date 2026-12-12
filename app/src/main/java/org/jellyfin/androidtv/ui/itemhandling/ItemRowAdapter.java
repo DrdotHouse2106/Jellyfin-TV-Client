@@ -728,6 +728,8 @@ public class ItemRowAdapter extends MutableObjectAdapter<Object> {
         if (exception != null) Timber.w(exception, "Failed to retrieve items");
 
         setCurrentlyRetrieving(false);
+        // Jellyfin-TV-Client: Startseiten-Zeile mit nur einem Titel als Banner
+        org.jellyfin.androidtv.tvclient.SingleBanner.apply(this, mParent);
         if (mRetrieveFinishedListener != null) {
             if (exception == null) mRetrieveFinishedListener.onResponse();
             else mRetrieveFinishedListener.onError(exception);

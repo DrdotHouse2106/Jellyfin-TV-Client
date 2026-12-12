@@ -109,6 +109,8 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 		super.onCreate(savedInstanceState)
 
 		adapter = MutableObjectAdapter<Row>(PositionableListRowPresenter())
+		// Jellyfin-TV-Client: Zeilen mit nur einem Titel als Banner
+		org.jellyfin.androidtv.tvclient.SingleBanner.register(adapter)
 
 		lifecycleScope.launch(Dispatchers.IO) {
 			val currentUser = withTimeout(30.seconds) {
