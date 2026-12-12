@@ -78,6 +78,7 @@ object Top10 {
 	}.onFailure { Timber.i("Top 10 vom Plugin nicht verfügbar: %s", it.message) }.getOrNull()
 
 	/** Zwischenspeicher pro (Server, Benutzer) – die Rangfolge ändert sich nur langsam. */
+	@Volatile
 	private var cache: Triple<String, Long, List<BaseItemDto>>? = null
 	private const val CACHE_MS = 15 * 60 * 1000L
 

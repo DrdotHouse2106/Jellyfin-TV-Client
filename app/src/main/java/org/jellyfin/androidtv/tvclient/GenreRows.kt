@@ -24,6 +24,7 @@ object GenreRows {
 	private val types = setOf(BaseItemKind.MOVIE, BaseItemKind.SERIES)
 
 	/** Genre-Auswahl pro Benutzer für 30 Minuten – so wechseln die Zeilen nicht bei jedem Neuladen der Startseite. */
+	@Volatile
 	private var cache: Triple<String, Long, List<String>>? = null
 	private const val CACHE_MS = 30 * 60 * 1000L
 

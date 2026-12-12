@@ -22,6 +22,7 @@ German documentation (main): [README.md](README.md) · Changes: [CHANGELOG-TV.md
 
 ## Features
 
+- New in 1.47.9: **sleep timer** (15/30/45/60/90 min or "until the end of the episode", in the player and in quick settings) and "Are you still watching?" after several episodes in a row; **"Your year in film"** (Local Recommendations 12.66+): a review of your year, on the home screen in December and January; **memory for playback problems**: codec/resolution/HDR combinations whose decoder stalled on this device are converted by the server right away (visible and resettable in quick settings).
 - **Home screen:** side navigation, large info area, rotating suggestions with Play / More info / Trailer, trailer preview in the banner after three seconds (server-side trailers, sound at 75 %, can be turned off; only while the banner is selected), Left/Right switches suggestions, "Trailer" opens a small in-app window (server or YouTube), recommended movies/series and "on TV today for you" rows*, "why recommended" line (e.g. "Because you watched …", from 12.9.0)*, **Top 10** of all users (last 60 days)*, **Worlds** (Marvel, Disney, Pixar, DreamWorks … with their own page, built from studios and collections), genre rows, fixed row order with toggles, 24-hour clock.
 - **Detail page:** background trailer starts automatically (server trailer large, otherwise YouTube in a window), German trailers first, otherwise labelled (e.g. EN, OmU).
 - **Ratings:** thumbs up / down on the detail page, in the player ("Rate") and on the "Next up" screen (episodes rate their series). Likes count like favorites for the recommendations, dislikes are never recommended*.
@@ -65,12 +66,26 @@ German documentation (main): [README.md](README.md) · Changes: [CHANGELOG-TV.md
 - Jellyfin 12. Recommended: **Local Recommendations 12.9.0 or newer** (12.6.0 works without live TV cast and recommendation reasons). Optional: **Jellyfin Enhanced** with Jellyseerr, **Home Screen Sections**.
 - Android TV / Google TV or Fire TV running Fire OS (Vega OS devices cannot install APKs).
 
+## Download and installation
+
+Latest version (Fire TV / Android TV): https://github.com/DrdotHouse2106/Jellyfin-TV-Client/releases/latest/download/quallenkino.apk
+
+- **Fire TV:** Settings → My Fire TV → Developer options → allow **Apps from Unknown Sources** for the app "Downloader" (developer options appear after clicking the device name under About seven times). Install **Downloader** from the Amazon Appstore, enter the address above and install. Open "Quallenkino" and sign in with your Jellyfin account.
+- **Android TV / Google TV:** install **Downloader** (by AFTVnews) from the Play Store, allow it under Settings → Device preferences → Security & restrictions → **Unknown sources**, enter the address above and install. Or use ADB: `adb install quallenkino.apk`.
+- **Amazon Appstore:** each release also contains `quallenkino-vX-amazon.apk` – without self-update and without the "install apps" permission; it is updated by the store only.
+
+## Updates
+
+Quallenkino updates itself without an app store. It looks for a new version at most once a day (again after 30 minutes if the check failed) and asks on opening the app whether to install it; Android always requires one confirmation. Manually: **Settings → Updates → "Check for updates"**. The APK is downloaded from the GitHub releases, checksum and signature are verified. Settings and sign-in are kept. On the first update the app asks for the permission **"Install unknown apps"**.
+
+Since 1.47.9: if a new version needs a newer Android than the device has (line `Mindest-Android: API <n>` in the release notes), it is not offered – the device stays on the last matching version. If the app crashes twice shortly after starting, the start screen offers "Check for updates".
+
 ## Notes
 
 - Package ID `de.drdothouse.jellyfintv`, app name "Quallenkino" (own icon and logo) – installs next to the official app. Not an official Jellyfin product.
 - Remote control via Jellyfin commands (e.g. Jellyfin Remote): D-pad, select, back, home, search, settings. Extra commands via `SendString`: `tvclient:app:{package}`, `tvclient:settings:{key}`, `tvclient:open:{area}`.
-- Builds run in GitHub Actions (`.github/workflows/tv-client-build.yaml`): push to `main` → artifact; "Run workflow" with "release" → GitHub release `v{tv-client-version.txt}`. Signed release builds need the secrets `KEYSTORE` (base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-- Upstream updates: `git fetch upstream --tags && git merge v0.19.x`.
+- Builds run in GitHub Actions (`.github/workflows/tv-client-build.yaml`): push to `main` or pull request → tests and artifact (docs-only changes build nothing); tag `v*` or "Run workflow" with "release" → GitHub release `v{tv-client-version.txt}`. A release run aborts if the version or changelog was not raised or the release already exists; it never overwrites a release. Signed release builds need the secrets `KEYSTORE` (base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- Upstream updates: `git fetch upstream --tags && git merge <tag>` – expect conflicts in the upstream files that carry hooks (see the table in README.md).
 
 ## Troubleshooting
 

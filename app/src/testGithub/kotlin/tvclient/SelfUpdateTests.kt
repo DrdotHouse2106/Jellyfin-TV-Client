@@ -64,4 +64,39 @@ class SelfUpdateTests : FunSpec({
 		SelfUpdate.isAllowedApiHost(java.net.URL("https://evil.example/x")) shouldBe false
 		SelfUpdate.isAllowedHost(java.net.URL("https://api.github.com/x")) shouldBe false
 	}
+
+	test("Mindest-Android aus den Release-Notizen (Brücke vor 1.48.0)") {
+		val notes = "Fire TV / Android TV: quallenkino.apk (mit Selbst-Update). Änderungen siehe CHANGELOG-TV.md.\n\nMindest-Android: API 23\n"
+		SelfUpdate.minSdkFromNotes(notes) shouldBe 23
+		SelfUpdate.minSdkFromNotes("mindest-android:   api 21") shouldBe 21
+		SelfUpdate.minSdkFromNotes("Text\r\nMindest-Android: API 23\r\n") shouldBe 23
+		// Ältere Releases ohne die Zeile, leere Notizen, Unsinn: keine Angabe
+		SelfUpdate.minSdkFromNotes("Fire TV / Android TV: quallenkino.apk (mit Selbst-Update).") shouldBe null
+		SelfUpdate.minSdkFromNotes(null) shouldBe null
+		SelfUpdate.minSdkFromNotes("Mindest-Android: API x") shouldBe null
+		SelfUpdate.minSdkFromNotes("siehe Mindest-Android: API 23 im Text") shouldBe null
+	}
+
+	test("Update nur anbieten, wenn das Gerät neu genug ist; ohne Angabe wie bisher") {
+		SelfUpdate.isSupported(null, 21) shouldBe true
+		SelfUpdate.isSupported(23, 21) shouldBe false
+		SelfUpdate.isSupported(23, 22) shouldBe false
+		SelfUpdate.isSupported(23, 23) shouldBe true
+		SelfUpdate.isSupported(21, 30) shouldBe true
+		SelfUpdate.androidName(23) shouldBe "Android 6.0"
+		SelfUpdate.androidName(99) shouldContain "99"
+	}
+
+	test("Nach einem Fehlschlag bald wieder prüfen, nach Erfolg erst am nächsten Tag") {
+		val hour = 60L * 60 * 1000
+		val now = 1_000 * hour
+		SelfUpdate.shouldCheck(0, 0, now) shouldBe true
+		SelfUpdate.shouldCheck(now - hour, 0, now) shouldBe false
+		SelfUpdate.shouldCheck(now - 25 * hour, 0, now) shouldBe true
+		// Letzte gelungene Prüfung ist alt, der Fehlschlag frisch: kurz warten
+		SelfUpdate.shouldCheck(now - 25 * hour, now - 10 * 60 * 1000, now) shouldBe false
+		SelfUpdate.shouldCheck(now - 25 * hour, now - hour, now) shouldBe true
+		// Verstellte Uhr (Zeitpunkte in der Zukunft) sperrt nicht für immer
+		SelfUpdate.shouldCheck(now + 100 * hour, now + 100 * hour, now) shouldBe true
+	}
 })

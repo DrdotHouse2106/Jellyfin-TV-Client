@@ -331,7 +331,9 @@ object Worlds {
 					}
 				}.awaitAll()
 			}.filter { it.count >= MIN_ITEMS }
-		}.onFailure { Timber.w(it, "Welten konnten nicht geladen werden") }.getOrDefault(emptyList())
+		}.onFailure { Timber.w(it, "Welten konnten nicht geladen werden") }
+			// Fehlschlag nicht merken – sonst fehlte die Zeile nach einem Netzproblem beim Start zehn Minuten lang
+			.getOrElse { return@withContext emptyList() }
 
 		cache = Triple(cacheKey, System.currentTimeMillis(), worlds)
 		worlds

@@ -66,6 +66,7 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
     private org.jellyfin.androidtv.ui.playback.overlay.action.RateAction rateAction;
     private org.jellyfin.androidtv.ui.playback.overlay.action.NoSoundAction noSoundAction;
     private org.jellyfin.androidtv.ui.playback.overlay.action.ProblemReportAction problemReportAction;
+    private org.jellyfin.androidtv.ui.playback.overlay.action.SleepTimerAction sleepTimerAction;
 
     // TV actions
     private PreviousLiveTvChannelAction previousLiveTvChannelAction;
@@ -118,6 +119,7 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         selectAudioAction.dismissPopup();
         selectQualityAction.dismissPopup();
         zoomAction.dismissPopup();
+        sleepTimerAction.dismissPopup();
 
         super.onDetachedFromHost();
     }
@@ -215,6 +217,9 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         // Jellyfin-TV-Client: „Problem melden“
         problemReportAction = new org.jellyfin.androidtv.ui.playback.overlay.action.ProblemReportAction(context, this);
         problemReportAction.setLabels(new String[]{context.getString(R.string.tvclient_problem_report_button)});
+        // Jellyfin-TV-Client: „Einschlaf-Timer“
+        sleepTimerAction = new org.jellyfin.androidtv.ui.playback.overlay.action.SleepTimerAction(context, this);
+        sleepTimerAction.setLabels(new String[]{context.getString(R.string.tvclient_sleep_title)});
         chapterAction = new ChapterAction(context, this);
         chapterAction.setLabels(new String[]{context.getString(R.string.lbl_chapters)});
 
@@ -299,6 +304,7 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         }
 
         secondaryActionsAdapter.add(zoomAction);
+        secondaryActionsAdapter.add(sleepTimerAction);
 
         if (!playerAdapter.isLiveTv()) {
             secondaryActionsAdapter.add(problemReportAction);

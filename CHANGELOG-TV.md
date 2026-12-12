@@ -1,12 +1,32 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
-## 1.48.0 – 2026-11-30
+## 1.48.0 – unveröffentlicht
 
 - **Basis aktualisiert auf jellyfin-androidtv 0.20.1** (vorher 0.19.10). Neu von Jellyfin u. a.: komplett neue Einstellungen (als Seitenleiste über dem Bild), Spul-Vorschaubilder immer an, Schalter je Tonformat (AC3, E-AC3, DTS, TrueHD), HDR-Formate einzeln erzwingen oder abschalten, Pufferlänge wählbar, Dolby Vision Profil 7 auf bekannten Geräten, neue Karten auf Compose-Basis.
 - Alle Quallenkino-Funktionen bleiben: Netflix-Startseite, Empfehlungen, Momente, Welten, „Alle Titel durchstöbern“, automatische Ton- und HDR-Erkennung, Hänger-Rückfälle, Problemberichte, Bildschirmschoner mit Teasern (OK öffnet den Titel).
 - Die früheren Quallenkino-Punkte der alten Einstellungen (Startseiten-Zeilen, Netflix-Ansicht, 24-Stunden-Uhr, Jellyseerr-Adresse und -Schlüssel, Intro-Countdown, persönlicher Bildschirmschoner, Autostart, Fehlerhinweise) stehen jetzt in den Schnelleinstellungen. „Weitere Einstellungen …“ öffnet die neuen Jellyfin-Einstellungen.
 - Weiterhin keine automatische Anmeldung: beim Start fragt immer „Wer schaut gerade?“.
 - Mindestens Android 6 (vorher Android 5), wie in der offiziellen App.
+
+## 1.47.10 – 2026-12-12
+
+- **Aufnahmen in der Seitenleiste:** Neuer Knopf „Aufnahmen“ unter der TV-Übersicht (nur mit Live-TV-Zugriff). Dort stehen die Fernsehaufnahmen, die in den nächsten 24 Stunden geplanten Aufnahmen sowie „Zeitplan“ und „Serienaufnahmen“. Bisher war das nur über die Startseiten-Zeile „Live-TV“ erreichbar, die als Vorgabe aus ist.
+- **Falsche Tonspur beim Start (Direktwiedergabe):** Ist in der Datei eine andere Sprache als „Standard“ markiert (z. B. Japanisch bei Anime), zeigte die App die gewünschte Sprache (z. B. Deutsch) als gewählt an, abgespielt wurde aber die Standard-Spur. Erst ein Wechsel hin und zurück half. Jetzt vergleicht die App beim Start mit der Spur, die der Player wirklich spielt, und schaltet um.
+- **Pause blieb stundenlang offen:** Ging der Stick bei pausierter Wiedergabe in den Standby (z. B. Fernseher aus), lief die 30-Minuten-Grenze für Pausen nicht weiter. Jellyfin und die Handy-Apps zeigten die Folge stundenlang als „läuft, pausiert“. Jetzt zählt die Pause auch im Standby, nach 30 Minuten wird die Wiedergabe beendet und der Fortschritt gespeichert.
+
+## 1.47.9 – 2026-12-09
+
+- **Einschlaf-Timer:** 15, 30, 45, 60 oder 90 Minuten bzw. „Bis zum Ende der Folge“ – im Player (neuer Knopf in der zweiten Reihe) und in den Schnelleinstellungen, dieselben Stufen wie in der Fernbedienung. Eine Minute vor Ablauf fragt die App nach („Weiterschauen“ / „Jetzt anhalten“); ohne Antwort hält sie die Wiedergabe an.
+- **„Schaust du noch?“:** Die Rückfrage nach mehreren Folgen am Stück gab es schon, sie war aber aus und nur im alten Einstellungsmenü zu finden. Jetzt steht sie in den Schnelleinstellungen (Aus, 2, 3, 5 oder 8 Folgen), ist **als Vorgabe an (3 Folgen)** und wartet 30 statt 10 Sekunden auf eine Antwort. Wer sie nicht möchte: Schnelleinstellungen → „Schaust du noch?“ → Aus.
+- **„Dein Kinojahr“** (Plugin Local Recommendations ab 12.66): Jahresrückblick des Profils – Stunden, Filme, Folgen, Serien, Top-Titel, Genres, Besetzung, stärkster Monat. Im Dezember und Januar als Zeile auf der Startseite (nach „Als Nächstes“, abschaltbar unter Einstellungen → Startseite), ganzjährig in den Schnelleinstellungen. Aufbau und Wortlaut wie in der Web-Fassung.
+- **Gedächtnis für Wiedergabe-Probleme:** Hängt der Bild-Decoder bei einem Titel und läuft der Titel erst mit Umwandlung durch den Server mindestens 30 Sekunden, merkt sich das Gerät die Kombination aus Codec, Auflösung, HDR und Farbtiefe. Solche Titel lässt es künftig gleich umwandeln, statt wieder erst zu hängen. In den Schnelleinstellungen: „Gemerkte Wiedergabe-Probleme: N“ mit „Vergessen“. Nach einem App- oder System-Update wird neu probiert. Der Zähler für „frisch laden“ gilt jetzt je Titel statt für die ganze Sitzung.
+- **Selbst-Update, Vorbereitung auf Versionen mit höherem Mindest-Android:** Die App liest die Zeile `Mindest-Android: API <n>` aus dem Release und bietet eine Version, die auf dem Gerät nicht laufen würde, nicht an („Nach Updates suchen“ nennt den Grund). Releases ohne die Angabe werden wie bisher behandelt.
+- **Selbst-Update:** Nur eine gelungene Prüfung zählt für „einmal am Tag“. Nach einem Fehlschlag (kein Netz) versucht die App es nach 30 Minuten wieder und behält die zuletzt gefundene Version.
+- **Ausweg nach Absturz:** Stürzt die App zweimal hintereinander in der ersten Minute ab, bietet der Startbildschirm „Nach Updates suchen“ an (nicht in der Amazon-Fassung).
+- **Untertitel-Effekte:** Ausgelassene Bilder werden je Minute gezählt statt über die ganze Laufzeit – ein langer Film schaltet die Effekte nicht mehr nur wegen seiner Länge ab.
+- **Welten:** Ein fehlgeschlagenes Laden (Netzproblem beim Start) wird nicht mehr zehn Minuten gemerkt.
+- **Trailer-Vorschau:** Auf Geräten mit wenig Arbeitsspeicher als Vorgabe aus, solange dort nichts gewählt wurde (Einstellung bleibt).
+- **Build:** Der Workflow läuft auch bei Pull Requests, baut bei reinen Doku-Änderungen nicht, überschreibt kein vorhandenes Release mehr und prüft vor einem Release Version und Änderungsprotokoll. Ungenutzte Workflows der offiziellen App und `renovate.json` entfernt.
 
 ## 1.47.8 – 2026-11-29
 

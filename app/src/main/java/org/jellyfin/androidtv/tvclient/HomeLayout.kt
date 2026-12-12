@@ -18,6 +18,7 @@ enum class HomeRow(
 ) {
 	RESUME("resume", R.string.home_section_resume, true),
 	NEXT_UP("nextup", R.string.home_section_next_up, true),
+	YEAR_REVIEW("yearreview", R.string.tvclient_year_menu, true, R.string.tvclient_home_year_description),
 	SEASONAL("seasonal", R.string.tvclient_home_seasonal, true, R.string.tvclient_home_seasonal_description),
 	RECOMMENDED_MOVIES("localrecs_movies", R.string.lbl_localrecs_movies, true, R.string.tvclient_home_requires_plugin),
 	RECOMMENDED_SERIES("localrecs_series", R.string.lbl_localrecs_series, true, R.string.tvclient_home_requires_plugin),

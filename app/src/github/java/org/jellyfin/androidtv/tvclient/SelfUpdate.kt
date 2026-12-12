@@ -61,7 +61,8 @@ object SelfUpdate {
 	/** Beim Start automatisch nach Updates suchen (höchstens einmal am Tag). */
 	val autoPreference = booleanPreference("pref_tvclient_update_auto", true)
 
-	data class Release(val version: String, val apkUrl: String, val size: Long?, val sha256: String?, val notes: String)
+	/** [minSdk]: Mindest-Android (API-Stufe) aus den Release-Notizen; null = keine Angabe (wie bisher: für alle). */
+	data class Release(val version: String, val apkUrl: String, val size: Long?, val sha256: String?, val notes: String, val minSdk: Int? = null)
 
 	private val json = Json { ignoreUnknownKeys = true }
 
@@ -81,6 +82,36 @@ object SelfUpdate {
 			if (x != y) return x > y
 		}
 		return false
+	}
+
+	/**
+	 * Mindest-Android eines Releases: Zeile „Mindest-Android: API 23“ in den Release-Notizen, die der Workflow
+	 * tv-client-build.yaml aus der fertigen APK erzeugt. Fehlt sie (ältere Releases), gibt es keine Einschränkung.
+	 */
+	fun minSdkFromNotes(body: String?): Int? =
+		Regex("(?im)^\\s*Mindest-Android:\\s*API\\s*(\\d{1,3})\\b").find(body.orEmpty())?.groupValues?.get(1)?.toIntOrNull()
+
+	/** Läuft ein Release mit dieser Mindest-Angabe auf dem Gerät? Ohne Angabe: ja. */
+	fun isSupported(minSdk: Int?, deviceSdk: Int = Build.VERSION.SDK_INT): Boolean = minSdk == null || deviceSdk >= minSdk
+
+	/** „Android 6.0“ zu einer API-Stufe, für den Hinweis „braucht Android … oder neuer“. */
+	fun androidName(sdk: Int): String = when (sdk) {
+		21 -> "Android 5.0"
+		22 -> "Android 5.1"
+		23 -> "Android 6.0"
+		24 -> "Android 7.0"
+		25 -> "Android 7.1"
+		26 -> "Android 8.0"
+		27 -> "Android 8.1"
+		28 -> "Android 9"
+		29 -> "Android 10"
+		30 -> "Android 11"
+		31, 32 -> "Android 12"
+		33 -> "Android 13"
+		34 -> "Android 14"
+		35 -> "Android 15"
+		36 -> "Android 16"
+		else -> "Android (API $sdk)"
 	}
 
 	/** Abschnitte aus CHANGELOG-TV.md, die neuer als die installierte Version sind (höchstens [limit]). */
@@ -117,7 +148,10 @@ object SelfUpdate {
 		}
 	}
 
-	/** Neueste Version, wenn sie neuer als die installierte ist; sonst null. */
+	/**
+	 * Neueste Version, wenn sie neuer als die installierte ist; sonst null. Braucht sie ein neueres Android als das
+	 * Gerät hat ([Release.minSdk]), wird sie zurückgegeben, aber nirgends angeboten (siehe [isSupported]).
+	 */
 	suspend fun check(): Release? = withContext(Dispatchers.IO) {
 		val release = json.parseToJsonElement(get(LATEST_URL)) as? JsonObject ?: return@withContext null
 		val tag = (release["tag_name"] as? JsonPrimitive)?.content ?: return@withContext null
@@ -130,8 +164,9 @@ object SelfUpdate {
 		val url = (asset["browser_download_url"] as? JsonPrimitive)?.content?.takeIf(::isAllowedDownload) ?: return@withContext null
 		val digest = (asset["digest"] as? JsonPrimitive)?.content?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
 		val notes = runCatching { changesSince(get(CHANGELOG_URL), BuildConfig.VERSION_NAME) }.getOrDefault("")
-		Release(tag.removePrefix("v"), url, (asset["size"] as? JsonPrimitive)?.longOrNull, digest, notes)
-	}.also { _available.value = it }
+		val minSdk = minSdkFromNotes((release["body"] as? JsonPrimitive)?.content)
+		Release(tag.removePrefix("v"), url, (asset["size"] as? JsonPrimitive)?.longOrNull, digest, notes, minSdk)
+	}.also { _available.value = it?.takeIf { release -> isSupported(release.minSdk) } }
 
 	private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -202,16 +237,23 @@ object SelfUpdate {
 			delay(4_000)
 			if (isPlaying() || activity.isFinishing) return@launch
 			val prefs = prefs(activity)
-			// GitHub höchstens einmal am Tag fragen; dazwischen gilt die gemerkte neue Version
-			val fresh = System.currentTimeMillis() - prefs.getLong(LAST_CHECK, 0) < CHECK_INTERVAL_MS
-			val release = if (fresh) {
-				cachedRelease(activity)?.takeIf { isNewer(it.version, BuildConfig.VERSION_NAME) }?.also { _available.value = it }
-			} else {
-				runCatching { check() }.onFailure { Timber.w(it, "Update-Prüfung fehlgeschlagen") }.getOrNull().also {
-					prefs.edit().putLong(LAST_CHECK, System.currentTimeMillis()).apply()
-					rememberRelease(activity, it)
-				}
+			// GitHub höchstens einmal am Tag fragen; dazwischen gilt die gemerkte neue Version. Nur eine gelungene
+			// Prüfung zählt: Nach einem Fehlschlag (kein Netz, GitHub nicht erreichbar) bleibt die gemerkte Version
+			// erhalten, und die App versucht es nach einer kurzen Pause wieder statt erst am nächsten Tag
+			val now = System.currentTimeMillis()
+			val checked = if (!shouldCheck(prefs.getLong(LAST_CHECK, 0), prefs.getLong(LAST_FAILURE, 0), now)) null else {
+				runCatching { check() }
+					.onSuccess {
+						prefs.edit().putLong(LAST_CHECK, System.currentTimeMillis()).remove(LAST_FAILURE).apply()
+						rememberRelease(activity, it?.takeIf { release -> isSupported(release.minSdk) })
+					}
+					.onFailure {
+						Timber.w(it, "Update-Prüfung fehlgeschlagen")
+						prefs.edit().putLong(LAST_FAILURE, System.currentTimeMillis()).apply()
+					}
 			}
+			val release = if (checked?.isSuccess == true) checked.getOrNull()?.takeIf { isSupported(it.minSdk) }
+			else cachedRelease(activity)?.takeIf { isNewer(it.version, BuildConfig.VERSION_NAME) }?.also { _available.value = it }
 			if (release != null && !isPlaying() && !activity.isFinishing && shouldOffer(prefs, release.version)) {
 				prefs.edit().putString(LAST_OFFER, "${release.version}|${System.currentTimeMillis()}").apply()
 				offer(activity, release)
@@ -231,6 +273,17 @@ object SelfUpdate {
 	private fun shouldOffer(prefs: android.content.SharedPreferences, version: String) = shouldOffer(prefs.getString(LAST_OFFER, null), version)
 
 	private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
+	private const val LAST_FAILURE = "last_failure"
+	private const val RETRY_INTERVAL_MS = 30 * 60 * 1000L
+
+	/**
+	 * GitHub jetzt fragen? Nach einer gelungenen Prüfung erst wieder nach einem Tag, nach einer fehlgeschlagenen
+	 * schon nach einer halben Stunde (testbar). Eine verstellte Uhr (Zeitpunkt in der Zukunft) sperrt nicht.
+	 */
+	fun shouldCheck(lastSuccess: Long, lastFailure: Long, now: Long = System.currentTimeMillis()): Boolean {
+		if (lastSuccess in 1..now && now - lastSuccess < CHECK_INTERVAL_MS) return false
+		return !(lastFailure in 1..now && now - lastFailure < RETRY_INTERVAL_MS)
+	}
 
 	private fun rememberRelease(context: Context, release: Release?) {
 		prefs(context).edit().apply {
@@ -261,11 +314,20 @@ object SelfUpdate {
 		Toast.makeText(activity, R.string.tvclient_update_checking, Toast.LENGTH_SHORT).show()
 		owner.lifecycleScope.launch {
 			val result = runCatching { check() }
-			prefs(activity).edit().putLong(LAST_CHECK, System.currentTimeMillis()).apply()
-			rememberRelease(activity, result.getOrNull())
 			result.onSuccess { release ->
-				if (release == null) Toast.makeText(activity, activity.getString(R.string.tvclient_update_current, BuildConfig.VERSION_NAME), Toast.LENGTH_LONG).show()
-				else offer(activity, release)
+				// Nur eine gelungene Prüfung merken; bei einem Fehlschlag bleibt die zuletzt gefundene Version stehen
+				prefs(activity).edit().putLong(LAST_CHECK, System.currentTimeMillis()).remove(LAST_FAILURE).apply()
+				rememberRelease(activity, release?.takeIf { isSupported(it.minSdk) })
+				when {
+					release == null -> Toast.makeText(activity, activity.getString(R.string.tvclient_update_current, BuildConfig.VERSION_NAME), Toast.LENGTH_LONG).show()
+					// Neue Version braucht ein neueres Android: nicht anbieten (die Installation würde scheitern), aber sagen
+					!isSupported(release.minSdk) -> Toast.makeText(
+						activity,
+						activity.getString(R.string.tvclient_update_too_old, release.version, androidName(release.minSdk ?: 0), BuildConfig.VERSION_NAME),
+						Toast.LENGTH_LONG,
+					).show()
+					else -> offer(activity, release)
+				}
 			}.onFailure {
 				Timber.w(it, "Update-Prüfung fehlgeschlagen")
 				Toast.makeText(activity, R.string.tvclient_update_failed, Toast.LENGTH_LONG).show()
@@ -285,7 +347,7 @@ object SelfUpdate {
 
 	/** Herunterladen (mit Fortschritt), prüfen und installieren. */
 	fun install(activity: Activity, release: Release) {
-		if (isStoreInstall(activity)) return
+		if (isStoreInstall(activity) || !isSupported(release.minSdk)) return
 		val owner = activity as? LifecycleOwner ?: return
 		if (!canInstall(activity)) return requestInstallPermission(activity)
 

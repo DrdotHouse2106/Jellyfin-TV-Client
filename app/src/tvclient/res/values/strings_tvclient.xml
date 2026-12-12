@@ -2,4 +2,5 @@
 <!-- Jellyfin-TV-Client: Texte mit dem App-Namen (überschreiben die Jellyfin-Texte) -->
 <resources>
     <string name="welcome_title">Welcome to Quallenkino!</string>
+    <string name="still_watching_label">Are you still watching?</string>
 </resources>

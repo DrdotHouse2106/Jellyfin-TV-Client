@@ -39,8 +39,11 @@ object TvClientBehavior {
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 	private val json = Json { ignoreUnknownKeys = true }
 	private var searchJob: Job? = null
+	@Volatile
 	private var availableFor: String? = null
+	@Volatile
 	private var available = false
+	@Volatile
 	private var daypart: Triple<String, Long, List<String>>? = null
 
 	private fun api() = KoinJavaComponent.get<ApiClient>(ApiClient::class.java)

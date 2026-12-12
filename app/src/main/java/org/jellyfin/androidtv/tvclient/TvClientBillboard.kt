@@ -22,7 +22,9 @@ import java.util.UUID
  */
 object TvClientBillboard {
 	private val json = Json { ignoreUnknownKeys = true }
+	@Volatile
 	private var availableFor: String? = null
+	@Volatile
 	private var available = false
 
 	/** Badges der Banner-Titel („Weiterschauen“, „Neue Folgen“ …): Id ohne Bindestriche → Text. */

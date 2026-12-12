@@ -44,6 +44,18 @@ object TrailerPreview {
 	/** Vorschau auch beim Stehenbleiben auf einer Karte in den Reihen der Startseite (nicht nur im Banner). */
 	val rowsPreference = booleanPreference("pref_tvclient_trailer_preview_rows", true)
 
+	/**
+	 * Geräte mit wenig Arbeitsspeicher (z. B. ältere Fire TV Sticks): Vorschau aus, solange dort noch nichts gewählt
+	 * wurde – ein zweiter Player neben der Startseite kostet dort zu viel. Lässt sich in den Einstellungen einschalten.
+	 */
+	@JvmStatic
+	fun applyLowRamDefault(context: android.content.Context) {
+		if (!SubtitleEffects.lowRam(context)) return
+		val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+		val unset = listOf(enabledPreference, rowsPreference).map { it.key }.filterNot(prefs::contains)
+		if (unset.isNotEmpty()) prefs.edit().apply { unset.forEach { putBoolean(it, false) } }.apply()
+	}
+
 	/** Wartezeit in den Reihen; auf alten Geräten (Android 5) etwas länger, damit beim Blättern nichts ruckelt. */
 	val rowDelay get() = if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) 5.seconds else 3.seconds
 

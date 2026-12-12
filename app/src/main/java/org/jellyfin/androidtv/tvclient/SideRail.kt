@@ -32,6 +32,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.auth.repository.SessionRepository
+import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.ui.base.Icon
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.base.button.ButtonDefaults
@@ -62,6 +63,7 @@ fun SideRail(
 	val search = remember { FocusRequester() }
 	val home = homeFocusRequester ?: remember { FocusRequester() }
 	val guide = remember { FocusRequester() }
+	val recordings = remember { FocusRequester() }
 	val settings = remember { FocusRequester() }
 	val requests = remember { FocusRequester() }
 	val update = remember { FocusRequester() }
@@ -71,7 +73,10 @@ fun SideRail(
 	val api = koinInject<ApiClient>()
 	var showRequests by remember { mutableStateOf(false) }
 	LaunchedEffect(Unit) { showRequests = Jellyseerr.detect(api) != null }
-	val order = listOfNotNull(user, search, home, guide, requests.takeIf { showRequests }, settings, update.takeIf { availableUpdate != null })
+	// Aufnahmen nur mit Live-TV-Zugriff
+	val currentUser by koinInject<UserRepository>().currentUser.collectAsState()
+	val showRecordings = currentUser?.policy?.enableLiveTvAccess == true
+	val order = listOfNotNull(user, search, home, guide, recordings.takeIf { showRecordings }, requests.takeIf { showRequests }, settings, update.takeIf { availableUpdate != null })
 
 	fun Modifier.railFocus(self: FocusRequester): Modifier {
 		val index = order.indexOf(self)
@@ -108,6 +113,11 @@ fun SideRail(
 		RailButton(R.drawable.ic_house, R.string.lbl_home, Modifier.railFocus(home), active = true) {}
 		RailButton(R.drawable.ic_tv_guide, R.string.lbl_live_tv_guide, Modifier.railFocus(guide)) {
 			navigationRepository.navigate(Destinations.liveTvGuide)
+		}
+		if (showRecordings) {
+			RailButton(R.drawable.ic_record, R.string.lbl_recordings, Modifier.railFocus(recordings)) {
+				navigationRepository.navigate(Destinations.liveTvRecordings)
+			}
 		}
 		if (showRequests) {
 			RailButton(R.drawable.ic_add, R.string.tvclient_jellyseerr_title, Modifier.railFocus(requests)) {
