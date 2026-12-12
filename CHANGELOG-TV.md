@@ -1,6 +1,6 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
-## 1.47.10 – 2026-12-10
+## 1.47.10 – 2026-12-12
 
 - **Aufnahmen in der Seitenleiste:** Neuer Knopf „Aufnahmen“ unter der TV-Übersicht (nur mit Live-TV-Zugriff). Dort stehen die Fernsehaufnahmen, die in den nächsten 24 Stunden geplanten Aufnahmen sowie „Zeitplan“ und „Serienaufnahmen“. Bisher war das nur über die Startseiten-Zeile „Live-TV“ erreichbar, die als Vorgabe aus ist.
 - **Falsche Tonspur beim Start (Direktwiedergabe):** Ist in der Datei eine andere Sprache als „Standard“ markiert (z. B. Japanisch bei Anime), zeigte die App die gewünschte Sprache (z. B. Deutsch) als gewählt an, abgespielt wurde aber die Standard-Spur. Erst ein Wechsel hin und zurück half. Jetzt vergleicht die App beim Start mit der Spur, die der Player wirklich spielt, und schaltet um.
