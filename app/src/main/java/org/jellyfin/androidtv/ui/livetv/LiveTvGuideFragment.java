@@ -40,6 +40,8 @@ import org.jellyfin.androidtv.ui.ObservableScrollView;
 import org.jellyfin.androidtv.ui.ProgramGridCell;
 import org.jellyfin.androidtv.ui.ScrollViewListener;
 import org.jellyfin.androidtv.ui.navigation.ActivityDestinations;
+import org.jellyfin.androidtv.ui.navigation.Destinations;
+import org.jellyfin.androidtv.ui.navigation.NavigationRepository;
 import org.jellyfin.androidtv.ui.playback.PlaybackLauncher;
 import org.jellyfin.androidtv.util.CoroutineUtils;
 import org.jellyfin.androidtv.util.DateTimeExtensionsKt;
@@ -105,6 +107,7 @@ public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.O
     private final Lazy<PlaybackHelper> playbackHelper = inject(PlaybackHelper.class);
     private final Lazy<ImageHelper> imageHelper = inject(ImageHelper.class);
     private final Lazy<PlaybackLauncher> playbackLauncher = inject(PlaybackLauncher.class);
+    private final Lazy<NavigationRepository> navigationRepository = inject(NavigationRepository.class);
 
     @Nullable
     @Override
@@ -155,6 +158,11 @@ public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.O
             }
         });
         mDateButton.setContentDescription(getString(R.string.lbl_select_date));
+
+        // Jellyfin-TV-Client: Aufnahmen nur mit Live-TV-Zugriff
+        View recordingsButton = binding.recordingsButton;
+        recordingsButton.setOnClickListener(v -> navigationRepository.getValue().navigate(Destinations.INSTANCE.getLiveTvRecordings()));
+        recordingsButton.setContentDescription(getString(R.string.lbl_recordings));
 
         mResetButton = binding.resetButton;
         mResetButton.setOnClickListener(new View.OnClickListener() {
