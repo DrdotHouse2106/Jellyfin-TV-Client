@@ -190,7 +190,7 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 
 **Folge startet immer am Anfang, Spulen springt zurück auf 0 (nur manche MKV-Dateien)**
 - *Ursache:* Das Inhaltsverzeichnis am Dateianfang verweist nur auf ein zweites Verzeichnis am Dateiende. Erst dort steht der Sprung-Index (Cues). Das ist häufig bei mkvmerge mit eingebetteten Schriften, etwa bei Anime. Die Player-Bibliothek folgt diesem Verweis nicht und hält die Datei für nicht spulbar.
-- *Lösung:* Ab 1.48.0 liest der Player das zweite Verzeichnis selbst. Mit älteren Versionen hilft es, die Datei mit mkvmerge neu zu muxen (Cues-Verweis dann im ersten Verzeichnis) oder sie umwandeln zu lassen (Bitrate in der App senken).
+- *Lösung:* Ab 1.48.0 liest der Player das zweite Verzeichnis selbst. Mit älteren Versionen hilft nur, die Datei vom Server umwandeln zu lassen (Bitrate in der App senken).
 
 **Eine pausierte Folge wird in Jellyfin stundenlang als „läuft“ angezeigt**
 - *Ursache:* Der Stick ging bei pausierter Wiedergabe in den Standby (z. B. Fernseher aus). Bis 1.47.9 lief die 30-Minuten-Grenze für Pausen dort nicht weiter, die App meldete die Pause weiter an den Server.
