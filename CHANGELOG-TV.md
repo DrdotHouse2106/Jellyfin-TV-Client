@@ -3,6 +3,7 @@
 ## 1.48.0 – unveröffentlicht
 
 - **Abzeichen „Kinomitschnitt“:** Filme, deren Dateiname eine Kino-Qualität trägt (CAM, TELESYNC, TELECINE, WORKPRINT, DVDSCR, REGIONAL – so benennt Radarr die Dateien), bekommen auf der Karte ein orangefarbenes Abzeichen, auf der Detailseite steht „Kinomitschnitt“ vor den Genres. Ersetzt Radarr die Datei durch eine bessere Fassung, verschwindet die Markierung von selbst.
+- **Aufnahmen in der TV-Übersicht:** Der Knopf „Aufnahmen“ (roter Punkt) sitzt jetzt oben rechts in der TV-Übersicht neben Datum, Filter und Einstellungen statt in der Seitenleiste.
 - **Name der Zeile im Infobereich:** Steht man in einer Startseiten-Zeile, verdeckt der Infobereich ihre Überschrift. Jetzt steht der Name der Zeile (z. B. „WEIHNACHTSFILME“) klein über dem Titel im Infobereich.
 - **Zeilen mit nur einem Titel als Banner:** Hat eine Zeile der Startseite nur einen Film oder eine Serie, zeigt sie ihn breit mit Hintergrundbild, Titel und Beschreibung statt einer einzelnen kleinen Karte.
 - **Basis aktualisiert auf jellyfin-androidtv 0.20.1** (vorher 0.19.10). Neu von Jellyfin u. a.: komplett neue Einstellungen (als Seitenleiste über dem Bild), Spul-Vorschaubilder immer an, Schalter je Tonformat (AC3, E-AC3, DTS, TrueHD), HDR-Formate einzeln erzwingen oder abschalten, Pufferlänge wählbar, Dolby Vision Profil 7 auf bekannten Geräten, neue Karten auf Compose-Basis.

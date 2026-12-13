@@ -217,6 +217,21 @@
         android:visibility="gone"
         android:padding="6dp"
         android:background="@drawable/jellyfin_button"
+        android:layout_toStartOf="@+id/recordingsButton" />
+
+    <!-- Jellyfin-TV-Client: Aufnahmen (Fernsehaufnahmen, geplante Aufnahmen) direkt aus der TV-Übersicht -->
+    <ImageButton
+        android:id="@+id/recordingsButton"
+        style="@style/Button.Icon"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:layout_marginEnd="10sp"
+        android:layout_above="@+id/timelineHScroller"
+        android:layout_marginBottom="10sp"
+        android:src="@drawable/ic_record"
+        android:scaleType="fitCenter"
+        android:padding="6dp"
+        android:background="@drawable/jellyfin_button"
         android:layout_toStartOf="@+id/dateButton" />
 
     <RelativeLayout
