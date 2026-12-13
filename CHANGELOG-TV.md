@@ -1,6 +1,8 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
-## 1.48.0 – unveröffentlicht
+## 1.48.1 – 2026-12-13
+
+1.48.0 gab es nur als Testversion, diese Fassung ist das erste Release der neuen Basis.
 
 - **Spulen und Fortsetzen bei manchen MKV-Dateien:** Dateien, deren Inhaltsverzeichnis auf ein zweites Verzeichnis am Dateiende verweist (häufig bei mkvmerge mit eingebetteten Schriften), galten als nicht spulbar. Jede Folge begann am Anfang, und jedes Spulen sprang wieder auf 0. Der Player liest dieses zweite Verzeichnis jetzt mit.
 - **Abzeichen „Kinomitschnitt“:** Filme, deren Dateiname eine Kino-Qualität trägt (CAM, TELESYNC, TELECINE, WORKPRINT, DVDSCR, REGIONAL – so benennt Radarr die Dateien), bekommen auf der Karte ein orangefarbenes Abzeichen, auf der Detailseite steht „Kinomitschnitt“ vor den Genres. Ersetzt Radarr die Datei durch eine bessere Fassung, verschwindet die Markierung von selbst.
@@ -12,6 +14,7 @@
 - Die früheren Quallenkino-Punkte der alten Einstellungen (Startseiten-Zeilen, Netflix-Ansicht, 24-Stunden-Uhr, Jellyseerr-Adresse und -Schlüssel, Intro-Countdown, persönlicher Bildschirmschoner, Autostart, Fehlerhinweise) stehen jetzt in den Schnelleinstellungen. „Weitere Einstellungen …“ öffnet die neuen Jellyfin-Einstellungen.
 - Weiterhin keine automatische Anmeldung: beim Start fragt immer „Wer schaut gerade?“.
 - Mindestens Android 6 (vorher Android 5), wie in der offiziellen App.
+- *Bekannt:* Selten springt die Zurück-Taste aus einer per Fernsteuerung gestarteten Wiedergabe direkt zum Launcher statt zur Startseite der App. Die Ursache ist noch offen.
 
 ## 1.47.10 – 2026-12-12
 
