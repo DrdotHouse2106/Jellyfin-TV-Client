@@ -41,6 +41,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.exoplayer.util.EventLogger;
 import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.extractor.ExtractorsFactory;
+import org.jellyfin.playback.media3.exoplayer.MkvNestedSeekHeadKt;
 import androidx.media3.extractor.ts.TsExtractor;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.CaptionStyleCompat;
@@ -271,14 +272,14 @@ public class VideoManager {
         if (assHandler != null) {
             // libass: Schriften aus den MKV-Anhängen, eigene Darstellung über dem Bild
             AssSubtitleParserFactory assParserFactory = new AssSubtitleParserFactory(assHandler);
-            ExtractorsFactory assExtractorsFactory = AssPlayerKt.withAssMkvSupport(extractorsFactory, assParserFactory, assHandler);
+            ExtractorsFactory assExtractorsFactory = MkvNestedSeekHeadKt.withNestedSeekHeads(AssPlayerKt.withAssMkvSupport(extractorsFactory, assParserFactory, assHandler));
             DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory);
             mediaSourceFactory.setSubtitleParserFactory(assParserFactory);
             exoPlayerBuilder.setMediaSourceFactory(mediaSourceFactory);
             exoPlayerBuilder.setRenderersFactory(AssPlayerKt.withAssSupport(defaultRendererFactory, assHandler));
         } else {
             exoPlayerBuilder.setRenderersFactory(defaultRendererFactory);
-            exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory));
+            exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, MkvNestedSeekHeadKt.withNestedSeekHeads(extractorsFactory)));
         }
 
         BufferLength bufferLength = userPreferences.get(UserPreferences.Companion.getBufferLength());

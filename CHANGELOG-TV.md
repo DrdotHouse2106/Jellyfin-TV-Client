@@ -2,6 +2,7 @@
 
 ## 1.48.0 – unveröffentlicht
 
+- **Spulen und Fortsetzen bei manchen MKV-Dateien:** Dateien, deren Inhaltsverzeichnis auf ein zweites Verzeichnis am Dateiende verweist (häufig bei mkvmerge mit eingebetteten Schriften), galten als nicht spulbar. Jede Folge begann am Anfang, und jedes Spulen sprang wieder auf 0. Der Player liest dieses zweite Verzeichnis jetzt mit.
 - **Abzeichen „Kinomitschnitt“:** Filme, deren Dateiname eine Kino-Qualität trägt (CAM, TELESYNC, TELECINE, WORKPRINT, DVDSCR, REGIONAL – so benennt Radarr die Dateien), bekommen auf der Karte ein orangefarbenes Abzeichen, auf der Detailseite steht „Kinomitschnitt“ vor den Genres. Ersetzt Radarr die Datei durch eine bessere Fassung, verschwindet die Markierung von selbst.
 - **Aufnahmen in der TV-Übersicht:** Der Knopf „Aufnahmen“ (roter Punkt) sitzt jetzt oben rechts in der TV-Übersicht neben Datum, Filter und Einstellungen statt in der Seitenleiste.
 - **Name der Zeile im Infobereich:** Steht man in einer Startseiten-Zeile, verdeckt der Infobereich ihre Überschrift. Jetzt steht der Name der Zeile (z. B. „WEIHNACHTSFILME“) klein über dem Titel im Infobereich.

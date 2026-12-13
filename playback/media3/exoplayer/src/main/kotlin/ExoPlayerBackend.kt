@@ -91,11 +91,11 @@ class ExoPlayerBackend(
 
 		val mediaSourceFactory = if (exoPlayerOptions.enableLibass) {
 			val assSubtitleParserFactory = AssSubtitleParserFactory(assHandler)
-			val assExtractorsFactory = extractorsFactory.withAssMkvSupport(assSubtitleParserFactory, assHandler)
+			val assExtractorsFactory = extractorsFactory.withAssMkvSupport(assSubtitleParserFactory, assHandler).withNestedSeekHeads()
 			DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory).apply {
 				setSubtitleParserFactory(assSubtitleParserFactory)
 			}
-		} else DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
+		} else DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory.withNestedSeekHeads())
 
 		val renderersFactory = DefaultRenderersFactory(context).apply {
 			setEnableDecoderFallback(true)
