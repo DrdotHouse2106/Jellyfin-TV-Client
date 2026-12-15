@@ -148,6 +148,9 @@ dependencies {
 	implementation(projects.playback.jellyfin)
 	implementation(projects.playback.media3.exoplayer)
 	implementation(projects.playback.media3.session)
+
+	// Jellyfin-TV-Client: Amazon-Kauf „Entwicklung unterstützen“, nur in der Amazon-Fassung
+	"amazonImplementation"(libs.amazon.appstore.sdk)
 	implementation(projects.preference)
 	implementation(libs.jellyfin.sdk) {
 		// Change version if desired

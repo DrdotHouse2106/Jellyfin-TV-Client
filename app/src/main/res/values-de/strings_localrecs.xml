@@ -367,4 +367,15 @@
     <string name="tvclient_crash_message">Die App ist zuletzt mehrmals kurz nach dem Start abgestürzt. Vielleicht behebt eine neuere Version das Problem.</string>
     <string name="tvclient_crash_start">Normal starten</string>
     <string name="tvclient_cam_badge">Kinomitschnitt</string>
+    <string name="tvclient_support_title">Entwicklung unterstützen</string>
+    <string name="tvclient_support_badge">♥ Unterstützer – danke, dass du Quallenkino unterstützt!</string>
+    <string name="tvclient_support_thanked">♥ Danke für deine Unterstützung!</string>
+    <string name="tvclient_support_once">Danke %1$s</string>
+    <string name="tvclient_support_monthly">Monatlich %1$s</string>
+    <string name="tvclient_support_restore">Käufe wiederherstellen</string>
+    <string name="tvclient_support_manage">Abos verwalten</string>
+    <string name="tvclient_support_manage_text">Das Abo verlängert sich jeden Monat und ist jederzeit kündbar. Kündigen kannst du es bei Amazon unter „Mitgliedschaften und Abonnements“ (amazon.de → Konto) oder in der Appstore-App.</string>
+    <string name="tvclient_support_hint_text">Freiwillig: Der Kauf schaltet nichts frei. Er hilft, Quallenkino weiterzuentwickeln. Das Monats-Abo ist jederzeit über Amazon kündbar.</string>
+    <string name="tvclient_support_hint">Gefällt dir Quallenkino? In den Schnelleinstellungen kannst du die Entwicklung unterstützen.</string>
+    <string name="tvclient_support_thanks">Danke für deine Unterstützung! ♥</string>
 </resources>

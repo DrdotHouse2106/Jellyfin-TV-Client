@@ -550,6 +550,33 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 		Hint(stringResource(R.string.tvclient_update_hint))
 		}
 
+		// Entwicklung unterstützen: nur wo ein Store-Kauf möglich ist (Amazon-Fassung), schaltet nichts frei
+		val supportProducts by Support.products.collectAsState()
+		if (supportProducts.isNotEmpty()) {
+			val supporter by Support.supporter.collectAsState()
+			val thanked by Support.thanked.collectAsState()
+			Section(stringResource(R.string.tvclient_support_title))
+			if (supporter || thanked) {
+				Text(stringResource(if (supporter) R.string.tvclient_support_badge else R.string.tvclient_support_thanked), fontSize = 16.sp, color = Color(0xFFE50914), modifier = Modifier.padding(bottom = 10.dp))
+			}
+			FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+				supportProducts.forEach { product ->
+					val label = if (product.subscription) stringResource(R.string.tvclient_support_monthly, product.price)
+					else stringResource(R.string.tvclient_support_once, product.price)
+					ActionChip(label, R.drawable.ic_heart) { Support.buy(product.sku) }
+				}
+				ActionChip(stringResource(R.string.tvclient_support_restore), R.drawable.ic_loop) { Support.restore() }
+				ActionChip(stringResource(R.string.tvclient_support_manage), R.drawable.ic_settings) {
+					android.app.AlertDialog.Builder(context)
+						.setTitle(R.string.tvclient_support_manage)
+						.setMessage(R.string.tvclient_support_manage_text)
+						.setPositiveButton(R.string.lbl_ok, null)
+						.show()
+				}
+			}
+			Hint(stringResource(R.string.tvclient_support_hint_text))
+		}
+
 		Section(stringResource(R.string.pref_about_title))
 		Text("Quallenkino ${BuildConfig.VERSION_NAME}", fontSize = 16.sp, color = Color(0xFFB3B3B3))
 		Text(connectionLabel, fontSize = 14.sp, color = Color(0xFF8A8F99), modifier = Modifier.padding(top = 4.dp))

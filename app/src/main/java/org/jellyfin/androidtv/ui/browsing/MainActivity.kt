@@ -23,6 +23,7 @@ import org.jellyfin.androidtv.integration.LeanbackChannelWorker
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
 import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.tvclient.SelfUpdate
+import org.jellyfin.androidtv.tvclient.Support
 import org.jellyfin.androidtv.tvclient.WhoIsWatching
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.base.ProvideLocalInteractionTracker
@@ -94,6 +95,7 @@ class MainActivity : FragmentActivity() {
 
 		// Jellyfin-TV-Client: bei jedem Öffnen bzw. Zurückkehren nach Updates sehen (GitHub höchstens einmal am Tag)
 		SelfUpdate.autoCheck(this)
+		Support.onResume(this)
 	}
 
 	private fun validateAuthentication(): Boolean {
