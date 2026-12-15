@@ -117,9 +117,6 @@ android {
 			dimension = "store"
 		}
 	}
-	// Store-Fassungen teilen sich das Selbst-Update ohne Funktion
-	sourceSets["amazon"].java.srcDir("src/store/java")
-	sourceSets["play"].java.srcDir("src/store/java")
 
 	// Jellyfin-TV-Client: eigenes Symbol, Banner und Logo (überschreibt die Jellyfin-Grafiken)
 	sourceSets["release"].res.srcDir("src/tvclient/res")
