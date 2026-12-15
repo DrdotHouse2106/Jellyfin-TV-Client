@@ -374,7 +374,7 @@
     <string name="tvclient_support_monthly">Monthly %1$s</string>
     <string name="tvclient_support_restore">Restore purchases</string>
     <string name="tvclient_support_manage">Manage subscriptions</string>
-    <string name="tvclient_support_manage_text">The subscription renews every month and can be cancelled at any time. Cancel it at Amazon under “Memberships & Subscriptions” (your account) or in the Appstore app.</string>
+    <string name="tvclient_support_manage_text">The subscription renews every month and can be cancelled at any time. Cancel it at Amazon under “Memberships &amp; Subscriptions” (your account) or in the Appstore app.</string>
     <string name="tvclient_support_hint_text">Optional: a purchase unlocks nothing. It helps to keep developing Quallenkino. The monthly subscription can be cancelled at any time via Amazon.</string>
     <string name="tvclient_support_hint">Enjoying Quallenkino? You can support development in the quick settings.</string>
     <string name="tvclient_support_thanks">Thank you for your support! ♥</string>
