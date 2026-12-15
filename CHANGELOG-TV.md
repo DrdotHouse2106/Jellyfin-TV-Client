@@ -3,6 +3,7 @@
 ## Unveröffentlicht
 
 - **Entwicklung unterstützen (nur Amazon-Fassung):** In den Schnelleinstellungen gibt es freiwillige Käufe über Amazon: „Danke“ einmalig in drei Stufen oder monatlich als Abo, dazu „Käufe wiederherstellen“ und „Abos verwalten“. Der Kauf schaltet nichts frei. Als Dank erscheint ein Herz, mit Abo das Abzeichen „Unterstützer“. Ein kurzer Hinweis erscheint frühestens nach 10 Öffnungen, höchstens alle 6 Monate und nach einem Kauf 12 Monate lang gar nicht. Die GitHub-Fassung bleibt ohne Kauf.
+- **Neue Fassung für Google Play:** wie die Amazon-Fassung ohne Selbst-Update, Kauf „Entwicklung unterstützen“ über Google Play Billing (gleiche Produkte, „Abos verwalten“ öffnet die Abo-Seite von Google Play). Das Release enthält dafür `quallenkino-vX-play.aab`.
 
 ## 1.48.1 – 2026-12-13
 

@@ -567,11 +567,7 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 				}
 				ActionChip(stringResource(R.string.tvclient_support_restore), R.drawable.ic_loop) { Support.restore() }
 				ActionChip(stringResource(R.string.tvclient_support_manage), R.drawable.ic_settings) {
-					android.app.AlertDialog.Builder(context)
-						.setTitle(R.string.tvclient_support_manage)
-						.setMessage(R.string.tvclient_support_manage_text)
-						.setPositiveButton(R.string.lbl_ok, null)
-						.show()
+					activityOf(context)?.let { Support.manage(it) }
 				}
 			}
 			Hint(stringResource(R.string.tvclient_support_hint_text))

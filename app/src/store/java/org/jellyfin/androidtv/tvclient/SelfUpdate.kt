@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import org.jellyfin.preference.booleanPreference
 
 /**
- * Jellyfin-TV-Client, Amazon-Variante: kein Selbst-Update. Der Amazon Appstore verbietet Apps, die sich
- * außerhalb des Stores nachladen und installieren – Updates kommen hier ausschließlich über den Appstore.
+ * Jellyfin-TV-Client, Store-Varianten (Amazon, Google Play): kein Selbst-Update. Die Stores verbieten Apps, die sich
+ * außerhalb des Stores nachladen und installieren – Updates kommen hier ausschließlich über den Store.
  * Gleiche Schnittstelle wie in der GitHub-Variante, aber ohne Download, Installation und Berechtigung.
  */
 object SelfUpdate {

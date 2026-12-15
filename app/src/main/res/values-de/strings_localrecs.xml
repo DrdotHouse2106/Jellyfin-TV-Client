@@ -375,7 +375,8 @@
     <string name="tvclient_support_restore">Käufe wiederherstellen</string>
     <string name="tvclient_support_manage">Abos verwalten</string>
     <string name="tvclient_support_manage_text">Das Abo verlängert sich jeden Monat und ist jederzeit kündbar. Kündigen kannst du es bei Amazon unter „Mitgliedschaften und Abonnements“ (amazon.de → Konto) oder in der Appstore-App.</string>
-    <string name="tvclient_support_hint_text">Freiwillig: Der Kauf schaltet nichts frei. Er hilft, Quallenkino weiterzuentwickeln. Das Monats-Abo ist jederzeit über Amazon kündbar.</string>
+    <string name="tvclient_support_hint_text">Freiwillig: Der Kauf schaltet nichts frei. Er hilft, Quallenkino weiterzuentwickeln. Das Monats-Abo ist jederzeit im Store kündbar.</string>
     <string name="tvclient_support_hint">Gefällt dir Quallenkino? In den Schnelleinstellungen kannst du die Entwicklung unterstützen.</string>
     <string name="tvclient_support_thanks">Danke für deine Unterstützung! ♥</string>
+    <string name="tvclient_support_manage_play">Abos verwaltest du in der Google-Play-App unter Profil → Zahlungen und Abos.</string>
 </resources>

@@ -70,6 +70,15 @@ object Support {
 		runCatching { PurchasingService.purchase(sku) }.onFailure { Timber.w(it, "Kauf nicht gestartet") }
 	}
 
+	/** Abos verwalten: Amazon bietet keinen direkten Sprung, daher der Weg als Hinweis. */
+	fun manage(activity: Activity) {
+		android.app.AlertDialog.Builder(activity)
+			.setTitle(R.string.tvclient_support_manage)
+			.setMessage(R.string.tvclient_support_manage_text)
+			.setPositiveButton(R.string.lbl_ok, null)
+			.show()
+	}
+
 	/** Käufe wiederherstellen: alle Belege neu von Amazon holen. */
 	fun restore() {
 		_supporter.value = false

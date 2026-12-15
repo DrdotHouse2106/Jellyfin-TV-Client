@@ -18,4 +18,5 @@ object Support {
 	fun onResume(activity: Activity) = Unit
 	fun buy(sku: String) = Unit
 	fun restore() = Unit
+	fun manage(activity: Activity) = Unit
 }

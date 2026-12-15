@@ -101,8 +101,8 @@ android {
 		}
 	}
 
-	// Jellyfin-TV-Client: zwei Ausgaben – „github“ mit Selbst-Update aus den GitHub-Releases (quallenkino.apk)
-	// und „amazon“ für den Amazon Appstore ohne Selbst-Update, ohne REQUEST_INSTALL_PACKAGES und ohne FileProvider
+	// Jellyfin-TV-Client: drei Ausgaben – „github“ mit Selbst-Update aus den GitHub-Releases (quallenkino.apk),
+	// „amazon“ und „play“ für die Stores ohne Selbst-Update, ohne REQUEST_INSTALL_PACKAGES und ohne FileProvider
 	flavorDimensions += "store"
 	productFlavors {
 		create("github") {
@@ -112,7 +112,14 @@ android {
 		create("amazon") {
 			dimension = "store"
 		}
+		// Google Play: wie Amazon ohne Selbst-Update, Kauf über Google Play Billing
+		create("play") {
+			dimension = "store"
+		}
 	}
+	// Store-Fassungen teilen sich das Selbst-Update ohne Funktion
+	sourceSets["amazon"].java.srcDir("src/store/java")
+	sourceSets["play"].java.srcDir("src/store/java")
 
 	// Jellyfin-TV-Client: eigenes Symbol, Banner und Logo (überschreibt die Jellyfin-Grafiken)
 	sourceSets["release"].res.srcDir("src/tvclient/res")
@@ -151,6 +158,7 @@ dependencies {
 
 	// Jellyfin-TV-Client: Amazon-Kauf „Entwicklung unterstützen“, nur in der Amazon-Fassung
 	"amazonImplementation"(libs.amazon.appstore.sdk)
+	"playImplementation"(libs.play.billing)
 	implementation(projects.preference)
 	implementation(libs.jellyfin.sdk) {
 		// Change version if desired
