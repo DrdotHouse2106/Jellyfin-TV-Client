@@ -5,8 +5,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
@@ -77,6 +75,8 @@ object SingleBanner {
 	private val TYPES = setOf(BaseItemKind.MOVIE, BaseItemKind.SERIES, BaseItemKind.EPISODE)
 }
 
+private val BANNER_HEIGHT = 150.dp
+
 private class BannerPresenter : Presenter() {
 	override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
 		val item = MutableStateFlow<BaseItemDtoBaseRowItem?>(null)
@@ -118,36 +118,33 @@ private fun Banner(item: org.jellyfin.sdk.model.api.BaseItemDto, focused: Boolea
 	// Breite der Zeile abzüglich Seitenleiste und Rand
 	val width = (LocalConfiguration.current.screenWidthDp - 150).coerceAtLeast(400).dp
 	val shape = JellyfinTheme.shapes.medium
-	Box(
+	// Niedrig wie zwei Kartenzeilen, damit die Zeile auch auf 1080p-Sticks unter den Infobereich passt.
+	// Das Bild steht ungeschnitten im 16:9-Format links, der Text daneben.
+	Row(
 		modifier = Modifier
-			.size(width, 230.dp)
+			.size(width, BANNER_HEIGHT)
 			.clip(shape)
+			.background(Color.White.copy(alpha = 0.08f))
 			.border(if (focused) 3.dp else 0.dp, if (focused) Color.White else Color.Transparent, shape)
 	) {
 		if (backdrop != null) AsyncImage(
-			url = backdrop.getUrl(api, maxWidth = 1280),
+			url = backdrop.getUrl(api, maxWidth = 640),
 			blurHash = backdrop.blurHash,
 			aspectRatio = 16f / 9f,
 			scaleType = ImageView.ScaleType.CENTER_CROP,
-			modifier = Modifier.fillMaxSize(),
-		)
-		Box(
-			Modifier
-				.fillMaxSize()
-				.background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.85f), 0.6f to Color.Transparent))
+			modifier = Modifier.size(BANNER_HEIGHT * 16f / 9f, BANNER_HEIGHT),
 		)
 		Column(
 			modifier = Modifier
 				.fillMaxHeight()
-				.fillMaxWidth(0.55f)
-				.padding(24.dp)
-				.align(Alignment.CenterStart),
+				.fillMaxWidth()
+				.padding(horizontal = 24.dp, vertical = 12.dp),
 			verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
 		) {
 			Text(
 				text = item.seriesName?.takeIf { item.type == BaseItemKind.EPISODE } ?: item.name.orEmpty(),
 				color = Color.White,
-				fontSize = 24.sp,
+				fontSize = 22.sp,
 				fontWeight = FontWeight.Bold,
 				maxLines = 2,
 				overflow = TextOverflow.Ellipsis,
@@ -159,9 +156,9 @@ private fun Banner(item: org.jellyfin.sdk.model.api.BaseItemDto, focused: Boolea
 					text = it,
 					color = Color.White.copy(alpha = 0.9f),
 					fontSize = 14.sp,
-					maxLines = 3,
+					maxLines = 2,
 					overflow = TextOverflow.Ellipsis,
-					modifier = Modifier.padding(top = 8.dp),
+					modifier = Modifier.padding(top = 6.dp),
 				)
 			}
 		}
