@@ -137,6 +137,15 @@ class MainActivity : FragmentActivity() {
 	private fun onKeyEvent(keyCode: Int, event: KeyEvent?): Boolean = supportFragmentManager.fragments
 		.any { it.onKeyEvent(keyCode, event) }
 
+	// Compose sucht beim Fokuswechsel in eingebetteten Leanback-Zeilen manchmal mit einer
+	// bereits entfernten Ansicht und stürzt ab („not a descendant“) – Taste dann verwerfen
+	override fun dispatchKeyEvent(event: KeyEvent): Boolean = try {
+		super.dispatchKeyEvent(event)
+	} catch (e: IllegalArgumentException) {
+		Timber.w(e, "Fokuswechsel verworfen")
+		true
+	}
+
 	override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
 		onKeyEvent(keyCode, event) || super.onKeyDown(keyCode, event)
 
