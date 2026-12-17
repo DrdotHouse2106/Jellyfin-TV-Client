@@ -179,6 +179,15 @@ jobs:
           if-no-files-found: error
           path: build/tv-client/
 
+      - name: Upload R8 mapping
+        # Zum Zurückübersetzen von Absturzberichten (Stacktraces der Release-Fassungen)
+        if: steps.keystore.outputs.signed == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: r8-mapping-${{ env.JELLYFIN_VERSION }}
+          retention-days: 90
+          path: app/build/outputs/mapping/
+
   release:
     name: Release
     needs: build
