@@ -347,6 +347,14 @@ private fun CardViewHolderContent(
 			image = {
 				if (image != null) {
 					val api = koinInject<ApiClient>()
+					val scaleType = displayConfig.scaleType ?: ImageView.ScaleType.CENTER_CROP
+					// Jellyfin-TV-Client: Symbol darunter, damit die Karte nicht leer bleibt, wenn das Bild nicht lädt
+					// (z. B. Server meldet ein Bild, die Datei fehlt). Nur bei füllenden Bildern, sonst schiene es durch.
+					if (scaleType == ImageView.ScaleType.CENTER_CROP) Image(
+						painter = painterResource(displayConfig.iconRes),
+						contentDescription = null,
+						modifier = Modifier.fillMaxSize(0.4f).align(Alignment.Center)
+					)
 					AsyncImage(
 						url = image.getUrl(
 							api,
@@ -355,7 +363,7 @@ private fun CardViewHolderContent(
 						),
 						blurHash = image.blurHash,
 						aspectRatio = aspectRatio,
-						scaleType = displayConfig.scaleType ?: ImageView.ScaleType.CENTER_CROP,
+						scaleType = scaleType,
 						modifier = Modifier
 							.fillMaxSize()
 					)
