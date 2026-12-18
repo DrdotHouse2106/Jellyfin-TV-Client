@@ -276,7 +276,7 @@ private fun WorldRow(
 	MinimalScroll {
 		LazyRow(
 			state = listState,
-			modifier = Modifier.focusRestorer(first).focusGroup(),
+			modifier = Modifier.focusRestorer(rowEntry(first, restore, keys, restoreKey)).focusGroup(),
 			horizontalArrangement = Arrangement.spacedBy(16.dp),
 			contentPadding = PaddingValues(12.dp),
 		) {

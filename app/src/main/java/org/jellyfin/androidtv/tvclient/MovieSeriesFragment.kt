@@ -160,11 +160,12 @@ private fun MovieSeriesScreen(id: String) {
 					val first = remember { FocusRequester() }
 					val listState = rememberLazyListState()
 					val scope = rememberCoroutineScope()
-					RestoreRowScroll(listState, parts.map { it.id.toString() }, restoreKey)
+					val keys = remember(parts) { parts.map { it.id.toString() } }
+					RestoreRowScroll(listState, keys, restoreKey)
 					MinimalScroll {
 						LazyRow(
 							state = listState,
-							modifier = Modifier.focusRestorer(first).focusGroup(),
+							modifier = Modifier.focusRestorer(rowEntry(first, restore, keys, restoreKey)).focusGroup(),
 							horizontalArrangement = Arrangement.spacedBy(16.dp),
 							contentPadding = PaddingValues(12.dp),
 						) {

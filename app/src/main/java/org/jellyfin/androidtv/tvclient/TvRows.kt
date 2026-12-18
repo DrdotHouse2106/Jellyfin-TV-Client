@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /**
@@ -13,21 +14,26 @@ import kotlinx.coroutines.launch
  * zentrieren). So bleibt das erste Element an seinem Platz, wie in den Jellyfin-Zeilen.
  */
 @OptIn(ExperimentalFoundationApi::class)
-private object MinimalBringIntoViewSpec : BringIntoViewSpec {
+private class MinimalBringIntoViewSpec(private val margin: Float) : BringIntoViewSpec {
+	// Mit Rand (wie der Innenabstand der Reihen), sonst klebt die Karte am Rand und die Fokus-Vergrößerung
+	// wird abgeschnitten. Am Anfang bzw. Ende der Reihe begrenzt die Liste selbst.
 	override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
 		val trailing = offset + size
 		return when {
 			offset >= 0 && trailing <= containerSize -> 0f
-			offset < 0 || size > containerSize -> offset
-			else -> trailing - containerSize
+			offset < 0 || size > containerSize -> offset - margin
+			else -> trailing - containerSize + margin
 		}
 	}
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MinimalScroll(content: @Composable () -> Unit) =
-	CompositionLocalProvider(LocalBringIntoViewSpec provides MinimalBringIntoViewSpec, content = content)
+fun MinimalScroll(content: @Composable () -> Unit) {
+	val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.toPx() }
+	val spec = androidx.compose.runtime.remember(margin) { MinimalBringIntoViewSpec(margin) }
+	CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
+}
 
 /** Wird das erste Element ausgewählt, die Reihe ganz an den Anfang scrollen (inklusive Innenabstand). */
 fun androidx.compose.ui.Modifier.firstItemScroll(
@@ -73,6 +79,14 @@ fun RestoreRowScroll(state: androidx.compose.foundation.lazy.LazyListState, keys
 		if (index > 0) state.scrollToItem(index)
 	}
 }
+
+/**
+ * Ziel beim Betreten einer Reihe (für focusRestorer): die gemerkte Karte, falls sie in dieser Reihe liegt, sonst [first].
+ * Wichtig: Auch requestFocus() auf eine Karte „betritt“ die Reihe – mit [first] als Ziel landete der Fokus
+ * nach „Zurück“ immer auf der ersten Karte statt auf der zuletzt geöffneten.
+ */
+fun rowEntry(first: androidx.compose.ui.focus.FocusRequester, restore: androidx.compose.ui.focus.FocusRequester, keys: List<String>, restoreKey: String?) =
+	if (restoreKey != null && restoreKey in keys) restore else first
 
 /** Fokus auf die gemerkte Karte, sofern sie noch auf der Seite ist ([present]); sonst auf das übliche erste Element. */
 suspend fun restoreFocus(restore: androidx.compose.ui.focus.FocusRequester, fallback: androidx.compose.ui.focus.FocusRequester?, present: Boolean) {

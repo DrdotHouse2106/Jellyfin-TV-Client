@@ -151,11 +151,12 @@ private fun YearReviewScreen() {
 				val first = if (firstSection == 1) start else rowFirst
 				val listState = rememberLazyListState()
 				val scope = rememberCoroutineScope()
-				RestoreRowScroll(listState, review.topItems.map { it.id.toString() }, restoreKey)
+				val keys = review.topItems.map { it.id.toString() }
+				RestoreRowScroll(listState, keys, restoreKey)
 				MinimalScroll {
 					LazyRow(
 						state = listState,
-						modifier = Modifier.focusRestorer(first).focusGroup(),
+						modifier = Modifier.focusRestorer(rowEntry(first, restore, keys, restoreKey)).focusGroup(),
 						horizontalArrangement = Arrangement.spacedBy(16.dp),
 						contentPadding = PaddingValues(12.dp),
 					) {
