@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+- **Schauspielern folgen:** Auf der Schauspieler-Seite gibt es den Knopf „Folgen“. Er setzt den Jellyfin-Favoriten auf der Person. Ist auf dem Server die automatische Anfrage eingerichtet, werden neue Filme mit ihr in Jellyseerr angefragt. Der Knopf erscheint nur, wenn es die Person auch in der eigenen Bibliothek gibt.
+- **Fokus nach „Zurück“:** Auf Schauspieler-, Welt- und Filmreihen-Seite sowie im Jahresrückblick landet der Fokus wieder auf der zuletzt geöffneten Karte statt auf der ersten der Reihe.
+- **Erste Karte einer Reihe links abgeschnitten:** Beim Scrollen bleibt jetzt immer ein Rand, die vergrößerte Karte wird nicht mehr beschnitten.
+- **Trailer-Vorschau:** Die YouTube-Vorschau wird beim Verlassen der Detailseite sofort angehalten.
 - **Absturz beim Navigieren auf der Startseite behoben:** Wechselte der Fokus mit dem Steuerkreuz zwischen Banner und Zeilen, während eine Zeile gerade neu geladen wurde, konnte die App abstürzen. Die Taste wird in diesem Fall jetzt einfach ignoriert.
 - **Banner bei Zeilen mit nur einem Titel:** war auf 1080p-Geräten zu hoch. Das Bild war oben und unten beschnitten, die nächste Zeile verschwand am unteren Rand. Das Banner ist jetzt so niedrig wie etwa zwei Kartenzeilen, das Bild steht ungeschnitten links, Titel und Beschreibung daneben.
 - **Entwicklung unterstützen (nur Amazon-Fassung):** In den Schnelleinstellungen gibt es freiwillige Käufe über Amazon: „Danke“ einmalig in drei Stufen oder monatlich als Abo, dazu „Käufe wiederherstellen“ und „Abos verwalten“. Der Kauf schaltet nichts frei. Als Dank erscheint ein Herz, mit Abo das Abzeichen „Unterstützer“. Ein kurzer Hinweis erscheint frühestens nach 10 Öffnungen, höchstens alle 6 Monate und nach einem Kauf 12 Monate lang gar nicht. Die GitHub-Fassung bleibt ohne Kauf.

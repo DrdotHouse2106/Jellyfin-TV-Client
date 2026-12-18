@@ -51,6 +51,11 @@ import kotlinx.coroutines.delay
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.base.Text
+import org.jellyfin.androidtv.ui.base.button.Button
+import kotlinx.coroutines.launch
+import org.jellyfin.sdk.api.client.extensions.personsApi
+import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.model.api.ItemFields
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.sdk.api.client.ApiClient
@@ -136,6 +141,7 @@ private fun JellyseerrPersonScreen(personId: Int) {
 				}
 				Column(Modifier.fillMaxWidth(0.8f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
 					Text(info.name, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
+					FollowButton(personId, info.name)
 					listOfNotNull(info.birthday?.let { formatDate(it) }, info.placeOfBirth).joinToString("  ·  ").takeIf { it.isNotEmpty() }?.let {
 						Text(it, color = Color(0xFFB3B3B3))
 					}
@@ -227,6 +233,48 @@ private fun CreditRow(
 				MediaCard(media, modifier) { onClick(key, media) }
 			}
 		}
+	}
+}
+
+/**
+ * Schauspieler folgen: setzt den Jellyfin-Favoriten auf der Person. Der Server fragt neue Filme mit ihr
+ * dann automatisch in Jellyseerr an. Nur sichtbar, wenn es die Person auch in Jellyfin gibt.
+ */
+@Composable
+private fun FollowButton(tmdbId: Int, name: String) {
+	val api = koinInject<ApiClient>()
+	val userId = koinInject<org.jellyfin.androidtv.auth.repository.UserRepository>().currentUser.value?.id
+	val scope = androidx.compose.runtime.rememberCoroutineScope()
+	var personId by remember { mutableStateOf<java.util.UUID?>(null) }
+	var followed by remember { mutableStateOf(false) }
+	LaunchedEffect(tmdbId) {
+		runCatching {
+			api.personsApi.getPersons(
+				searchTerm = name,
+				fields = listOf(ItemFields.PROVIDER_IDS),
+				enableUserData = true,
+				userId = userId,
+			).content.items.firstOrNull { person ->
+				person.providerIds?.entries?.any { it.key.equals("Tmdb", ignoreCase = true) && it.value == tmdbId.toString() } == true
+			}
+		}.onFailure { Timber.w(it, "Person in Jellyfin nicht gefunden") }.getOrNull()?.let {
+			followed = it.userData?.isFavorite == true
+			personId = it.id
+		}
+	}
+	val id = personId ?: return
+	Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+		Button(onClick = {
+			scope.launch {
+				runCatching {
+					if (followed) api.userLibraryApi.unmarkFavoriteItem(itemId = id, userId = userId)
+					else api.userLibraryApi.markFavoriteItem(itemId = id, userId = userId)
+				}.onSuccess { followed = !followed }.onFailure { Timber.w(it, "Folgen nicht gespeichert") }
+			}
+		}) {
+			Text(stringResource(if (followed) R.string.tvclient_person_followed else R.string.tvclient_person_follow))
+		}
+		Text(stringResource(R.string.tvclient_person_follow_hint, name), color = Color(0xFFB3B3B3), fontSize = 13.sp)
 	}
 }
 

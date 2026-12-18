@@ -145,6 +145,8 @@ private fun YoutubeInline(key: String, withSound: Boolean, modifier: Modifier, o
 			}
 		},
 		onRelease = { webView ->
+			// Erst anhalten: loadUrl wirkt verzögert, destroy() an einer noch eingehängten WebView nicht sofort
+			webView.onPause()
 			webView.loadUrl("about:blank")
 			webView.destroy()
 		},
