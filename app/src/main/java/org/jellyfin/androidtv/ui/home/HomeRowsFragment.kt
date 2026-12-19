@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.leanback.app.RowsSupportFragment
 import androidx.leanback.widget.BaseGridView
 import androidx.leanback.widget.ListRow
@@ -453,6 +454,13 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			// das Banner nicht überschreiben. Welt-Kacheln haben keinen eigenen Titel.
 			// Nie auf leer setzen (Leanback meldet beim Neuaufbau der Zeilen auch „nichts ausgewählt“)
 			(item as? BaseRowItem)?.baseItem?.let { selectedHeroItem = it }
+			// Netflix-Ansicht: Die ausgewählte Reihe steht oben bündig – ohne Versatz rutschte ihr Titel nach oben
+			// aus dem Bild (wirkte, als verschwinde er beim Fokus). Darum um die Höhe des Reihentitels tiefer ausrichten.
+			if (netflixStyle) verticalGridView?.let { grid ->
+				val header = rowViewHolder?.headerViewHolder?.view
+				val offset = if (header != null && header.isVisible) header.height else 0
+				if (grid.windowAlignmentOffset != offset) grid.windowAlignmentOffset = offset
+			}
 			// Für das Client-Log der Trailer-Vorschau: in welcher Reihe die Karte steht
 			(row as? ListRow)?.headerItem?.name?.let { HomeHeroState.rowTitle.value = it }
 			// Vorschau nur für den Titel, der wirklich zur ausgewählten Karte gehört (nicht für Entdecken-, Welt- oder

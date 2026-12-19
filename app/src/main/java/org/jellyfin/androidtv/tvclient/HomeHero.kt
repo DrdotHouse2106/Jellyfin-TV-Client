@@ -231,16 +231,13 @@ fun HomeHero(modifier: Modifier = Modifier) {
 		label = "HomeHero",
 	) { current ->
 		if (current != null) {
-			// Name der Zeile, in der der Titel gerade ausgewählt ist (die Überschrift der Zeile liegt dann unter dem Infobereich)
-			val rowTitle by HomeHeroState.rowTitle.collectAsState()
-			val rowItemId by HomeHeroState.rowItemId.collectAsState()
-			HeroContent(current, rowTitle.takeIf { rowItemId == current.id })
+			HeroContent(current)
 		}
 	}
 }
 
 @Composable
-fun HeroContent(item: BaseItemDto, rowTitle: String? = null) {
+fun HeroContent(item: BaseItemDto) {
 	val imageHelper = koinInject<ImageHelper>()
 	// Thumb trägt den Titel meist schon im Bild: dann weder Logo noch Titel
 	val showTitle = heroShowsTitle(item)
@@ -252,16 +249,6 @@ fun HeroContent(item: BaseItemDto, rowTitle: String? = null) {
 			.padding(start = 28.dp, top = 28.dp),
 		verticalArrangement = Arrangement.spacedBy(8.dp),
 	) {
-		rowTitle?.let {
-			Text(
-				text = it.uppercase(),
-				fontSize = 13.sp,
-				fontWeight = FontWeight.Bold,
-				color = Color.White.copy(alpha = 0.7f),
-				maxLines = 1,
-				overflow = TextOverflow.Ellipsis,
-			)
-		}
 		if (logoUrl != null) {
 			AsyncImage(
 				modifier = Modifier

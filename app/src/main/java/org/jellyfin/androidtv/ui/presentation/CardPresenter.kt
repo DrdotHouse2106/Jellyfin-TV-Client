@@ -420,7 +420,7 @@ private fun CardViewHolderContent(
 							if (showInfo && title != null) {
 								val focusModifier = if (focused) Modifier.basicMarquee(
 									iterations = Int.MAX_VALUE,
-									initialDelayMillis = 0,
+									initialDelayMillis = 1500,
 								) else Modifier
 
 								Box(
@@ -452,7 +452,7 @@ private fun CardViewHolderContent(
 	if (usePreview) {
 		val focusModifier = if (focused) Modifier.basicMarquee(
 			iterations = Int.MAX_VALUE,
-			initialDelayMillis = 0,
+			initialDelayMillis = 1500,
 		) else Modifier
 
 		ItemPreview(

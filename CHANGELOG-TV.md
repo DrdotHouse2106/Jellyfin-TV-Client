@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- **Reihentitel auf der Startseite (Netflix-Ansicht):** Der Titel der ausgewählten Reihe rutschte nach oben aus dem Bild. Er bleibt jetzt über der Reihe stehen, die Kopie in Großbuchstaben im Infobereich entfällt. Die Laufschrift fokussierter Kartentitel startet erst nach 1,5 Sekunden, so ist der Anfang zuerst lesbar.
 - **Problem melden:** Auf Film- und Folgen-Detailseiten gibt es den Knopf „Problem melden“. Du wählst Ton, Bild, Untertitel oder Sonstiges und kannst einen kurzen Text dazuschreiben. Die Meldung landet als Issue in Jellyseerr, im Namen des angemeldeten Benutzers. Voraussetzung ist die Jellyseerr-Anbindung.
 - **Schauspielern folgen:** Auf der Schauspieler-Seite gibt es den Knopf „Folgen“. Er setzt den Jellyfin-Favoriten auf der Person. Ist auf dem Server die automatische Anfrage eingerichtet, werden neue Filme mit ihr in Jellyseerr angefragt. Der Knopf erscheint nur, wenn es die Person auch in der eigenen Bibliothek gibt.
 - **Fokus nach „Zurück“:** Auf Schauspieler-, Welt- und Filmreihen-Seite sowie im Jahresrückblick landet der Fokus wieder auf der zuletzt geöffneten Karte statt auf der ersten der Reihe.
