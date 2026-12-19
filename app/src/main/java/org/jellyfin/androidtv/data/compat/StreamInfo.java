@@ -73,7 +73,13 @@ public class StreamInfo {
     public final org.jellyfin.sdk.model.api.SubtitleDeliveryMethod getSubtitleDeliveryMethod() {
         Integer subtitleStreamIndex = MediaSource.getDefaultSubtitleStreamIndex();
         if (subtitleStreamIndex == null || subtitleStreamIndex == -1) return SubtitleDeliveryMethod.DROP;
-        return MediaSource.getMediaStreams().get(subtitleStreamIndex).getDeliveryMethod();
+        // Jellyfin-TV-Client: Index ist die Spurnummer des Servers, nicht die Listenposition
+        if (MediaSource.getMediaStreams() != null) {
+            for (org.jellyfin.sdk.model.api.MediaStream stream : MediaSource.getMediaStreams()) {
+                if (stream.getIndex() == subtitleStreamIndex && stream.getDeliveryMethod() != null) return stream.getDeliveryMethod();
+            }
+        }
+        return SubtitleDeliveryMethod.DROP;
     }
 
     private String PlaySessionId;

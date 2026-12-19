@@ -535,7 +535,10 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             internalOptions.setEnableDirectStream(false);
             internalOptions.setAllowVideoStreamCopy(false);
         }
-        if (mCurrentOptions != null) {
+        // Jellyfin-TV-Client: Spurnummern gelten nur für denselben Titel. Beim Wechsel zur nächsten Folge passte die
+        // Nummer der vorigen nicht (z. B. Untertitel 8 bei 4 Spuren) – der Server meldete sie zurück, die App stürzte ab.
+        // Die Sprache der nächsten Folge wählt danach die übliche Auswahl (Untertitel- bzw. Tonsprache).
+        if (mCurrentOptions != null && item.getId().equals(mCurrentOptions.getItemId())) {
             internalOptions.setSubtitleStreamIndex(mCurrentOptions.getSubtitleStreamIndex());
             internalOptions.setAudioStreamIndex(mCurrentOptions.getAudioStreamIndex());
         }
@@ -851,14 +854,16 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             return;
 
         MediaSourceInfo currentMediaSource = getCurrentMediaSource();
-        if (currentMediaSource == null
-                || currentMediaSource.getMediaStreams() == null
-                || index >= currentMediaSource.getMediaStreams().size()) {
-            return;
+        if (currentMediaSource == null || currentMediaSource.getMediaStreams() == null) return;
+        // Jellyfin-TV-Client: index ist die Spurnummer des Servers, nicht die Listenposition
+        MediaStream selected = null;
+        for (MediaStream stream : currentMediaSource.getMediaStreams()) {
+            if (stream.getIndex() == index) selected = stream;
         }
+        if (selected == null) return;
 
         String lastAudioIsoCode = videoQueueManager.getValue().getLastPlayedAudioLanguageIsoCode();
-        String currentAudioIsoCode = currentMediaSource.getMediaStreams().get(index).getLanguage();
+        String currentAudioIsoCode = selected.getLanguage();
 
         if (currentAudioIsoCode != null
                 && (lastAudioIsoCode == null || !lastAudioIsoCode.equals(currentAudioIsoCode))) {
