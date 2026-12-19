@@ -72,6 +72,8 @@ class DestinationFragmentView @JvmOverloads constructor(
 
 	fun navigate(action: NavigationAction.NavigateFragment) {
 		val entry = HistoryEntry(action.destination.fragment.java, action.destination.arguments)
+		// Jellyfin-TV-Client: Seitenwechsel im Release-Protokoll (z. B. um einen Hintergrund-Trailer einer Seite zuzuordnen)
+		android.util.Log.i("Quallenkino", "Seite: ${entry.name.simpleName}")
 
 		// Create the base transaction so we can mutate everything at once
 		val transaction = fragmentManager.beginTransaction()
@@ -104,6 +106,7 @@ class DestinationFragmentView @JvmOverloads constructor(
 
 		// Remove current entry
 		val currentEntry = history.pop()
+		android.util.Log.i("Quallenkino", "Zurück von ${currentEntry.name.simpleName} zu ${history.last().name.simpleName}")
 
 		// Make sure to remove the associated fragment
 		val currentFragment = currentEntry.fragment

@@ -152,6 +152,7 @@ fun TrailerVideo(
 	var visible by remember(url) { mutableStateOf(false) }
 
 	val player = remember(url) {
+		android.util.Log.i("Quallenkino", "Trailer-Video startet (${url.substringAfter("/Videos/").substringBefore('/')})")
 		ServerAuth.player(context, url).apply {
 			setMediaItem(MediaItem.fromUri(url))
 			TrailerPreview.resumePosition(url)?.let { seekTo(it) }
@@ -219,6 +220,7 @@ fun TrailerVideo(
 			processLifecycle.removeObserver(processObserver)
 			player.removeListener(listener)
 			player.release()
+			android.util.Log.i("Quallenkino", "Trailer-Video beendet")
 		}
 	}
 

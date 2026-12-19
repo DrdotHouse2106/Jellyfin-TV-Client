@@ -119,6 +119,7 @@ private fun YoutubeInline(key: String, withSound: Boolean, modifier: Modifier, o
 	AndroidView(
 		modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
 		factory = { context ->
+			android.util.Log.i("Quallenkino", "YouTube-Vorschau startet ($key)")
 			WebView(context).apply {
 				layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 				isFocusable = false
@@ -145,6 +146,7 @@ private fun YoutubeInline(key: String, withSound: Boolean, modifier: Modifier, o
 			}
 		},
 		onRelease = { webView ->
+			android.util.Log.i("Quallenkino", "YouTube-Vorschau beendet ($key)")
 			// Erst anhalten: loadUrl wirkt verzögert, destroy() an einer noch eingehängten WebView nicht sofort
 			webView.onPause()
 			webView.loadUrl("about:blank")

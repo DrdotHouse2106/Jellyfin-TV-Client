@@ -117,6 +117,7 @@ object TrailerWindow {
 	/** Lokalen Trailer (Stream-Adresse vom Jellyfin-Server) im Vollbild abspielen. */
 	@OptIn(UnstableApi::class)
 	fun showLocal(context: Context, url: String) {
+		android.util.Log.i("Quallenkino", "Trailer-Fenster öffnet")
 		val (dialog, container) = dialog(context)
 		val player = ServerAuth.player(context, url).apply {
 			setMediaItem(MediaItem.fromUri(url))
@@ -157,6 +158,7 @@ object TrailerWindow {
 	/** YouTube-Trailer im Vollbild abspielen; ohne passende WebView direkt in der YouTube-App. */
 	@SuppressLint("SetJavaScriptEnabled")
 	fun showYoutube(context: Context, key: String, subtitles: Boolean = false) {
+		android.util.Log.i("Quallenkino", "Trailer-Fenster öffnet")
 		// Sehr alte WebViews (z. B. Fire TV Stick 1. Generation) können den Player nicht
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return openApp(context, key)
 
