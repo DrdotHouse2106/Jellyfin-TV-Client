@@ -63,7 +63,6 @@ import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.search.composable.SearchTextInput
 import org.jellyfin.sdk.api.client.ApiClient
 import org.koin.compose.koinInject
-import timber.log.Timber
 
 /** Jellyfin-TV-Client: Filme und Serien bei Jellyseerr suchen; OK öffnet die Detailseite zum Anfragen. */
 class JellyseerrFragment : Fragment() {
@@ -130,9 +129,11 @@ private fun JellyseerrScreen() {
 			// Ohne Suchbegriff: Empfehlungen passend zu den eigenen Vorlieben, neuere zuerst
 			else JellyseerrDiscover.forYou(api, userRepository.currentUser.value?.id).ifEmpty { Jellyseerr.trending() }
 		}
-			.onSuccess { results.clear(); results.addAll(it) }
+			.onSuccess { results.clear(); results.addAll(it); error = null }
 			.onFailure {
-				Timber.w(it, "Jellyseerr-Abfrage fehlgeschlagen")
+				// Neue Eingabe bricht die laufende Suche ab – das ist kein Fehler (sonst stand „nicht möglich“ über den Treffern)
+				if (it is kotlinx.coroutines.CancellationException) throw it
+				android.util.Log.w("Quallenkino", "Jellyseerr-Abfrage fehlgeschlagen: $it")
 				error = context.getString(R.string.tvclient_jellyseerr_error)
 			}
 		loading = false

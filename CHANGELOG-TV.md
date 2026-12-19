@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- **Anfragen-Seite:** „Anfragen sind gerade nicht möglich“ erschien manchmal über den Treffern, obwohl alles ging. Ursache war eine durch weiteres Tippen abgebrochene Suche, die als Fehler zählte.
 - **Absturz beim automatischen Start der nächsten Folge:** Die App übernahm die Untertitel-Nummer der vorigen Folge. Hatte die nächste Folge weniger Spuren, stürzte sie ab. Spurnummern gelten jetzt nur für denselben Titel, die nächste Folge wählt Ton und Untertitel wieder nach Sprache. Außerdem werden Spuren überall über ihre Nummer gesucht, nicht über ihre Position in der Liste.
 - **Reihentitel auf der Startseite (Netflix-Ansicht):** Der Titel der ausgewählten Reihe rutschte nach oben aus dem Bild. Er bleibt jetzt über der Reihe stehen, die Kopie in Großbuchstaben im Infobereich entfällt. Die Laufschrift fokussierter Kartentitel startet erst nach 1,5 Sekunden, so ist der Anfang zuerst lesbar.
 - **Problem melden:** Auf Film- und Folgen-Detailseiten gibt es den Knopf „Problem melden“. Du wählst Ton, Bild, Untertitel oder Sonstiges und kannst einen kurzen Text dazuschreiben. Die Meldung landet als Issue in Jellyseerr, im Namen des angemeldeten Benutzers. Voraussetzung ist die Jellyseerr-Anbindung.
