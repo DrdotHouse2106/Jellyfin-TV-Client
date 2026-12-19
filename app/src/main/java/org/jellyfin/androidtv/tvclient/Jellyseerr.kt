@@ -131,7 +131,7 @@ object Jellyseerr {
 
 	val supportsTrending: Boolean get() = backend is Backend.Direct
 
-	private suspend fun call(target: Backend, path: String, method: String = "GET", body: String? = null): String = withContext(Dispatchers.IO) {
+	private suspend fun call(target: Backend, path: String, method: String = "GET", body: String? = null, user: Int? = null): String = withContext(Dispatchers.IO) {
 		val base = when (target) {
 			is Backend.Plugin -> target.baseUrl
 			is Backend.Direct -> target.baseUrl
@@ -147,6 +147,8 @@ object Jellyseerr {
 				is Backend.Direct -> connection.setRequestProperty("X-Api-Key", target.apiKey)
 			}
 			connection.setRequestProperty("Accept", "application/json")
+			// Mit API-Schlüssel im Namen dieses Jellyseerr-Benutzers handeln (sonst gilt alles als vom Admin)
+			if (user != null) connection.setRequestProperty("X-Api-User", user.toString())
 			if (body != null) {
 				connection.doOutput = true
 				connection.setRequestProperty("Content-Type", "application/json")
@@ -277,6 +279,26 @@ object Jellyseerr {
 			if (userId != null) put("userId", userId)
 		}
 		call(target, "/request", method = "POST", body = body.toString())
+	}
+
+	/**
+	 * Problem melden (Jellyseerr-Issue). [issueType]: 1 Bild, 2 Ton, 3 Untertitel, 4 Sonstiges.
+	 * Über das Plugin kommt die Meldung im Namen des Jellyfin-Benutzers an, direkt über X-Api-User.
+	 */
+	suspend fun reportIssue(type: String, tmdbId: Int, issueType: Int, message: String, season: Int?, episode: Int?, jellyfinUserId: UUID?) {
+		val target = current()
+		val mediaId = json.parseToJsonElement(call(target, "/$type/$tmdbId")).jsonObject["mediaInfo"]
+			?.let { it as? JsonObject }?.get("id")?.jsonPrimitive?.intOrNull
+			?: throw IllegalStateException("Titel in Jellyseerr nicht bekannt")
+		val body = buildJsonObject {
+			put("issueType", issueType)
+			put("message", message)
+			put("mediaId", mediaId)
+			put("problemSeason", season ?: 0)
+			put("problemEpisode", episode ?: 0)
+		}
+		val user = (target as? Backend.Direct)?.let { userIdFor(it, jellyfinUserId) }
+		call(target, "/issue", method = "POST", body = body.toString(), user = user)
 	}
 
 	data class Video(val key: String, val type: String, val name: String, val language: String?)

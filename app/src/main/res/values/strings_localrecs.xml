@@ -382,4 +382,13 @@
     <string name="tvclient_support_hint">Enjoying Quallenkino? You can support development in the quick settings.</string>
     <string name="tvclient_support_thanks">Thank you for your support! ♥</string>
     <string name="tvclient_support_manage_play">Manage subscriptions in the Google Play app under Profile → Payments &amp; subscriptions.</string>
+    <string name="tvclient_issue_title">Report a problem</string>
+    <string name="tvclient_issue_audio">Audio</string>
+    <string name="tvclient_issue_video">Video</string>
+    <string name="tvclient_issue_subtitles">Subtitles</string>
+    <string name="tvclient_issue_other">Other</string>
+    <string name="tvclient_issue_hint">What is wrong? (optional)</string>
+    <string name="tvclient_issue_send">Send</string>
+    <string name="tvclient_issue_sent">Thanks, the problem has been reported.</string>
+    <string name="tvclient_issue_failed">Reporting failed (Jellyseerr unreachable or title unknown there).</string>
 </resources>

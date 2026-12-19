@@ -35,6 +35,7 @@ import androidx.leanback.widget.RowPresenter;
 import androidx.lifecycle.Lifecycle;
 
 import org.jellyfin.androidtv.R;
+import org.jellyfin.androidtv.tvclient.IssueReport;
 import org.jellyfin.androidtv.auth.repository.UserRepository;
 import org.jellyfin.androidtv.constant.CustomMessage;
 import org.jellyfin.androidtv.constant.QueryType;
@@ -1132,6 +1133,12 @@ public class FullDetailsFragment extends Fragment implements RecordingIndicatorV
             });
             mDetailsOverviewRow.addAction(del);
 
+        }
+
+        // Jellyfin-TV-Client: Problem mit dem Titel an Jellyseerr melden (Ton, Bild, Untertitel …)
+        if (IssueReport.supports(mBaseItem)) {
+            mDetailsOverviewRow.addAction(TextUnderButton.create(requireContext(), R.drawable.ic_error, buttonSize, 0, getString(R.string.tvclient_issue_title),
+                    v -> IssueReport.show(FullDetailsFragment.this, mBaseItem)));
         }
 
         //Now, create a more button to show if needed

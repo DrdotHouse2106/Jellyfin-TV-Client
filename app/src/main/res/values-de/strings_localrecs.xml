@@ -382,4 +382,13 @@
     <string name="tvclient_support_hint">Gefällt dir Quallenkino? In den Schnelleinstellungen kannst du die Entwicklung unterstützen.</string>
     <string name="tvclient_support_thanks">Danke für deine Unterstützung! ♥</string>
     <string name="tvclient_support_manage_play">Abos verwaltest du in der Google-Play-App unter Profil → Zahlungen und Abos.</string>
+    <string name="tvclient_issue_title">Problem melden</string>
+    <string name="tvclient_issue_audio">Ton</string>
+    <string name="tvclient_issue_video">Bild</string>
+    <string name="tvclient_issue_subtitles">Untertitel</string>
+    <string name="tvclient_issue_other">Sonstiges</string>
+    <string name="tvclient_issue_hint">Was ist falsch? (optional)</string>
+    <string name="tvclient_issue_send">Senden</string>
+    <string name="tvclient_issue_sent">Danke, das Problem ist gemeldet.</string>
+    <string name="tvclient_issue_failed">Melden hat nicht geklappt (Jellyseerr nicht erreichbar oder Titel dort unbekannt).</string>
 </resources>
