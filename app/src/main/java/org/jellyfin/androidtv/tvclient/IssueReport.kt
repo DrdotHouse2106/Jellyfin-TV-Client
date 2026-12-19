@@ -60,7 +60,12 @@ object IssueReport {
 				)
 			}
 			result.onFailure { Timber.w(it, "Problem nicht gemeldet") }
-			Toast.makeText(context, if (result.isSuccess) R.string.tvclient_issue_sent else R.string.tvclient_issue_failed, Toast.LENGTH_LONG).show()
+			val text = when {
+				result.isSuccess -> R.string.tvclient_issue_sent
+				(result.exceptionOrNull() as? Jellyseerr.RequestException)?.code == 403 -> R.string.tvclient_issue_forbidden
+				else -> R.string.tvclient_issue_failed
+			}
+			Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 		}
 	}
 }

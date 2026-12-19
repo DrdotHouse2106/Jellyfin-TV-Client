@@ -391,4 +391,5 @@
     <string name="tvclient_issue_send">Send</string>
     <string name="tvclient_issue_sent">Thanks, the problem has been reported.</string>
     <string name="tvclient_issue_failed">Reporting failed (Jellyseerr unreachable or title unknown there).</string>
+    <string name="tvclient_issue_forbidden">No permission to report problems. Ask the admin to enable it in Jellyseerr.</string>
 </resources>
