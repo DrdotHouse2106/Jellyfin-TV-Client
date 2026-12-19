@@ -99,6 +99,10 @@ fun FullDetailsFragment.showDetailsMenu(
 	if (goToSeriesButton?.isVisible == false) {
 		item(getString(R.string.lbl_goto_series)) { gotoSeries() }
 	}
+
+	if (issueButton?.isVisible == false) {
+		item(getString(R.string.tvclient_issue_title)) { org.jellyfin.androidtv.tvclient.IssueReport.show(this@showDetailsMenu, baseItemDto) }
+	}
 }.showIfNotEmpty()
 
 fun FullDetailsFragment.createFakeSeriesTimerBaseItemDto(timer: SeriesTimerInfoDto) = BaseItemDto(

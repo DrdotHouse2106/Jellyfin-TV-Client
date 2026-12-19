@@ -13,7 +13,6 @@ import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.koin.java.KoinJavaComponent
-import timber.log.Timber
 
 /** Jellyfin-TV-Client: „Problem melden“ auf Film- und Folgen-Detailseiten – legt eine Meldung (Issue) in Jellyseerr an. */
 object IssueReport {
@@ -59,7 +58,7 @@ object IssueReport {
 					if (episode) item.parentIndexNumber else null, if (episode) item.indexNumber else null, user,
 				)
 			}
-			result.onFailure { Timber.w(it, "Problem nicht gemeldet") }
+			result.onFailure { android.util.Log.w("Quallenkino", "Melden fehlgeschlagen: $it") }.onSuccess { android.util.Log.i("Quallenkino", "Melden ok") }
 			val text = when {
 				result.isSuccess -> R.string.tvclient_issue_sent
 				(result.exceptionOrNull() as? Jellyseerr.RequestException)?.code == 403 -> R.string.tvclient_issue_forbidden

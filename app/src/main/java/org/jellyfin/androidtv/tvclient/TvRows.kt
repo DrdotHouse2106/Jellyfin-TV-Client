@@ -5,6 +5,9 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -81,19 +84,32 @@ fun RestoreRowScroll(state: androidx.compose.foundation.lazy.LazyListState, keys
 }
 
 /**
- * Ziel beim Betreten einer Reihe (für focusRestorer): die gemerkte Karte, falls sie in dieser Reihe liegt, sonst [first].
- * Wichtig: Auch requestFocus() auf eine Karte „betritt“ die Reihe – mit [first] als Ziel landete der Fokus
- * nach „Zurück“ immer auf der ersten Karte statt auf der zuletzt geöffneten.
+ * focusRestorer für eine Reihe („von oben kommend auf [first]“) – aber nicht, solange nach „Zurück“ die gemerkte
+ * Karte dieser Reihe den Fokus bekommen soll. Auch requestFocus() auf eine Karte „betritt“ die Reihe, und der
+ * focusRestorer leitet dann auf seine gespeicherte bzw. erste Karte um (in Lazy-Reihen trifft das die erste).
  */
-fun rowEntry(first: androidx.compose.ui.focus.FocusRequester, restore: androidx.compose.ui.focus.FocusRequester, keys: List<String>, restoreKey: String?) =
-	if (restoreKey != null && restoreKey in keys) restore else first
+@Composable
+fun androidx.compose.ui.Modifier.rowFocusRestorer(first: androidx.compose.ui.focus.FocusRequester, keys: List<String>, restoreKey: String?): androidx.compose.ui.Modifier {
+	var restoring by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(restoreKey != null && restoreKey in keys) }
+	androidx.compose.runtime.LaunchedEffect(restoring) {
+		if (restoring) {
+			kotlinx.coroutines.delay(2000)
+			restoring = false
+		}
+	}
+	return if (restoring) this else this.focusRestorer(first)
+}
 
 /** Fokus auf die gemerkte Karte, sofern sie noch auf der Seite ist ([present]); sonst auf das übliche erste Element. */
 suspend fun restoreFocus(restore: androidx.compose.ui.focus.FocusRequester, fallback: androidx.compose.ui.focus.FocusRequester?, present: Boolean) {
 	if (present) {
-		// Erst nach dem Scrollen der Reihe ist die Karte da
-		kotlinx.coroutines.delay(150)
-		if (runCatching { restore.requestFocus() }.isSuccess) return
+		// Erst nach dem Scrollen der Reihe ist die Karte da; beim ersten Versuch hat die Ansicht evtl. noch keinen Fokus
+		repeat(3) { attempt ->
+			kotlinx.coroutines.delay(150)
+			val ok = runCatching { restore.requestFocus() }.getOrDefault(false)
+			android.util.Log.i("Quallenkino", "Fokus wiederherstellen: Versuch ${attempt + 1} ${if (ok) "ok" else "fehlgeschlagen"}")
+			if (ok) return
+		}
 	}
 	if (fallback != null) runCatching { fallback.requestFocus() }
 }

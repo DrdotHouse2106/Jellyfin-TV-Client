@@ -806,6 +806,7 @@ public class FullDetailsFragment extends Fragment implements RecordingIndicatorV
     TextUnderButton dislikeButton = null;
     TextUnderButton shuffleButton = null;
     TextUnderButton goToSeriesButton = null;
+    TextUnderButton issueButton = null;
     TextUnderButton queueButton = null;
     TextUnderButton deleteButton = null;
     TextUnderButton moreButton;
@@ -1137,8 +1138,9 @@ public class FullDetailsFragment extends Fragment implements RecordingIndicatorV
 
         // Jellyfin-TV-Client: Problem mit dem Titel an Jellyseerr melden (Ton, Bild, Untertitel …)
         if (IssueReport.supports(mBaseItem)) {
-            mDetailsOverviewRow.addAction(TextUnderButton.create(requireContext(), R.drawable.ic_error, buttonSize, 0, getString(R.string.tvclient_issue_title),
-                    v -> IssueReport.show(FullDetailsFragment.this, mBaseItem)));
+            issueButton = TextUnderButton.create(requireContext(), R.drawable.ic_error, buttonSize, 0, getString(R.string.tvclient_issue_title),
+                    v -> IssueReport.show(FullDetailsFragment.this, mBaseItem));
+            mDetailsOverviewRow.addAction(issueButton);
         }
 
         //Now, create a more button to show if needed
@@ -1213,6 +1215,7 @@ public class FullDetailsFragment extends Fragment implements RecordingIndicatorV
         if (shuffleButton != null) actionsList.add(shuffleButton);
         if (favButton != null) actionsList.add(favButton);
         if (goToSeriesButton != null) actionsList.add(goToSeriesButton);
+        if (issueButton != null) actionsList.add(issueButton);
 
         // reverse the list so the less important actions are hidden first
         Collections.reverse(actionsList);

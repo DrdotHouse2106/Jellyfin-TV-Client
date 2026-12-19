@@ -157,7 +157,10 @@ object Jellyseerr {
 			val code = connection.responseCode
 			val stream = if (code in 200..299) connection.inputStream else connection.errorStream
 			val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-			if (code !in 200..299) throw RequestException(code)
+			if (code !in 200..299) {
+				android.util.Log.w("Quallenkino", "Jellyseerr $method ${path.substringBefore('?')} → $code: ${text.take(200)}")
+				throw RequestException(code)
+			}
 			text
 		} finally {
 			connection.disconnect()

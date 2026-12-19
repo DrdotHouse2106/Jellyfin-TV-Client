@@ -156,7 +156,7 @@ private fun YearReviewScreen() {
 				MinimalScroll {
 					LazyRow(
 						state = listState,
-						modifier = Modifier.focusRestorer(rowEntry(first, restore, keys, restoreKey)).focusGroup(),
+						modifier = Modifier.rowFocusRestorer(first, keys, restoreKey).focusGroup(),
 						horizontalArrangement = Arrangement.spacedBy(16.dp),
 						contentPadding = PaddingValues(12.dp),
 					) {
