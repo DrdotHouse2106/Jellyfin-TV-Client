@@ -99,6 +99,9 @@ private fun JellyseerrScreen() {
 	val inputFocus = remember { FocusRequester() }
 	val firstResultFocus = remember { FocusRequester() }
 	val restoreFocus = remember { FocusRequester() }
+	// Beim Zurückkommen von der Detailseite die dort geöffnete Karte (einmal beim Aufbau gemerkt)
+	val returnKey = remember { JellyseerrSearchState.focusedKey }
+	val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
 	var available by remember { mutableStateOf<Boolean?>(null) }
 	var initialFocusDone by remember { mutableStateOf(false) }
 	// Das Suchfeld ist erst auswählbar, wenn der Fokus gesetzt ist – sonst blitzt beim Öffnen bzw.
@@ -137,19 +140,29 @@ private fun JellyseerrScreen() {
 				error = context.getString(R.string.tvclient_jellyseerr_error)
 			}
 		loading = false
-		// Zurück von der Detailseite: Fokus wieder auf die zuletzt gewählte Karte
-		if (JellyseerrSearchState.focusedKey != null) {
-			delay(100)
-			runCatching { restoreFocus.requestFocus() }
-			JellyseerrSearchState.focusedKey = null
-		} else if (!initialFocusDone) {
-			// Beim Öffnen: auf „Für dich“ statt ins Suchfeld (sonst geht sofort die Tastatur auf);
-			// ins Suchfeld kommt man mit „Hoch“
-			delay(100)
-			if (results.isNotEmpty()) runCatching { firstResultFocus.requestFocus() }
-			else {
+		// Zurück von der Detailseite: Fokus wieder auf die zuletzt gewählte Karte. Beim Öffnen: auf „Für dich“ statt ins
+		// Suchfeld (sonst geht sofort die Tastatur auf); ins Suchfeld kommt man mit „Hoch“.
+		// Die Karte muss dafür komponiert sein (Liste neu geladen bzw. gescrollt) – klappt nichts, Fokus ins Suchfeld.
+		// Sonst hatte nach „Zurück“ nichts mehr den Fokus und keine Taste reagierte.
+		val restoreKey = returnKey.takeIf { JellyseerrSearchState.focusedKey != null }
+		JellyseerrSearchState.focusedKey = null
+		if (restoreKey != null || !initialFocusDone) {
+			fun focus(requester: FocusRequester) = runCatching { requester.requestFocus() }.getOrDefault(false)
+			val index = results.indexOfFirst { "${it.type}-${it.id}" == restoreKey }
+			val restored = index >= 0 && run {
+				gridState.scrollToItem(index)
+				delay(100)
+				focus(restoreFocus)
+			}
+			val first = !restored && results.isNotEmpty() && run {
+				gridState.scrollToItem(0)
+				delay(100)
+				focus(firstResultFocus)
+			}
+			if (!restored && !first) {
 				inputFocusable = true
-				runCatching { inputFocus.requestFocus() }
+				delay(50)
+				focus(inputFocus)
 			}
 		}
 		initialFocusDone = true
@@ -191,6 +204,7 @@ private fun JellyseerrScreen() {
 			)
 			Spacer(Modifier.height(8.dp))
 			LazyVerticalGrid(
+				state = gridState,
 				columns = GridCells.Adaptive(130.dp),
 				horizontalArrangement = Arrangement.spacedBy(16.dp),
 				verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -202,7 +216,7 @@ private fun JellyseerrScreen() {
 					val key = "${media.type}-${media.id}"
 					val focusModifier = Modifier
 						.then(if (index == 0) Modifier.focusRequester(firstResultFocus) else Modifier)
-						.then(if (key == JellyseerrSearchState.focusedKey) Modifier.focusRequester(restoreFocus) else Modifier)
+						.then(if (key == returnKey) Modifier.focusRequester(restoreFocus) else Modifier)
 					MediaCard(media, focusModifier) {
 						JellyseerrSearchState.focusedKey = key
 						navigationRepository.navigate(Destinations.jellyseerrDetails(media.type, media.id))
