@@ -249,12 +249,12 @@ private fun FollowButton(tmdbId: Int, name: String) {
 	var followed by remember { mutableStateOf(false) }
 	LaunchedEffect(tmdbId) {
 		runCatching {
-			api.personsApi.getPersons(
+			kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { api.personsApi.getPersons(
 				searchTerm = name,
 				fields = listOf(ItemFields.PROVIDER_IDS),
 				enableUserData = true,
 				userId = userId,
-			).content.items.firstOrNull { person ->
+			).content }.items.firstOrNull { person ->
 				person.providerIds?.entries?.any { it.key.equals("Tmdb", ignoreCase = true) && it.value == tmdbId.toString() } == true
 			}
 		}.onFailure { Timber.w(it, "Person in Jellyfin nicht gefunden") }.getOrNull()?.let {
@@ -267,8 +267,8 @@ private fun FollowButton(tmdbId: Int, name: String) {
 		Button(onClick = {
 			scope.launch {
 				runCatching {
-					if (followed) api.userLibraryApi.unmarkFavoriteItem(itemId = id, userId = userId)
-					else api.userLibraryApi.markFavoriteItem(itemId = id, userId = userId)
+					kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { if (followed) api.userLibraryApi.unmarkFavoriteItem(itemId = id, userId = userId)
+					else api.userLibraryApi.markFavoriteItem(itemId = id, userId = userId) }
 				}.onSuccess { followed = !followed }.onFailure { Timber.w(it, "Folgen nicht gespeichert") }
 			}
 		}) {

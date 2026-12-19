@@ -45,7 +45,8 @@ object IssueReport {
 	private fun send(fragment: Fragment, item: BaseItemDto, issueType: Int, message: String) {
 		val context = fragment.requireContext().applicationContext
 		fragment.lifecycleScope.launch {
-			val result = runCatching {
+			// Jellyfin-SDK-Aufrufe blockieren (NetworkOnMainThreadException auf dem Hauptthread)
+			val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
 				val api = KoinJavaComponent.get<ApiClient>(ApiClient::class.java)
 				checkNotNull(Jellyseerr.detect(api)) { "Jellyseerr nicht eingerichtet" }
 				// Folgen werden an der Serie gemeldet, mit Staffel und Folge
@@ -57,7 +58,7 @@ object IssueReport {
 					if (episode) "tv" else "movie", tmdb, issueType, "$message\n\n– gemeldet über Quallenkino",
 					if (episode) item.parentIndexNumber else null, if (episode) item.indexNumber else null, user,
 				)
-			}
+			} }
 			result.onFailure { android.util.Log.w("Quallenkino", "Melden fehlgeschlagen: $it") }.onSuccess { android.util.Log.i("Quallenkino", "Melden ok") }
 			val text = when {
 				result.isSuccess -> R.string.tvclient_issue_sent
