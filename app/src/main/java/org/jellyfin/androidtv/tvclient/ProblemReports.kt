@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.os.SystemClock
 import android.widget.Toast
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -59,6 +58,9 @@ object ProblemReports {
 	private const val HOUR_MS = 60 * 60 * 1000L
 	private val protocolTimes = ArrayDeque<Long>()
 
+	/** Fortlaufende Uhr, läuft auch in den Unit-Tests (anders als SystemClock). */
+	private fun nowMs() = System.nanoTime() / 1_000_000
+
 	/** Letzte Log-Zeilen sammeln (im Speicher, nur für einen Bericht). */
 	val logTree = object : Timber.Tree() {
 		override fun isLoggable(tag: String?, priority: Int) = priority >= android.util.Log.INFO
@@ -88,7 +90,7 @@ object ProblemReports {
 			error.message,
 			error.cause?.let { "${it.javaClass.simpleName}: ${it.message}" },
 		).joinToString(" – ")
-		lastErrorAt = SystemClock.elapsedRealtime()
+		lastErrorAt = nowMs()
 	}
 
 	/**
@@ -99,11 +101,11 @@ object ProblemReports {
 	@JvmOverloads
 	fun onErrorShown(controller: PlaybackController, shown: String, positionMs: Long, error: Throwable? = null) {
 		runCatching {
-			val now = SystemClock.elapsedRealtime()
+			val now = nowMs()
 			if (!allowProtocol(protocolTimes, now)) return
 			if (error != null) onPlayerError(error)
 			val item = controller.currentlyPlayingItem
-			val fresh = lastError.takeIf { lastErrorAt > 0 && now - lastErrorAt < ERROR_FRESH_MS }
+			val fresh = lastError.takeIf { lastErrorAt != 0L && now - lastErrorAt < ERROR_FRESH_MS }
 			ClientDiagnostics.reportProtocol(
 				protocol(
 					head = "Player-Fehler angezeigt: $shown\nZeit am Gerät: ${java.time.LocalDateTime.now().withNano(0)}, Titel-ID: ${item?.id ?: "–"}, Position: $positionMs ms",
