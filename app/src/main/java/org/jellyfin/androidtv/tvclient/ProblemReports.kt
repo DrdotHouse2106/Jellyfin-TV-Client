@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -48,6 +49,15 @@ object ProblemReports {
 	private val log = ArrayDeque<String>()
 
 	@Volatile private var lastError: String? = null
+	@Volatile private var lastErrorAt = 0L
+
+	/** Älter gehört die gemerkte Fehlermeldung nicht zum gerade angezeigten Fehler. */
+	private const val ERROR_FRESH_MS = 5_000L
+
+	/** Höchstens so viele Protokolle je Stunde (ein Titel in Fehlerschleife soll den Server nicht zuschütten). */
+	private const val PROTOCOLS_PER_HOUR = 10
+	private const val HOUR_MS = 60 * 60 * 1000L
+	private val protocolTimes = ArrayDeque<Long>()
 
 	/** Letzte Log-Zeilen sammeln (im Speicher, nur für einen Bericht). */
 	val logTree = object : Timber.Tree() {
@@ -60,7 +70,7 @@ object ProblemReports {
 				else -> "I"
 			}
 			val line = "${java.time.LocalTime.now().withNano(0)} $level ${tag.orEmpty()}: ${redactSecrets(message)}" +
-				(t?.let { " – ${it.javaClass.simpleName}: ${it.message}" } ?: "")
+				(t?.let { " – ${it.javaClass.simpleName}: ${redactSecrets(it.message.orEmpty())}" } ?: "")
 			synchronized(log) {
 				log.addLast(line.take(800))
 				while (log.size > LOG_LINES) log.removeFirst()
@@ -78,6 +88,65 @@ object ProblemReports {
 			error.message,
 			error.cause?.let { "${it.javaClass.simpleName}: ${it.message}" },
 		).joinToString(" – ")
+		lastErrorAt = SystemClock.elapsedRealtime()
+	}
+
+	/**
+	 * Ein Player-Fehler wird gerade angezeigt: Protokoll (Fehler, Wiedergabeart, Spuren, letzte Log-Zeilen) ohne Nachfrage
+	 * ins Client-Log des Servers legen. Vor dem Stoppen aufrufen, danach fehlt der Zustand. Darf die Wiedergabe nie stören.
+	 */
+	@JvmStatic
+	@JvmOverloads
+	fun onErrorShown(controller: PlaybackController, shown: String, positionMs: Long, error: Throwable? = null) {
+		runCatching {
+			val now = SystemClock.elapsedRealtime()
+			if (!allowProtocol(protocolTimes, now)) return
+			if (error != null) onPlayerError(error)
+			val item = controller.currentlyPlayingItem
+			val fresh = lastError.takeIf { lastErrorAt > 0 && now - lastErrorAt < ERROR_FRESH_MS }
+			ClientDiagnostics.reportProtocol(
+				protocol(
+					head = "Player-Fehler angezeigt: $shown\nZeit am Gerät: ${java.time.LocalDateTime.now().withNano(0)}, Titel-ID: ${item?.id ?: "–"}, Position: $positionMs ms",
+					error = fresh,
+					state = state(controller),
+					lines = logLines(),
+					titles = listOfNotNull(item?.name, item?.seriesName, item?.originalTitle),
+				)
+			)
+		}.onFailure { Timber.w(it, "Fehlerprotokoll nicht erstellt") }
+	}
+
+	/** Testbar: noch ein Protokoll in dieser Stunde? Merkt sich den Zeitpunkt. */
+	fun allowProtocol(times: ArrayDeque<Long>, now: Long): Boolean {
+		while (times.isNotEmpty() && now - times.first() >= HOUR_MS) times.removeFirst()
+		if (times.size >= PROTOCOLS_PER_HOUR) return false
+		times.addLast(now)
+		return true
+	}
+
+	/** Log-Zeilen, die Titel oder Benutzernamen ohne Anführungszeichen enthalten. */
+	private val NAMES = listOf(
+		Regex("(Reporting ).*( playback (?:started|stopped))"),
+		Regex("(Item selected: ).*( \\([^()]*\\))"),
+		Regex("((?:Deleting|Failed to delete) item ).*( \\(id=)"),
+		Regex("(Refresh item ).*()"),
+		Regex("(state change event \\S+ for item ).*()"),
+		Regex("(Trailer für ).*( nicht verfügbar)"),
+		Regex("(sign in (?:as )?).*()"),
+	)
+
+	/** Testbar: Text des Protokolls, Titel durch „…“ ersetzt (Zugangsdaten schwärzt [ClientDiagnostics]). */
+	fun protocol(head: String, error: String?, state: List<String>, lines: List<String>, titles: List<String>): String {
+		val text = buildList {
+			add(head)
+			add("Fehler: " + (error ?: "keine Meldung vom Player"))
+			// „error=“ im Zustand kann von einem früheren Titel stammen
+			addAll(state.filter { !it.startsWith("error=") })
+			add("--- Letzte Log-Zeilen ---")
+			addAll(lines.map { line -> NAMES.fold(line) { acc, regex -> regex.replace(acc, "$1„…“$2") } })
+		}.joinToString("\n")
+		// Sehr kurze Titel („It“, „Up“) nicht pauschal ersetzen, das zerstört das Protokoll
+		return titles.filter { it.length >= 4 }.sortedByDescending { it.length }.fold(text) { acc, title -> acc.replace(title, "„…“") }
 	}
 
 	/** Testbar: zählt das Ende der Wiedergabe als Abbruch? */

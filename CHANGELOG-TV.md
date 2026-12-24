@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- **Protokoll bei jedem Player-Fehler:** Zeigt die App einen Wiedergabefehler an, legt sie automatisch ein Protokoll auf dem Jellyfin-Server ab (Dashboard → Protokolle): Fehlermeldung, Wiedergabeart, Spuren und die letzten 100 Log-Zeilen, ohne Zugangsdaten und Titel. Ist der Server gerade nicht erreichbar, versucht sie es nach 30 Sekunden und nach 2 weiteren Minuten erneut. Abschaltbar über „Fehlerhinweise an den Server senden“.
 - **Wiedergabe blieb nach etwa 10 Sekunden hängen (Filme und Folgen mit Untertiteln):** Beim ersten Abspielen zieht der Server die Untertitel aus der Datei, bei großen Filmen dauert das über eine Minute. So lange lud der Player kein weiteres Video und startete nach 20 Sekunden vergeblich neu. Jetzt läuft das Video weiter, die Untertitel erscheinen, sobald sie da sind.
 - **Anfragen-Seite:** „Anfragen sind gerade nicht möglich“ erschien manchmal über den Treffern, obwohl alles ging. Ursache war eine durch weiteres Tippen abgebrochene Suche, die als Fehler zählte.
 - **Anfragen-Seite ohne Fokus nach „Zurück“:** Stand die zuletzt geöffnete Karte nach dem Neuladen nicht mehr in der Liste, hatte nichts den Fokus, und keine Taste reagierte. Jetzt scrollt die Liste zur Karte, sonst geht der Fokus auf die erste Karte oder ins Suchfeld.

@@ -268,6 +268,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         playbackRetries++;
         lastPlaybackError = Instant.now().toEpochMilli();
 
+        // Jellyfin-TV-Client: Protokoll zum angezeigten Fehler auf den Server
+        org.jellyfin.androidtv.tvclient.ProblemReports.onErrorShown(this, playbackRetries < 3 ? "Wiedergabefehler, Versuch " + playbackRetries + " von 3" : "Zu viele Fehler, Wiedergabe beendet", mCurrentPosition);
+
         if (playbackRetries < 3) {
             if (mFragment != null)
                 Utils.showToast(mFragment.getContext(), mFragment.getString(R.string.player_error));
@@ -617,6 +620,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private void handlePlaybackInfoError(Exception exception) {
         Timber.e(exception, "Error getting playback stream info");
         if (mFragment == null) return;
+        // Jellyfin-TV-Client: Protokoll zum angezeigten Fehler auf den Server
+        org.jellyfin.androidtv.tvclient.ProblemReports.onErrorShown(this, "Wiedergabe konnte nicht starten", mCurrentPosition, exception);
         if (exception instanceof PlaybackException) {
             PlaybackException ex = (PlaybackException) exception;
             switch (ex.getErrorCode()) {
@@ -1005,6 +1010,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             return;
         }
         Timber.w("Decoder-Hänger – Neustart an derselben Stelle mit Umwandlung des Bildes");
+        // Jellyfin-TV-Client: Protokoll zum angezeigten Fehler auf den Server
+        org.jellyfin.androidtv.tvclient.ProblemReports.onErrorShown(this, "Wiedergabe hing, Neustart mit Umwandlung des Bildes", mCurrentPosition);
         forceVideoTranscode = true;
         decoderTrial = org.jellyfin.androidtv.tvclient.DecoderMemory.trial(getCurrentMediaSource());
         if (mFragment != null) Utils.showToast(mFragment.getContext(), mFragment.getString(R.string.tvclient_decoder_stall));

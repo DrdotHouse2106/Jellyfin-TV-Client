@@ -267,7 +267,7 @@
     <string name="tvclient_livetv_ok">OK</string>
     <string name="tvclient_livetv_feedback_failed">Konnte nicht gespeichert werden</string>
     <string name="tvclient_pref_client_diagnostics">Fehlerhinweise an den Server senden</string>
-    <string name="tvclient_pref_client_diagnostics_enabled">Kurze technische Hinweise (z. B. Player hängt, Trailer fehlt) gehen ins Client-Log deines Jellyfin-Servers – ohne Zugangsdaten und ohne Titel</string>
+    <string name="tvclient_pref_client_diagnostics_enabled">Kurze technische Hinweise (z. B. Trailer fehlt) und bei Player-Fehlern ein Protokoll gehen ins Client-Log deines Jellyfin-Servers – ohne Zugangsdaten und ohne Titel</string>
     <string name="tvclient_pref_client_diagnostics_disabled">Es werden keine Fehlerhinweise gesendet</string>
     <!-- Welten: fehlende Titel (LocalRecs 12.60) -->
     <string name="tvclient_world_missing_row">Noch nicht in der Bibliothek</string>

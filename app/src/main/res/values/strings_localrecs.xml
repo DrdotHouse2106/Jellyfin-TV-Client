@@ -267,7 +267,7 @@
     <string name="tvclient_livetv_ok">OK</string>
     <string name="tvclient_livetv_feedback_failed">Could not be saved</string>
     <string name="tvclient_pref_client_diagnostics">Send error notes to the server</string>
-    <string name="tvclient_pref_client_diagnostics_enabled">Short technical notes (e.g. player stalled, trailer missing) go to your Jellyfin server\'s client log – without credentials or titles</string>
+    <string name="tvclient_pref_client_diagnostics_enabled">Short technical notes (e.g. trailer missing) and a log for player errors go to your Jellyfin server\'s client log – without credentials or titles</string>
     <string name="tvclient_pref_client_diagnostics_disabled">No error notes are sent</string>
     <!-- Welten: fehlende Titel (LocalRecs 12.60) -->
     <string name="tvclient_world_missing_row">Not in the library yet</string>
