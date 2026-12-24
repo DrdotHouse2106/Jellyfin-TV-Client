@@ -188,6 +188,10 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 - *Ursache:* In der TV-Übersicht startet OK auf einer laufenden Sendung die Wiedergabe, das Aufnahme-Menü kommt erst mit **langem Druck auf OK**. Bei künftigen Sendungen öffnet schon kurzes OK das Menü. Die Aufnahmen-Ansicht war bis 1.47.9 nur über die Startseiten-Zeile „Live-TV“ erreichbar, die als Vorgabe aus ist.
 - *Lösung:* Sendung in der TV-Übersicht wählen, OK lange drücken → „Aufnehmen“ bzw. „Serie aufnehmen“. Während Live-TV läuft, gibt es im Player den Knopf „Aufnehmen“. Ab 1.47.10 führt „Aufnahmen“ in der Seitenleiste zu den Aufnahmen und geplanten Aufnahmen, ab 1.48.1 sitzt der Knopf (roter Punkt) oben rechts in der TV-Übersicht neben Datum, Filter und Einstellungen. Aufnehmen dürfen nur Benutzer, denen in Jellyfin die Verwaltung von Live-TV-Aufnahmen erlaubt ist.
 
+**Wiedergabe bleibt nach etwa 10 Sekunden hängen, nach ein bis zwei Minuten geht es (nur mit Untertiteln)**
+- *Ursache:* Beim ersten Abspielen zieht der Server die Untertitel aus der Datei. Bis sie da sind, lädt die Player-Bibliothek kein weiteres Video.
+- *Lösung:* In der nächsten Version nach 1.48.1 behoben. Mit älteren Versionen: kurz warten und neu starten oder die Untertitel ausschalten.
+
 **Folge startet immer am Anfang, Spulen springt zurück auf 0 (nur manche MKV-Dateien)**
 - *Ursache:* Das Inhaltsverzeichnis am Dateianfang verweist nur auf ein zweites Verzeichnis am Dateiende. Erst dort steht der Sprung-Index (Cues). Das ist häufig bei mkvmerge mit eingebetteten Schriften, etwa bei Anime. Die Player-Bibliothek folgt diesem Verweis nicht und hält die Datei für nicht spulbar.
 - *Lösung:* Ab 1.48.1 liest der Player das zweite Verzeichnis selbst. Mit älteren Versionen hilft nur, die Datei vom Server umwandeln zu lassen (Bitrate in der App senken).

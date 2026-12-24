@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- **Wiedergabe blieb nach etwa 10 Sekunden hängen (Filme und Folgen mit Untertiteln):** Beim ersten Abspielen zieht der Server die Untertitel aus der Datei, bei großen Filmen dauert das über eine Minute. So lange lud der Player kein weiteres Video und startete nach 20 Sekunden vergeblich neu. Jetzt läuft das Video weiter, die Untertitel erscheinen, sobald sie da sind.
 - **Anfragen-Seite:** „Anfragen sind gerade nicht möglich“ erschien manchmal über den Treffern, obwohl alles ging. Ursache war eine durch weiteres Tippen abgebrochene Suche, die als Fehler zählte.
 - **Anfragen-Seite ohne Fokus nach „Zurück“:** Stand die zuletzt geöffnete Karte nach dem Neuladen nicht mehr in der Liste, hatte nichts den Fokus, und keine Taste reagierte. Jetzt scrollt die Liste zur Karte, sonst geht der Fokus auf die erste Karte oder ins Suchfeld.
 - **Absturz beim automatischen Start der nächsten Folge:** Die App übernahm die Untertitel-Nummer der vorigen Folge. Hatte die nächste Folge weniger Spuren, stürzte sie ab. Spurnummern gelten jetzt nur für denselben Titel, die nächste Folge wählt Ton und Untertitel wieder nach Sprache. Außerdem werden Spuren überall über ihre Nummer gesucht, nicht über ihre Position in der Liste.

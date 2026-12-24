@@ -275,11 +275,12 @@ public class VideoManager {
             ExtractorsFactory assExtractorsFactory = MkvNestedSeekHeadKt.withNestedSeekHeads(AssPlayerKt.withAssMkvSupport(extractorsFactory, assParserFactory, assHandler));
             DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory);
             mediaSourceFactory.setSubtitleParserFactory(assParserFactory);
-            exoPlayerBuilder.setMediaSourceFactory(mediaSourceFactory);
+            // Jellyfin-TV-Client: Video lädt weiter, während externe Untertitel noch ausstehen
+            exoPlayerBuilder.setMediaSourceFactory(new org.jellyfin.playback.media3.exoplayer.VideoFirstMediaSourceFactory(mediaSourceFactory));
             exoPlayerBuilder.setRenderersFactory(AssPlayerKt.withAssSupport(defaultRendererFactory, assHandler));
         } else {
             exoPlayerBuilder.setRenderersFactory(defaultRendererFactory);
-            exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, MkvNestedSeekHeadKt.withNestedSeekHeads(extractorsFactory)));
+            exoPlayerBuilder.setMediaSourceFactory(new org.jellyfin.playback.media3.exoplayer.VideoFirstMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, MkvNestedSeekHeadKt.withNestedSeekHeads(extractorsFactory))));
         }
 
         BufferLength bufferLength = userPreferences.get(UserPreferences.Companion.getBufferLength());

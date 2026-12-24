@@ -135,7 +135,7 @@ class ExoPlayerBackend(
 					setAllowInvalidateSelectionsOnRendererCapabilitiesChange(true)
 				})
 			})
-			.setMediaSourceFactory(mediaSourceFactory)
+			.setMediaSourceFactory(VideoFirstMediaSourceFactory(mediaSourceFactory))
 			.setPauseAtEndOfMediaItems(true)
 			.build()
 			.also { player ->
