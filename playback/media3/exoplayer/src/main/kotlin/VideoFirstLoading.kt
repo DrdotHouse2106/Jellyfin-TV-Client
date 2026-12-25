@@ -32,6 +32,16 @@ object VideoFirstLoading {
 	/** Das Ende des letzten Segments laut Playlist kann hinter dem gepufferten Ende liegen. */
 	private const val MARGIN_US = 30_000_000L
 
+	/** So weit darf eine Quelle die Wiedergabe zurücksetzen, ohne dass es als Rücksprung gilt. */
+	private const val MAX_BACKWARD_US = 5_000_000L
+
+	/**
+	 * Bricht das Laden der Untertitel ab (Zeitlimit, Netz), beginnt Media3 bei unbekannter Länge von vorn und meldet mit
+	 * den ersten Daten einen Sprung an Position 0. Das zog Bild und Ton mit: Der Film startete mittendrin neu.
+	 */
+	fun isUnwantedRestart(discontinuityUs: Long, positionUs: Long): Boolean =
+		discontinuityUs != C.TIME_UNSET && discontinuityUs < positionUs - MAX_BACKWARD_US
+
 	/** Gepuffertes Ende von Bild und Ton, wenn eine andere Quelle (Untertitel) dahinter zurückliegt; sonst null. */
 	private fun aheadOfSubtitles(loader: SequenceableLoader): Long? {
 		val next = loader.nextLoadPositionUs
@@ -76,11 +86,15 @@ private class VideoFirstMediaSource(source: MediaSource) : WrappingMediaSource(s
 }
 
 // Von Hand statt „by inner“: Kotlin leitet Java-Methoden mit Standardrumpf sonst nicht weiter
-private class VideoFirstMediaPeriod(val inner: MediaPeriod) : MediaPeriod, MediaPeriod.Callback {
+class VideoFirstMediaPeriod(val inner: MediaPeriod) : MediaPeriod, MediaPeriod.Callback {
 	private var callback: MediaPeriod.Callback? = null
+
+	/** Letzte bekannte Wiedergabeposition, siehe [readDiscontinuity]. */
+	private var positionUs = 0L
 
 	override fun prepare(callback: MediaPeriod.Callback, positionUs: Long) {
 		this.callback = callback
+		this.positionUs = positionUs
 		inner.prepare(this, positionUs)
 	}
 
@@ -93,7 +107,10 @@ private class VideoFirstMediaPeriod(val inner: MediaPeriod) : MediaPeriod, Media
 	}
 
 	override fun getNextLoadPositionUs(): Long = VideoFirstLoading.nextLoadPositionUs(inner)
-	override fun continueLoading(loadingInfo: LoadingInfo): Boolean = VideoFirstLoading.continueLoading(inner, loadingInfo)
+	override fun continueLoading(loadingInfo: LoadingInfo): Boolean {
+		positionUs = maxOf(positionUs, loadingInfo.playbackPositionUs)
+		return VideoFirstLoading.continueLoading(inner, loadingInfo)
+	}
 
 	override fun maybeThrowPrepareError() = inner.maybeThrowPrepareError()
 	override fun getTrackGroups(): TrackGroupArray = inner.trackGroups
@@ -105,13 +122,23 @@ private class VideoFirstMediaPeriod(val inner: MediaPeriod) : MediaPeriod, Media
 		streamResetFlags: BooleanArray,
 		positionUs: Long,
 	): Long = inner.selectTracks(selections, mayRetainStreamFlags, streams, streamResetFlags, positionUs)
+		.also { this.positionUs = it }
 
-	override fun discardBuffer(positionUs: Long, toKeyframe: Boolean) = inner.discardBuffer(positionUs, toKeyframe)
-	override fun readDiscontinuity(): Long = inner.readDiscontinuity()
+	override fun discardBuffer(positionUs: Long, toKeyframe: Boolean) {
+		this.positionUs = maxOf(this.positionUs, positionUs)
+		inner.discardBuffer(positionUs, toKeyframe)
+	}
+
+	override fun readDiscontinuity(): Long {
+		val discontinuityUs = inner.readDiscontinuity()
+		if (!VideoFirstLoading.isUnwantedRestart(discontinuityUs, positionUs)) return discontinuityUs
+		// Alle Quellen stehen jetzt am Anfang: zurück an die Wiedergabestelle, dort geht es nach kurzem Puffern weiter
+		return seekToUs(positionUs)
+	}
 
 	@Suppress("OVERRIDE_DEPRECATION")
 	override fun setUsesStreamPrerollFlags() = inner.setUsesStreamPrerollFlags()
-	override fun seekToUs(positionUs: Long): Long = inner.seekToUs(positionUs)
+	override fun seekToUs(positionUs: Long): Long = inner.seekToUs(positionUs).also { this.positionUs = it }
 	override fun getAdjustedSeekPositionUs(positionUs: Long, seekParameters: SeekParameters): Long =
 		inner.getAdjustedSeekPositionUs(positionUs, seekParameters)
 

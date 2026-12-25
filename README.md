@@ -232,7 +232,7 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 
 **Film bricht immer wieder ab oder bleibt stumm – Problem melden**
 - *Ab 1.46.0:* Wird ein Film oder eine Folge zweimal nach wenigen Minuten beendet (oder bricht mit Player-Fehler ab), fragt Quallenkino beim nächsten Start: „Ups, gab es hier ein technisches Problem?“. **„Melden“** schickt einen Bericht an den eigenen Jellyfin-Server (Gerät, Ton- und Untertitelspur, Direktwiedergabe oder Umwandlung, erkannter Ton-Ausgang, Fehlermeldung, letzte Log-Zeilen – ohne Zugangsdaten), „Nein, passt“ fragt für diesen Titel nicht mehr. Jederzeit geht es im Player über **„Problem melden“** (weitere Knöpfe).
-- *Nach 1.48.1 zusätzlich automatisch:* Zu jedem angezeigten Player-Fehler legt die App ein Protokoll auf dem Jellyfin-Server ab: **Dashboard → Protokolle**, Dateien `upload_Quallenkino_…`, erste Zeile „Player-Fehler angezeigt“. Kein Plugin nötig. Fehlt es, prüfen: „Fehlerhinweise an den Server senden“ in der App, „Client-Protokolle hochladen“ auf dem Server (`AllowClientLogUpload`). Höchstens 10 je Stunde.
+- *Nach 1.48.1 zusätzlich automatisch:* Zu jedem angezeigten Player-Fehler legt die App ein Protokoll auf dem Jellyfin-Server ab: **Dashboard → Protokolle**, Dateien `upload_Quallenkino_…`, zweite Zeile „Player-Fehler angezeigt“. Kein Plugin nötig. Fehlt es, prüfen: „Fehlerhinweise an den Server senden“ in der App, „Client-Protokolle hochladen“ auf dem Server (`AllowClientLogUpload`). Höchstens 10 je Stunde.
 - *Voraussetzung für „Melden“:* Plugin Local Recommendations ab 12.63. Die Berichte stehen dort im Reiter „Problemberichte“ zum Abarbeiten (offen/erledigt).
 - *Bleibt nur der Ton weg:* zuerst „Kein Ton?“ im Player (siehe „Bild ja, Ton nein“).
 

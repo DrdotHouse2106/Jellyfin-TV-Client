@@ -31,9 +31,12 @@ import org.jellyfin.sdk.model.api.MediaSegmentType
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import org.jellyfin.androidtv.ui.playback.PlaybackManager as LegacyPlaybackManager
+
+private const val SUBTITLE_READ_TIMEOUT_MINUTES = 20
 
 val playbackModule = module {
 	single { LegacyPlaybackManager(get()) }
@@ -49,7 +52,18 @@ val playbackModule = module {
 			requestTimeout = Duration.ZERO
 		)
 
-		OkHttpDataSource.Factory(okHttpFactory.createClient(httpClientOptions))
+		// Jellyfin-TV-Client: Beim ersten Abspielen zieht der Server die Untertitel erst aus der Datei und antwortet so lange
+		// nicht (bei großen Filmen über 5 Minuten). Mit dem normalen Zeitlimit brach die App ab: Die Untertitel fehlten, oder
+		// der Film sprang an den Anfang.
+		val client = okHttpFactory.createClient(httpClientOptions).newBuilder()
+			.addInterceptor { chain ->
+				val subtitles = chain.request().url.pathSegments.any { it.equals("Subtitles", ignoreCase = true) }
+				val patient = if (subtitles) chain.withReadTimeout(SUBTITLE_READ_TIMEOUT_MINUTES, TimeUnit.MINUTES) else chain
+				patient.proceed(chain.request())
+			}
+			.build()
+
+		OkHttpDataSource.Factory(client)
 	}
 
 	single { createPlaybackManager() }
