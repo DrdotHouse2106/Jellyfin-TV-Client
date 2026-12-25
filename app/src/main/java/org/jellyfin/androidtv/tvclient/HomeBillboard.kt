@@ -261,6 +261,10 @@ fun HomeBillboardButtons(
 			delay(HomeBillboard.rotationInterval)
 			// Läuft der Trailer, erst nach seinem Ende weiterschalten
 			HomeHeroState.trailerPlaying.first { !it }
+			// Der Trailer endet auch, wenn der Fokus in die Reihen geht – dann nicht weiterschalten, sonst stünde im
+			// Infobereich der nächste Vorschlag statt der ausgewählten Karte
+			delay(FOCUS_DEBOUNCE_MS)
+			if (!focused) continue
 			index = (index + 1) % items.size
 			HomeHeroState.item.value = items[index]
 		}

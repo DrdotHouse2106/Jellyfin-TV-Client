@@ -12,6 +12,7 @@
 - **Problem melden:** Auf Film- und Folgen-Detailseiten gibt es den Knopf „Problem melden“. Du wählst Ton, Bild, Untertitel oder Sonstiges und kannst einen kurzen Text dazuschreiben. Die Meldung landet als Issue in Jellyseerr, im Namen des angemeldeten Benutzers. Voraussetzung ist die Jellyseerr-Anbindung.
 - **Schauspielern folgen:** Auf der Schauspieler-Seite gibt es den Knopf „Folgen“. Er setzt den Jellyfin-Favoriten auf der Person. Ist auf dem Server die automatische Anfrage eingerichtet, werden neue Filme mit ihr in Jellyseerr angefragt. Der Knopf erscheint nur, wenn es die Person auch in der eigenen Bibliothek gibt.
 - **„Dein Kinojahr“ auf der Startseite:** Der Infobereich zeigte noch den zuvor ausgewählten Titel, jetzt den meistgesehenen des Jahres.
+- **Falscher Titel im Infobereich:** Ging man bei laufendem Banner-Trailer in die erste Reihe, stand oben manchmal der nächste Vorschlag statt der ausgewählten Karte.
 - **„Alle Titel“ und Suche nach „Zurück“:** „Alle Titel“ behält Filter, Sortierung und den gewählten Titel. In der Suche geht es bei den Treffern weiter statt im Suchfeld mit Tastatur.
 - **Welt-Seite:** Nachladende fehlende Titel und „Alle anzeigen“ holen den Fokus nicht mehr an den Seitenanfang.
 - **„Zurück“ sprang selten zum Launcher:** Nach schnellen Seitenwechseln oder einer per Fernsteuerung gestarteten Wiedergabe konnte ein Navigationsschritt verloren gehen, und „Zurück“ verließ die App. Jetzt geht kein Schritt mehr verloren, und solange noch eine Seite darunter liegt, führt „Zurück“ dorthin.
