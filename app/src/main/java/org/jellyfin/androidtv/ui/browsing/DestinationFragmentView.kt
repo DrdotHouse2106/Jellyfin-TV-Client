@@ -70,6 +70,9 @@ class DestinationFragmentView @JvmOverloads constructor(
 
 	private val history = Stack<HistoryEntry>()
 
+	/** Jellyfin-TV-Client: meldet die Zahl der Seiten im Verlauf nach jeder Änderung. */
+	var onHistoryChanged: (Int) -> Unit = {}
+
 	fun navigate(action: NavigationAction.NavigateFragment) {
 		val entry = HistoryEntry(action.destination.fragment.java, action.destination.arguments)
 		// Jellyfin-TV-Client: Seitenwechsel im Release-Protokoll (z. B. um einen Hintergrund-Trailer einer Seite zuzuordnen)
@@ -132,6 +135,8 @@ class DestinationFragmentView @JvmOverloads constructor(
 		entry: HistoryEntry,
 		transaction: FragmentTransaction,
 	) {
+		onHistoryChanged(history.size)
+
 		var fragment = entry.fragment
 
 		// Create if there is no existing fragment

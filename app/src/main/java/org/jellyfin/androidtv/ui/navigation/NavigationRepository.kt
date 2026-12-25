@@ -64,7 +64,9 @@ class NavigationRepositoryImpl(
 ) : NavigationRepository {
 	private val fragmentHistory = Stack<Destination.Fragment>()
 
-	private val _currentAction = MutableSharedFlow<NavigationAction>(1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+	// Jellyfin-TV-Client: Schritte puffern, solange die Ansicht im Hintergrund ist. Ging einer verloren, stimmte der
+	// Verlauf hier nicht mehr mit dem der Ansicht überein, und „Zurück“ verließ die App.
+	private val _currentAction = MutableSharedFlow<NavigationAction>(1, extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 	override val currentAction = _currentAction.asSharedFlow()
 
 	override fun navigate(destination: Destination, replace: Boolean) {

@@ -27,6 +27,11 @@ import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.fragmentDestination
 import org.jellyfin.androidtv.ui.presentation.CardPresenter
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
+import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.extensions.itemsApi
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.ItemFields
+import org.jellyfin.sdk.model.api.request.GetItemsRequest
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.koin.java.KoinJavaComponent
 import timber.log.Timber
@@ -279,17 +284,26 @@ object YearReview {
 	suspend fun homeRow(today: LocalDate = LocalDate.now()): HomeFragmentRow? {
 		if (!inSeason(today)) return null
 		val review = (load() as? Result.Loaded)?.review?.takeIf { it.available } ?: return null
-		return HomeFragmentYearReviewRow(review)
+		// Infobereich der Startseite: der meistgesehene Titel, den es noch gibt (sonst bliebe dort der vorige Titel stehen)
+		val api = KoinJavaComponent.get<ApiClient>(ApiClient::class.java)
+		val ids = review.topItems.mapNotNull { it.id }
+		val topItem = if (ids.isEmpty()) null else withContext(Dispatchers.IO) {
+			runCatching {
+				val found = api.itemsApi.getItems(GetItemsRequest(ids = ids, fields = setOf(ItemFields.OVERVIEW, ItemFields.GENRES))).content.items
+				ids.firstNotNullOfOrNull { id -> found.firstOrNull { it.id == id } }
+			}.getOrNull()
+		}
+		return HomeFragmentYearReviewRow(review, topItem)
 	}
 }
 
 /** Kachel „Dein Kinojahr“ auf der Startseite. */
-class YearReviewLink(val review: YearReview.Review)
+class YearReviewLink(val review: YearReview.Review, val topItem: BaseItemDto? = null)
 
-class HomeFragmentYearReviewRow(private val review: YearReview.Review) : HomeFragmentRow {
+class HomeFragmentYearReviewRow(private val review: YearReview.Review, private val topItem: BaseItemDto?) : HomeFragmentRow {
 	override fun addToRowsAdapter(context: Context, cardPresenter: CardPresenter, rowsAdapter: MutableObjectAdapter<Row>) {
 		val adapter = MutableObjectAdapter<Any>(YearReviewPresenter())
-		adapter.add(YearReviewLink(review))
+		adapter.add(YearReviewLink(review, topItem))
 		rowsAdapter.add(ListRow(HeaderItem(context.getString(R.string.tvclient_year_title, review.year)), adapter))
 	}
 }

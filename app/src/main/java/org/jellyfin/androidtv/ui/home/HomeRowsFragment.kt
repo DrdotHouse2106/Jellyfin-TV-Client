@@ -469,6 +469,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				is BaseRowItem -> item.baseItem?.id
 				is org.jellyfin.androidtv.tvclient.TvClientSections.Upcoming -> item.series?.id
 				is org.jellyfin.androidtv.tvclient.TvClientSections.MovieSeries -> item.next?.id
+				is org.jellyfin.androidtv.tvclient.YearReviewLink -> item.topItem?.id
 				else -> null
 			}
 			// Demnächst: Folge → Infobereich zeigt die Serie
@@ -487,6 +488,15 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				if (verticalGridView?.hasFocus() == true) {
 					HomeHeroState.world.value = null
 					HomeHeroState.item.value = next
+				}
+			}
+			// Dein Kinojahr: Infobereich zeigt den meistgesehenen Titel statt des zuvor ausgewählten
+			(item as? org.jellyfin.androidtv.tvclient.YearReviewLink)?.topItem?.let { top ->
+				selectedHeroItem = top
+				selectedWorld = null
+				if (verticalGridView?.hasFocus() == true) {
+					HomeHeroState.world.value = null
+					HomeHeroState.item.value = top
 				}
 			}
 			// Welt-Kachel: Infobereich zeigt die Welt; sonst die ausgewählte Karte
