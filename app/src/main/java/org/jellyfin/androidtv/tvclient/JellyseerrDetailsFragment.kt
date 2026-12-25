@@ -144,6 +144,14 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 		}
 	}
 
+	// „In Jellyfin öffnen“ kommt erst nach der Suche in der Bibliothek dazu und verdrängt dabei den bis dahin ausgewählten
+	// Knopf – sonst wäre danach nichts ausgewählt. Wer schon weiter unten ist, bleibt dort.
+	LaunchedEffect(jellyfinItem?.id) {
+		if (jellyfinItem == null) return@LaunchedEffect
+		delay(100)
+		if (!belowFocused) requestFocusRepeatedly(primaryFocus, "In Jellyfin öffnen")
+	}
+
 	fun request(info: Jellyseerr.Details, seasons: List<Int>?) {
 		scope.launch {
 			runCatching { Jellyseerr.request(info.media, userRepository.currentUser.value?.id, seasons) }
