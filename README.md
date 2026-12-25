@@ -190,7 +190,7 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 
 **Wiedergabe bleibt nach etwa 10 Sekunden hängen, nach ein bis zwei Minuten geht es (nur mit Untertiteln)**
 - *Ursache:* Beim ersten Abspielen zieht der Server die Untertitel aus der Datei. Bis sie da sind, lädt die Player-Bibliothek kein weiteres Video.
-- *Lösung:* In der nächsten Version nach 1.48.1 behoben. Mit älteren Versionen: kurz warten und neu starten oder die Untertitel ausschalten.
+- *Lösung:* Ab 1.49.0 behoben. Mit älteren Versionen: kurz warten und neu starten oder die Untertitel ausschalten.
 
 **Folge startet immer am Anfang, Spulen springt zurück auf 0 (nur manche MKV-Dateien)**
 - *Ursache:* Das Inhaltsverzeichnis am Dateianfang verweist nur auf ein zweites Verzeichnis am Dateiende. Erst dort steht der Sprung-Index (Cues). Das ist häufig bei mkvmerge mit eingebetteten Schriften, etwa bei Anime. Die Player-Bibliothek folgt diesem Verweis nicht und hält die Datei für nicht spulbar.
@@ -232,7 +232,7 @@ Hürden, auf die wir selbst gestoßen sind – jeweils mit Symptom, Ursache und 
 
 **Film bricht immer wieder ab oder bleibt stumm – Problem melden**
 - *Ab 1.46.0:* Wird ein Film oder eine Folge zweimal nach wenigen Minuten beendet (oder bricht mit Player-Fehler ab), fragt Quallenkino beim nächsten Start: „Ups, gab es hier ein technisches Problem?“. **„Melden“** schickt einen Bericht an den eigenen Jellyfin-Server (Gerät, Ton- und Untertitelspur, Direktwiedergabe oder Umwandlung, erkannter Ton-Ausgang, Fehlermeldung, letzte Log-Zeilen – ohne Zugangsdaten), „Nein, passt“ fragt für diesen Titel nicht mehr. Jederzeit geht es im Player über **„Problem melden“** (weitere Knöpfe).
-- *Nach 1.48.1 zusätzlich automatisch:* Zu jedem angezeigten Player-Fehler legt die App ein Protokoll auf dem Jellyfin-Server ab: **Dashboard → Protokolle**, Dateien `upload_Quallenkino_…`, zweite Zeile „Player-Fehler angezeigt“. Kein Plugin nötig. Fehlt es, prüfen: „Fehlerhinweise an den Server senden“ in der App, „Client-Protokolle hochladen“ auf dem Server (`AllowClientLogUpload`). Höchstens 10 je Stunde.
+- *Ab 1.49.0 zusätzlich automatisch:* Zu jedem angezeigten Player-Fehler legt die App ein Protokoll auf dem Jellyfin-Server ab: **Dashboard → Protokolle**, Dateien `upload_Quallenkino_…`, zweite Zeile „Player-Fehler angezeigt“. Kein Plugin nötig. Fehlt es, prüfen: „Fehlerhinweise an den Server senden“ in der App, „Client-Protokolle hochladen“ auf dem Server (`AllowClientLogUpload`). Höchstens 10 je Stunde.
 - *Voraussetzung für „Melden“:* Plugin Local Recommendations ab 12.63. Die Berichte stehen dort im Reiter „Problemberichte“ zum Abarbeiten (offen/erledigt).
 - *Bleibt nur der Ton weg:* zuerst „Kein Ton?“ im Player (siehe „Bild ja, Ton nein“).
 

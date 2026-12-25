@@ -1,6 +1,6 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
-## Unveröffentlicht
+## 1.49.0 – 2026-12-25
 
 - **Protokoll bei jedem Player-Fehler:** Zeigt die App einen Wiedergabefehler an, legt sie automatisch ein Protokoll auf dem Jellyfin-Server ab (Dashboard → Protokolle): Fehlermeldung, Wiedergabeart, Spuren und die letzten 100 Log-Zeilen, ohne Zugangsdaten und Titel. Ist der Server gerade nicht erreichbar, versucht sie es nach 30 Sekunden und nach 2 weiteren Minuten erneut. Abschaltbar über „Fehlerhinweise an den Server senden“.
 - **Wiedergabe blieb nach etwa 10 Sekunden hängen (Filme und Folgen mit Untertiteln):** Beim ersten Abspielen zieht der Server die Untertitel aus der Datei, bei großen Filmen dauert das über eine Minute. So lange lud der Player kein weiteres Video und startete nach 20 Sekunden vergeblich neu. Jetzt läuft das Video weiter, die Untertitel erscheinen, sobald sie da sind.
@@ -25,7 +25,7 @@
 - **Trailer-Vorschau:** Die YouTube-Vorschau wird beim Verlassen der Detailseite sofort angehalten.
 - **Absturz beim Navigieren auf der Startseite behoben:** Wechselte der Fokus mit dem Steuerkreuz zwischen Banner und Zeilen, während eine Zeile gerade neu geladen wurde, konnte die App abstürzen. Die Taste wird in diesem Fall jetzt einfach ignoriert.
 - **Banner bei Zeilen mit nur einem Titel:** war auf 1080p-Geräten zu hoch. Das Bild war oben und unten beschnitten, die nächste Zeile verschwand am unteren Rand. Das Banner ist jetzt so niedrig wie etwa zwei Kartenzeilen, das Bild steht ungeschnitten links, Titel und Beschreibung daneben.
-- **Entwicklung unterstützen (nur Amazon-Fassung):** In den Schnelleinstellungen gibt es freiwillige Käufe über Amazon: „Danke“ einmalig in drei Stufen oder monatlich als Abo, dazu „Käufe wiederherstellen“ und „Abos verwalten“. Der Kauf schaltet nichts frei. Als Dank erscheint ein Herz, mit Abo das Abzeichen „Unterstützer“. Ein kurzer Hinweis erscheint frühestens nach 10 Öffnungen, höchstens alle 6 Monate und nach einem Kauf 12 Monate lang gar nicht. Die GitHub-Fassung bleibt ohne Kauf.
+- **Entwicklung unterstützen (nur Amazon-Fassung):** In den Schnelleinstellungen gibt es freiwillige Käufe über Amazon: „Danke“ einmalig in drei Stufen oder monatlich als Abo, dazu „Käufe wiederherstellen“ und „Abos verwalten“. Der Kauf schaltet nichts frei. Als Dank erscheint ein Herz, mit Abo das Abzeichen „Unterstützer“. Ein kurzer Hinweis erscheint frühestens nach 10 Öffnungen, höchstens alle 6 Monate und nach einem Kauf 12 Monate lang gar nicht. Die GitHub-Fassung bleibt ohne Kauf. Der Bereich erscheint erst, wenn der Store die Produkte anbietet.
 - **Neue Fassung für Google Play:** wie die Amazon-Fassung ohne Selbst-Update, Kauf „Entwicklung unterstützen“ über Google Play Billing (gleiche Produkte, „Abos verwalten“ öffnet die Abo-Seite von Google Play). Das Release enthält dafür `quallenkino-vX-play.aab`.
 
 ## 1.48.1 – 2026-12-13
