@@ -392,4 +392,8 @@
     <string name="tvclient_issue_sent">Danke, das Problem ist gemeldet.</string>
     <string name="tvclient_issue_failed">Melden hat nicht geklappt (Jellyseerr nicht erreichbar oder Titel dort unbekannt).</string>
     <string name="tvclient_issue_forbidden">Keine Berechtigung zum Melden. Bitte den Admin, sie in Jellyseerr freizuschalten.</string>
+    <string name="tvclient_languages_audio">Ton: %1$s</string>
+    <string name="tvclient_languages_subtitles">Untertitel: %1$s</string>
+    <string name="tvclient_languages_forced">nur erzwungen</string>
+    <string name="tvclient_languages_partial">teilweise</string>
 </resources>

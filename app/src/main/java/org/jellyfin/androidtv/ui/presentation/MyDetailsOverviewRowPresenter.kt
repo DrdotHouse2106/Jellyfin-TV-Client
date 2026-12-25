@@ -46,6 +46,8 @@ class MyDetailsOverviewRowPresenter(
 			binding.mainImage.load(row.imageDrawable, null, null, 1.0, 0)
 
 			setSummary(row.summary)
+			val streams = (row.item.mediaSources?.getOrNull(row.selectedMediaSourceIndex) ?: row.item.mediaSources?.firstOrNull())?.mediaStreams
+			setLanguages(row.seriesLanguages ?: streams?.let { org.jellyfin.androidtv.tvclient.TitleLanguages.text(view.context, listOf(it)) })
 			setSeriesNotes(row.newNote, row.nextNote)
 
 			if (row.item.type == BaseItemKind.PERSON) {
@@ -60,6 +62,12 @@ class MyDetailsOverviewRowPresenter(
 
 				binding.fdButtonRow.addView(button)
 			}
+		}
+
+		/** Jellyfin-TV-Client: „Ton: Deutsch, Englisch“ und „Untertitel: Deutsch“ unter der Beschreibung. */
+		fun setLanguages(text: String?) {
+			binding.fdLanguages.text = text
+			binding.fdLanguages.isVisible = !text.isNullOrEmpty()
 		}
 
 		/** Jellyfin-TV-Client: grüner Kasten „Neu: S02E05“, blauer mit der nächsten Folge – wie im Web. */

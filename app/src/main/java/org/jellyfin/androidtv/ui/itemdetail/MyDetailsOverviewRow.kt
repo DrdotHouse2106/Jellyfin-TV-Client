@@ -19,6 +19,9 @@ class MyDetailsOverviewRow @JvmOverloads constructor(
 	var newNote: String? = null
 	var nextNote: String? = null
 
+	/** Jellyfin-TV-Client: Sprachen aller Folgen (Serienseite, wird nachgeladen). */
+	var seriesLanguages: String? = null
+
 	private val _actions = mutableListOf<TextUnderButton>()
 	val actions get() = _actions.toList()
 	val visibleActions get() = _actions.count { it.isVisible }

@@ -24,6 +24,10 @@ object TvClientAudio {
 
 	private val commentary = Regex("kommentar|commentary", RegexOption.IGNORE_CASE)
 
+	/** Kommentarspur (Regie usw.) am Namen erkennen. */
+	fun isCommentary(stream: MediaStream): Boolean =
+		commentary.containsMatchIn(listOfNotNull(stream.title, stream.displayTitle).joinToString(" "))
+
 	private fun mode(): String = runCatching {
 		KoinJavaComponent.get<UserPreferences>(UserPreferences::class.java)[modePreference]
 	}.getOrDefault(OWN)
@@ -43,7 +47,6 @@ object TvClientAudio {
 		if (audios.size < 2) return null
 		val current = audios.firstOrNull { it.index == suggested } ?: audios.firstOrNull { it.isDefault == true } ?: audios.first()
 		fun isOwn(stream: MediaStream) = TvClientSubtitles.normalize(stream.language) in ownLanguages
-		fun isCommentary(stream: MediaStream) = commentary.containsMatchIn(listOfNotNull(stream.title, stream.displayTitle).joinToString(" "))
 		val pick = when (mode) {
 			ORIGINAL -> if (!isOwn(current) && !isCommentary(current)) null else {
 				val foreign = audios.filter { it.language != null && !isOwn(it) && !isCommentary(it) }

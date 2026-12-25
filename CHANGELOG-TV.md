@@ -1,5 +1,9 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
+## Unveröffentlicht
+
+- **Verfügbare Sprachen auf der Detailseite:** Unter der Beschreibung steht jetzt, in welchen Sprachen es Ton und Untertitel gibt, z. B. „Ton: Deutsch, Englisch, Japanisch“ und „Untertitel: Deutsch, Englisch“. Die eigene Sprache steht vorn, Kommentarspuren zählen nicht mit. Bei Serien gilt die Angabe für alle vorhandenen Folgen (höchstens 300); „teilweise“ heißt, dass nicht jede Folge die Sprache hat. „Nur erzwungen“ heißt, dass die Untertitel nur fremdsprachige Stellen übersetzen.
+
 ## 1.49.0 – 2026-12-25
 
 - **Protokoll bei jedem Player-Fehler:** Zeigt die App einen Wiedergabefehler an, legt sie automatisch ein Protokoll auf dem Jellyfin-Server ab (Dashboard → Protokolle): Fehlermeldung, Wiedergabeart, Spuren und die letzten 100 Log-Zeilen, ohne Zugangsdaten und Titel. Ist der Server gerade nicht erreichbar, versucht sie es nach 30 Sekunden und nach 2 weiteren Minuten erneut. Abschaltbar über „Fehlerhinweise an den Server senden“.

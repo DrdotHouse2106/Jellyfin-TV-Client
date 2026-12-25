@@ -181,7 +181,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:barrierDirection="bottom"
-            app:constraint_referenced_ids="fdSummaryText,infoValue3,fdSeriesNotes" />
+            app:constraint_referenced_ids="fdSummaryText,infoValue3,fdLanguages,fdSeriesNotes" />
+
+        <!-- Jellyfin-TV-Client: verfügbare Sprachen (Ton und Untertitel, je eine Zeile) -->
+        <TextView
+            android:id="@+id/fdLanguages"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:alpha=".8"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/guide_main_end"
+            app:layout_constraintStart_toStartOf="@id/guide_main_start"
+            app:layout_constraintTop_toBottomOf="@id/fdSummaryText"
+            tools:text="Ton: Deutsch, Englisch, Japanisch" />
 
         <!-- Jellyfin-TV-Client: Hinweis auf heute neue und kommende Folgen (Serienseite, Plugin ab 12.52) -->
         <LinearLayout
@@ -193,7 +209,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="@id/guide_main_end"
             app:layout_constraintStart_toStartOf="@id/guide_main_start"
-            app:layout_constraintTop_toBottomOf="@id/fdSummaryText">
+            app:layout_constraintTop_toBottomOf="@id/fdLanguages">
 
             <TextView
                 android:id="@+id/fdNewNote"

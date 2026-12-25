@@ -622,6 +622,15 @@ public class FullDetailsFragment extends Fragment implements RecordingIndicatorV
                     addItemRow(adapter, new ItemRowAdapter(requireContext(), new GetSpecialsRequest(mBaseItem.getId()), new CardPresenter(), adapter), 3, getString(R.string.lbl_specials));
                 }
 
+                // Jellyfin-TV-Client: verfügbare Ton- und Untertitelsprachen der Folgen
+                org.jellyfin.androidtv.tvclient.TitleLanguages.loadSeries(getLifecycle(), requireContext(), mBaseItem.getId(), text -> {
+                    if (!isAdded() || mDetailsOverviewRow == null) return kotlin.Unit.INSTANCE;
+                    mDetailsOverviewRow.setSeriesLanguages(text);
+                    MyDetailsOverviewRowPresenter.ViewHolder languagesHolder = mDorPresenter.getViewHolder();
+                    if (languagesHolder != null) languagesHolder.setLanguages(text);
+                    return kotlin.Unit.INSTANCE;
+                });
+
                 // Jellyfin-TV-Client: Hinweis auf heute neue und kommende Folgen wie im Web (Plugin ab 12.52, Sonarr)
                 org.jellyfin.androidtv.tvclient.SeriesUpcoming.load(getLifecycle(), mBaseItem.getId(), info -> {
                     if (!isAdded() || mDetailsOverviewRow == null) return kotlin.Unit.INSTANCE;
