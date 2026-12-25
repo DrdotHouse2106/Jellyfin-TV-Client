@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -216,9 +215,10 @@ private fun AllTitlesScreen() {
 			LazyColumn(Modifier.weight(1f).clipToBounds(), state = listState, contentPadding = PaddingValues(start = 16.dp, top = 8.dp, bottom = 120.dp)) {
 				if (total == null) item { Text(stringResource(R.string.loading), color = Color(0xFFB3B3B3)) }
 				itemsIndexed(rows, key = { index, row -> "$index-${row.first().id}" }) { rowIndex, row ->
-					Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+					Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp, end = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 						row.forEachIndexed { column, item ->
-							var modifier = Modifier.width(200.dp)
+							// Breite aufteilen: Mit fester Breite passte die letzte Karte nicht mehr ins Bild
+							var modifier = Modifier.weight(1f)
 							if (rowIndex == 0 && column == 0) modifier = modifier.focusRequester(firstCard)
 							if (item.id.toString() == returnFocus.restoreKey) modifier = modifier.focusRequester(restore)
 							BannerCard(item, modifier, onFocus = {
@@ -230,6 +230,8 @@ private fun AllTitlesScreen() {
 								navigationRepository.navigate(Destinations.itemDetails(item.id))
 							}
 						}
+						// Letzte Reihe: Karten nicht breiter als sonst
+						repeat(AllTitles.PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
 					}
 				}
 			}
