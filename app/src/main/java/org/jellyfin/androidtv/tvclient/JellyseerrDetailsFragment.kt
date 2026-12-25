@@ -134,10 +134,11 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 		}
 		related = runCatching { Jellyseerr.recommendations(type, tmdbId) }.getOrDefault(emptyList())
 	}
-	LaunchedEffect(details) {
+	val visit = rememberVisit()
+	LaunchedEffect(details, visit) {
 		if (details != null) {
 			delay(100)
-			runCatching { primaryFocus.requestFocus() }
+			requestFocusRepeatedly(primaryFocus, "Knopf")
 			delay(50)
 			scrollState.scrollTo(0)
 		}

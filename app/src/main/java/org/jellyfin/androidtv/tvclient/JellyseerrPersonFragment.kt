@@ -100,7 +100,7 @@ private fun JellyseerrPersonScreen(personId: Int) {
 				error = true
 			}
 	}
-	LaunchedEffect(person) {
+	LaunchedEffect(person, returnFocus) {
 		if (person != null) {
 			delay(100)
 			val split = splitByLibrary(person!!.movies, person!!.series)

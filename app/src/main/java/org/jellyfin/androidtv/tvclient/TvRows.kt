@@ -50,12 +50,36 @@ fun androidx.compose.ui.Modifier.firstItemScroll(
 })
 
 /**
+ * Zählt, wie oft die Seite nach „Zurück“ wieder da ist, ohne dass etwas ausgewählt ist. Die Seiten werden nach „Zurück“
+ * meist neu aufgebaut. Läuft ihre Ausblendung aber noch, wird die alte Ansicht samt Zustand weiterverwendet: Der Fokus
+ * ist dann weg, und Effekte vom Aufbau laufen nicht noch einmal – sie brauchen diesen Zähler als Schlüssel.
+ * Kommt nur die App aus dem Hintergrund zurück, bleibt der Fokus erhalten und der Zähler unverändert.
+ */
+@Composable
+fun rememberVisit(): Int {
+	val view = androidx.compose.ui.platform.LocalView.current
+	val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+	val visit = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+	androidx.compose.runtime.DisposableEffect(view, lifecycle) {
+		var first = true
+		val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+			if (event != androidx.lifecycle.Lifecycle.Event.ON_RESUME) return@LifecycleEventObserver
+			if (first) first = false
+			else if (!view.hasFocus()) visit.intValue++
+		}
+		lifecycle.addObserver(observer)
+		onDispose { lifecycle.removeObserver(observer) }
+	}
+	return visit.intValue
+}
+
+/**
  * Zuletzt gewählte Karte einer Seite (Personen-, Welt-, Filmreihen-Seite, Jahresrückblick). Die Seiten werden nach
  * „Zurück“ neu aufgebaut und laden ihre Reihen nach – ohne Merker landete der Fokus wieder am Seitenanfang
  * (z. B. auf der Biografie) statt auf dem eben geöffneten Titel.
  */
-class ReturnFocus(private val saved: androidx.compose.runtime.MutableState<String?>) {
-	/** Beim Aufbau der Seite gemerkte Karte; ändert sich danach nicht mehr. */
+class ReturnFocus(private val saved: androidx.compose.runtime.MutableState<String?>, val visit: Int) {
+	/** Beim Aufbau bzw. bei der Rückkehr gemerkte Karte; ändert sich bis zur nächsten Rückkehr nicht mehr. */
 	val restoreKey: String? = saved.value
 
 	fun set(key: String) {
@@ -66,11 +90,13 @@ class ReturnFocus(private val saved: androidx.compose.runtime.MutableState<Strin
 /**
  * Der Merker liegt im gespeicherten Zustand der Seite, wie die Scrollposition: Er überlebt „Zurück“, und eine neu
  * geöffnete Seite beginnt oben. Nichts wird beim Aufbau verbraucht, ein doppelter Aufbau schadet also nicht.
+ * Jede Rückkehr liefert ein neues Objekt – als Schlüssel für den Effekt, der den Fokus setzt.
  */
 @Composable
 fun rememberReturnFocus(): ReturnFocus {
 	val saved = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
-	return androidx.compose.runtime.remember { ReturnFocus(saved) }
+	val visit = rememberVisit()
+	return androidx.compose.runtime.remember(visit) { ReturnFocus(saved, visit) }
 }
 
 object PageFocus {
@@ -100,7 +126,8 @@ fun RestoreRowScroll(state: androidx.compose.foundation.lazy.LazyListState, keys
  */
 @Composable
 fun androidx.compose.ui.Modifier.rowFocusRestorer(first: androidx.compose.ui.focus.FocusRequester, keys: List<String>, restoreKey: String?): androidx.compose.ui.Modifier {
-	var restoring by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(restoreKey != null && restoreKey in keys) }
+	val visit = rememberVisit()
+	var restoring by androidx.compose.runtime.remember(restoreKey, visit) { androidx.compose.runtime.mutableStateOf(restoreKey != null && restoreKey in keys) }
 	androidx.compose.runtime.LaunchedEffect(restoring) {
 		if (restoring) {
 			kotlinx.coroutines.delay(2000)

@@ -108,7 +108,7 @@ private fun YearReviewScreen() {
 		result = loaded
 	}
 	val review = (result as? YearReview.Result.Loaded)?.review
-	LaunchedEffect(review) {
+	LaunchedEffect(review, returnFocus) {
 		if (review?.available == true) {
 			delay(100)
 			restoreFocus(restore, start, review.topItems.any { it.id?.toString() == restoreKey })

@@ -113,6 +113,29 @@ private fun JellyseerrScreen() {
 		runCatching { firstResultFocus.requestFocus() }
 	}
 
+	suspend fun placeFocus() {
+		val index = results.indexOfFirst { "${it.type}-${it.id}" == returnKey }
+		val restored = index >= 0 && run {
+			gridState.scrollToItem(index)
+			delay(100)
+			requestFocusRepeatedly(restoreFocus, "Karte")
+		}
+		val first = !restored && results.isNotEmpty() && run {
+			gridState.scrollToItem(0)
+			delay(100)
+			requestFocusRepeatedly(firstResultFocus, "Anfang")
+		}
+		if (!restored && !first) {
+			inputFocusable = true
+			delay(50)
+			requestFocusRepeatedly(inputFocus, "Suchfeld")
+		}
+	}
+
+	// Zurück auf die weiterverwendete Ansicht: Die Treffer stehen noch da, nur der Fokus fehlt
+	LaunchedEffect(returnFocus) {
+		if (returnFocus.visit > 0 && initialFocusDone) placeFocus()
+	}
 	LaunchedEffect(Unit) {
 		available = Jellyseerr.detect(api) != null
 		if (available != true) {
@@ -150,24 +173,7 @@ private fun JellyseerrScreen() {
 		// Die Karte muss dafür komponiert sein (Liste neu geladen bzw. gescrollt) – klappt nichts, Fokus ins Suchfeld.
 		// Sonst hatte nach „Zurück“ nichts mehr den Fokus und keine Taste reagierte.
 		// Jeweils mehrfach versuchen: Während der Überblendung nimmt die Ansicht den Fokus noch nicht an.
-		if (!initialFocusDone) {
-			val index = results.indexOfFirst { "${it.type}-${it.id}" == returnKey }
-			val restored = index >= 0 && run {
-				gridState.scrollToItem(index)
-				delay(100)
-				requestFocusRepeatedly(restoreFocus, "Karte")
-			}
-			val first = !restored && results.isNotEmpty() && run {
-				gridState.scrollToItem(0)
-				delay(100)
-				requestFocusRepeatedly(firstResultFocus, "Anfang")
-			}
-			if (!restored && !first) {
-				inputFocusable = true
-				delay(50)
-				requestFocusRepeatedly(inputFocus, "Suchfeld")
-			}
-		}
+		if (!initialFocusDone) placeFocus()
 		initialFocusDone = true
 		inputFocusable = true
 	}

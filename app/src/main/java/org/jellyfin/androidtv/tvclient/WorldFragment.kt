@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -97,7 +98,11 @@ private fun WorldScreen(key: String) {
 	// Zurück von einer Detailseite: wieder auf die zuletzt gewählte Karte
 	val page = "world-$key"
 	val returnFocus = rememberReturnFocus()
-	val restoreKey = returnFocus.restoreKey
+	var restoreKey by remember(returnFocus) { mutableStateOf(returnFocus.restoreKey) }
+	// Nach „Alle anzeigen“: Reihe und Platz, an dem jetzt der erste aufgeklappte Titel steht
+	var expandedAt by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+	var pageFocused by remember { mutableStateOf(false) }
+	var focusSetFor by remember { mutableStateOf<Any?>(null) }
 	val restore = remember { FocusRequester() }
 	// „Chronologisch (Handlungszeit)“ (Plugin ab 12.55); Standard Erscheinungsjahr, bleibt nach „Zurück“ erhalten
 	var chronological by remember { mutableStateOf(PageFocus.chronological(page)) }
@@ -146,11 +151,18 @@ private fun WorldScreen(key: String) {
 		)
 		sections = Worlds.sections(api, userId, found, labels)
 	}
-	LaunchedEffect(shown) {
+	LaunchedEffect(shown, returnFocus) {
 		if (!shown.isNullOrEmpty()) {
+			val unfolded = expandedAt?.let { (row, index) -> shown.getOrNull(row)?.items?.getOrNull(index)?.let { "$row:${it.id}" } }
+			expandedAt = null
+			if (unfolded != null) restoreKey = unfolded
 			delay(100)
 			val present = shown.orEmpty().withIndex().any { (row, section) -> section.items.any { "$row:${it.id}" == restoreKey } }
+			// Nachgeladene fehlende Titel ändern die Reihen – dabei niemandem den Fokus wegnehmen
+			val state = listOf(returnFocus, chronological, restoreKey, present)
+			if (pageFocused && focusSetFor == state) return@LaunchedEffect
 			restoreFocus(restore, firstFocus, present)
+			focusSetFor = state
 		}
 	}
 
@@ -158,7 +170,7 @@ private fun WorldScreen(key: String) {
 	// Hintergrund: Bild des ersten Titels mit Hintergrundbild
 	val backdrop = (shown ?: sections).orEmpty().asSequence().flatMap { it.items.asSequence() }.firstNotNullOfOrNull(::heroBackdropImage)
 
-	Box(Modifier.fillMaxSize().background(Color.Black)) {
+	Box(Modifier.fillMaxSize().onFocusChanged { pageFocused = it.hasFocus }.background(Color.Black)) {
 		if (backdrop != null) {
 			Box(Modifier.align(Alignment.TopEnd).fillMaxWidth(0.7f).fillMaxHeight(0.6f)) {
 				coil3.compose.AsyncImage(
@@ -240,6 +252,7 @@ private fun WorldScreen(key: String) {
 						WorldRow(index, section, if (index == 0) firstFocus else null, restoreKey, restore) { itemKey, item, gap ->
 							// „Alle anzeigen (n weitere)“: wenig bekannte fehlende Titel dieser Reihe aufklappen
 							if (section.showMoreIndex != null && section.items.getOrNull(section.showMoreIndex)?.id == item.id) {
+								expandedAt = index to section.showMoreIndex
 								expanded = expanded + section.key
 								return@WorldRow
 							}

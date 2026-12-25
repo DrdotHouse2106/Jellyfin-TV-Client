@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,7 +105,7 @@ object AllTitles {
 	/** Reihen zu je [PER_ROW] Titeln (testbar). */
 	fun <T> rows(items: List<T>): List<List<T>> = items.chunked(PER_ROW)
 
-	suspend fun load(api: ApiClient, userId: java.util.UUID, type: Type, sort: Sort, start: Int): Pair<List<BaseItemDto>, Int> = withContext(Dispatchers.IO) {
+	suspend fun load(api: ApiClient, userId: java.util.UUID, type: Type, sort: Sort, start: Int, limit: Int = PAGE): Pair<List<BaseItemDto>, Int> = withContext(Dispatchers.IO) {
 		val result = api.itemsApi.getItems(
 			GetItemsRequest(
 				userId = userId,
@@ -112,7 +114,7 @@ object AllTitles {
 				sortBy = listOf(sort.by, ItemSortBy.SORT_NAME),
 				sortOrder = listOf(if (sort == Sort.NAME) SortOrder.ASCENDING else SortOrder.DESCENDING),
 				startIndex = start,
-				limit = PAGE,
+				limit = limit,
 				imageTypeLimit = 1,
 				fields = ItemRepository.browseFields,
 			)
@@ -127,31 +129,52 @@ private fun AllTitlesScreen() {
 	val userRepository = koinInject<UserRepository>()
 	val navigationRepository = koinInject<NavigationRepository>()
 	val scope = rememberCoroutineScope()
-	var type by remember { mutableStateOf(AllTitles.Type.ALL) }
-	var sort by remember { mutableStateOf(AllTitles.Sort.NAME) }
+	// Filter, Sortierung und geladene Anzahl überleben „Zurück“ von einem Titel
+	var type by rememberSaveable { mutableStateOf(AllTitles.Type.ALL) }
+	var sort by rememberSaveable { mutableStateOf(AllTitles.Sort.NAME) }
+	var loadedCount by rememberSaveable { mutableStateOf(0) }
 	var items by remember { mutableStateOf<List<BaseItemDto>>(emptyList()) }
 	var total by remember { mutableStateOf<Int?>(null) }
 	var focused by remember { mutableStateOf<BaseItemDto?>(null) }
 	var loading by remember { mutableStateOf(false) }
 	val firstCard = remember { FocusRequester() }
+	val returnFocus = rememberReturnFocus()
+	val restore = remember { FocusRequester() }
+	val listState = rememberLazyListState()
+	// Nur beim Aufbau der Seite zum gemerkten Titel, nach einem Filterwechsel wieder zum ersten
+	var restorePending by remember { mutableStateOf(returnFocus.restoreKey != null) }
+
+	suspend fun placeFocus(key: String?) {
+		val index = if (key == null) -1 else items.indexOfFirst { it.id.toString() == key }
+		listState.scrollToItem(if (index >= 0) index / AllTitles.PER_ROW else 0)
+		delay(100)
+		restoreFocus(restore, firstCard, index >= 0)
+	}
 
 	suspend fun load(reset: Boolean) {
 		val userId = userRepository.currentUser.value?.id ?: return
 		loading = true
-		val (page, count) = runCatching { AllTitles.load(api, userId, type, sort, if (reset) 0 else items.size) }
+		val restoring = reset && restorePending
+		restorePending = false
+		val limit = if (restoring) loadedCount.coerceAtLeast(AllTitles.PAGE) else AllTitles.PAGE
+		val (page, count) = runCatching { AllTitles.load(api, userId, type, sort, if (reset) 0 else items.size, limit) }
 			.onFailure { Timber.w(it, "Alle Titel konnten nicht geladen werden") }
 			.getOrDefault(emptyList<BaseItemDto>() to 0)
 		total = count
 		items = if (reset) page else items + page
+		loadedCount = items.size
 		loading = false
 		if (reset && page.isNotEmpty()) {
 			focused = page.first()
-			delay(100)
-			runCatching { firstCard.requestFocus() }
+			placeFocus(if (restoring) returnFocus.restoreKey else null)
 		}
 	}
 
 	LaunchedEffect(type, sort) { load(reset = true) }
+	// Zurück auf die weiterverwendete Ansicht: Die Titel stehen noch da, nur der Fokus fehlt
+	LaunchedEffect(returnFocus) {
+		if (returnFocus.visit > 0 && items.isNotEmpty()) placeFocus(returnFocus.restoreKey)
+	}
 	val rows = remember(items) { AllTitles.rows(items) }
 
 	Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -190,18 +213,22 @@ private fun AllTitlesScreen() {
 				FilterButton(stringResource(R.string.tvclient_all_titles_sort_rating), sort == AllTitles.Sort.RATING) { sort = AllTitles.Sort.RATING }
 			}
 			Spacer(Modifier.height(8.dp))
-			LazyColumn(Modifier.weight(1f).clipToBounds(), contentPadding = PaddingValues(start = 16.dp, top = 8.dp, bottom = 120.dp)) {
+			LazyColumn(Modifier.weight(1f).clipToBounds(), state = listState, contentPadding = PaddingValues(start = 16.dp, top = 8.dp, bottom = 120.dp)) {
 				if (total == null) item { Text(stringResource(R.string.loading), color = Color(0xFFB3B3B3)) }
 				itemsIndexed(rows, key = { index, row -> "$index-${row.first().id}" }) { rowIndex, row ->
 					Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 						row.forEachIndexed { column, item ->
 							var modifier = Modifier.width(200.dp)
 							if (rowIndex == 0 && column == 0) modifier = modifier.focusRequester(firstCard)
+							if (item.id.toString() == returnFocus.restoreKey) modifier = modifier.focusRequester(restore)
 							BannerCard(item, modifier, onFocus = {
 								focused = item
 								// Kurz vor dem Ende die nächste Seite laden
 								if (!loading && (total ?: 0) > items.size && rowIndex >= rows.size - 3) scope.launch { load(reset = false) }
-							}) { navigationRepository.navigate(Destinations.itemDetails(item.id)) }
+							}) {
+								returnFocus.set(item.id.toString())
+								navigationRepository.navigate(Destinations.itemDetails(item.id))
+							}
 						}
 					}
 				}

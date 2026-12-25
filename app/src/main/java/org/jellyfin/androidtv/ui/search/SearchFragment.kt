@@ -75,9 +75,22 @@ class SearchFragment : Fragment() {
 			imeWasVisible = imeVisible
 		}
 
+		// Jellyfin-TV-Client: Zurück von einem Treffer wieder zu den Ergebnissen statt ins Suchfeld (dort ging die Tastatur auf)
+		var resultOpened by rememberSaveable { mutableStateOf(false) }
+		val visit = org.jellyfin.androidtv.tvclient.rememberVisit()
+		suspend fun focusResults() {
+			// Die Zeilen füllen sich erst nach und nach
+			repeat(20) { if (searchFragmentDelegate.rowsAdapter.size() == 0) kotlinx.coroutines.delay(100) }
+			val hasResults = searchFragmentDelegate.rowsAdapter.size() > 0
+			org.jellyfin.androidtv.tvclient.requestFocusRepeatedly(if (hasResults) resultFocusRequester else textInputFocusRequester, "Suche")
+		}
+		LaunchedEffect(visit) { if (visit > 0 || resultOpened) focusResults() }
+
 		LaunchedEffect(Unit) {
 			val extraQuery = arguments?.getString(EXTRA_QUERY)
-			if (!extraQuery.isNullOrBlank()) {
+			if (resultOpened) {
+				// Fokus setzt der Effekt darüber, Suchtext und Treffer sind noch da
+			} else if (!extraQuery.isNullOrBlank()) {
 				query = query.copy(text = extraQuery)
 				viewModel.searchImmediately(extraQuery)
 				resultFocusRequester.requestFocus()
@@ -163,7 +176,10 @@ class SearchFragment : Fragment() {
 				onUpdate = { fragment ->
 					rowsSupportFragment = fragment
 					fragment.adapter = searchFragmentDelegate.rowsAdapter
-					fragment.onItemViewClickedListener = searchFragmentDelegate.onItemViewClickedListener
+					fragment.onItemViewClickedListener = androidx.leanback.widget.OnItemViewClickedListener { itemHolder, item, rowHolder, row ->
+						resultOpened = true
+						searchFragmentDelegate.onItemViewClickedListener.onItemClicked(itemHolder, item, rowHolder, row)
+					}
 					fragment.onItemViewSelectedListener = searchFragmentDelegate.onItemViewSelectedListener
 				}
 			)

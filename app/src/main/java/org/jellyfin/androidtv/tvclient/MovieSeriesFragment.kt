@@ -107,7 +107,7 @@ private fun MovieSeriesScreen(id: String) {
 		detail = TvClientSections.seriesDetail(id)
 		failed = detail == null
 	}
-	LaunchedEffect(detail) {
+	LaunchedEffect(detail, returnFocus) {
 		if (detail?.parts?.isNotEmpty() == true) {
 			delay(100)
 			restoreFocus(restore, continueFocus, detail?.parts.orEmpty().any { it.id.toString() == restoreKey })
