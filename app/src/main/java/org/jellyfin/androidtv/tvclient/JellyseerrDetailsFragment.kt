@@ -44,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -134,10 +133,20 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 		}
 		related = runCatching { Jellyseerr.recommendations(type, tmdbId) }.getOrDefault(emptyList())
 	}
-	val visit = rememberVisit()
-	LaunchedEffect(details, visit) {
+	// Zurück von einem verwandten Titel oder einer Person: wieder auf diese Karte statt an den Seitenanfang
+	val returnFocus = rememberReturnFocus()
+	val restoreKey = returnFocus.restoreKey
+	val restore = remember { FocusRequester() }
+	var restoredFor by remember { mutableStateOf<ReturnFocus?>(null) }
+	LaunchedEffect(details, returnFocus) {
 		if (details != null) {
 			delay(100)
+			if (restoreKey != null && restoredFor !== returnFocus) {
+				restoredFor = returnFocus
+				// Verwandte Titel laden nach den Details
+				if (restoreKey.startsWith(RELATED_KEY)) repeat(50) { if (related.isEmpty()) delay(100) }
+				if (requestFocusRepeatedly(restore, "Karte")) return@LaunchedEffect
+			}
 			requestFocusRepeatedly(primaryFocus, "Knopf")
 			delay(50)
 			scrollState.scrollTo(0)
@@ -149,7 +158,7 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 	LaunchedEffect(jellyfinItem?.id) {
 		if (jellyfinItem == null) return@LaunchedEffect
 		delay(100)
-		if (!belowFocused) requestFocusRepeatedly(primaryFocus, "In Jellyfin öffnen")
+		if (!belowFocused && restoreKey == null) requestFocusRepeatedly(primaryFocus, "In Jellyfin öffnen")
 	}
 
 	fun request(info: Jellyseerr.Details, seasons: List<Int>?) {
@@ -374,14 +383,22 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 				Spacer(Modifier.height(8.dp))
 				val firstCast = remember { FocusRequester() }
 				val castState = androidx.compose.foundation.lazy.rememberLazyListState()
+				val castKeys = info.cast.map { CAST_KEY + it.name + it.role }
+				RestoreRowScroll(castState, castKeys, restoreKey)
 				MinimalScroll {
-				LazyRow(belowFocus.focusRestorer(firstCast).focusGroup(), state = castState, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+				LazyRow(belowFocus.rowFocusRestorer(firstCast, castKeys, restoreKey).focusGroup(), state = castState, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 					items(info.cast, key = { it.name + it.role }) { person ->
 						// OK öffnet die Personenseite
 						Column(
 							Modifier.width(90.dp)
 								.then(if (person == info.cast.first()) Modifier.focusRequester(firstCast).firstItemScroll(castState, scope) else Modifier)
-								.focusFrame { person.id?.let { navigationRepository.navigate(Destinations.jellyseerrPerson(it)) } },
+								.then(if (CAST_KEY + person.name + person.role == restoreKey) Modifier.focusRequester(restore) else Modifier)
+								.focusFrame {
+									person.id?.let {
+										returnFocus.set(CAST_KEY + person.name + person.role)
+										navigationRepository.navigate(Destinations.jellyseerrPerson(it))
+									}
+								},
 							horizontalAlignment = Alignment.CenterHorizontally,
 						) {
 							Box(Modifier.size(72.dp).clip(CircleShape).background(Color(0xFF262626)), contentAlignment = Alignment.Center) {
@@ -410,15 +427,24 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 				Spacer(Modifier.height(8.dp))
 				val firstRelated = remember { FocusRequester() }
 				val relatedState = androidx.compose.foundation.lazy.rememberLazyListState()
+				val relatedKeys = related.take(20).map { "$RELATED_KEY${it.type}-${it.id}" }
+				RestoreRowScroll(relatedState, relatedKeys, restoreKey)
 				MinimalScroll {
 				LazyRow(
 					state = relatedState,
-					modifier = belowFocus.focusRestorer(firstRelated).focusGroup(),
+					modifier = belowFocus.rowFocusRestorer(firstRelated, relatedKeys, restoreKey).focusGroup(),
 					horizontalArrangement = Arrangement.spacedBy(16.dp),
 					contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
 				) {
 					items(related.take(20), key = { "${it.type}-${it.id}" }) { media ->
-						MediaCard(media, Modifier.width(120.dp).then(if (media == related.first()) Modifier.focusRequester(firstRelated).firstItemScroll(relatedState, scope) else Modifier)) {
+						val key = "$RELATED_KEY${media.type}-${media.id}"
+						MediaCard(
+							media,
+							Modifier.width(120.dp)
+								.then(if (media == related.first()) Modifier.focusRequester(firstRelated).firstItemScroll(relatedState, scope) else Modifier)
+								.then(if (key == restoreKey) Modifier.focusRequester(restore) else Modifier),
+						) {
+							returnFocus.set(key)
 							navigationRepository.navigate(Destinations.jellyseerrDetails(media.type, media.id))
 						}
 					}
@@ -429,6 +455,9 @@ private fun JellyseerrDetailsScreen(type: String, tmdbId: Int) {
 		}
 	}
 }
+
+private const val CAST_KEY = "person:"
+private const val RELATED_KEY = "titel:"
 
 /** Fokussierbarer Bereich mit dünnem Rahmen – damit „Runter“ die Seite weiterscrollt. */
 @Composable
