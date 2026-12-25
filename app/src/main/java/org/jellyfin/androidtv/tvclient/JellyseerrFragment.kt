@@ -134,7 +134,10 @@ private fun JellyseerrScreen() {
 
 	// Zurück auf die weiterverwendete Ansicht: Die Treffer stehen noch da, nur der Fokus fehlt
 	LaunchedEffect(returnFocus) {
-		if (returnFocus.visit > 0 && initialFocusDone) placeFocus()
+		if (returnFocus.visit > 0 && initialFocusDone) {
+			placeFocus()
+			inputFocusable = true
+		}
 	}
 	LaunchedEffect(Unit) {
 		available = Jellyseerr.detect(api) != null
@@ -228,6 +231,8 @@ private fun JellyseerrScreen() {
 						.then(if (key == returnKey) Modifier.focusRequester(restoreFocus) else Modifier)
 					MediaCard(media, focusModifier) {
 						returnFocus.set(key)
+						// Beim Zurückkommen bekäme sonst zuerst das Suchfeld den Fokus und öffnete die Tastatur
+						inputFocusable = false
 						navigationRepository.navigate(Destinations.jellyseerrDetails(media.type, media.id))
 					}
 				}

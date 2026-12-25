@@ -50,25 +50,29 @@ fun androidx.compose.ui.Modifier.firstItemScroll(
 })
 
 /**
- * Zählt, wie oft die Seite nach „Zurück“ wieder da ist, ohne dass etwas ausgewählt ist. Die Seiten werden nach „Zurück“
- * meist neu aufgebaut. Läuft ihre Ausblendung aber noch, wird die alte Ansicht samt Zustand weiterverwendet: Der Fokus
- * ist dann weg, und Effekte vom Aufbau laufen nicht noch einmal – sie brauchen diesen Zähler als Schlüssel.
- * Kommt nur die App aus dem Hintergrund zurück, bleibt der Fokus erhalten und der Zähler unverändert.
+ * Zählt, wie oft dieselbe Ansicht nach „Zurück“ wieder eingehängt wurde. Die Seiten werden nach „Zurück“ meist neu
+ * aufgebaut. Läuft ihre Ausblendung aber noch, wird die alte Ansicht samt Zustand weiterverwendet: Der Fokus ist dann weg
+ * oder von Android auf das erste Element gesetzt (z. B. das Suchfeld), und Effekte vom Aufbau laufen nicht noch
+ * einmal – sie brauchen diesen Zähler als Schlüssel. Kommt nur die App aus dem Hintergrund zurück, bleibt er unverändert.
  */
 @Composable
 fun rememberVisit(): Int {
 	val view = androidx.compose.ui.platform.LocalView.current
-	val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
 	val visit = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-	androidx.compose.runtime.DisposableEffect(view, lifecycle) {
-		var first = true
-		val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-			if (event != androidx.lifecycle.Lifecycle.Event.ON_RESUME) return@LifecycleEventObserver
-			if (first) first = false
-			else if (!view.hasFocus()) visit.intValue++
+	androidx.compose.runtime.DisposableEffect(view) {
+		var detached = false
+		val listener = object : android.view.View.OnAttachStateChangeListener {
+			override fun onViewAttachedToWindow(v: android.view.View) {
+				if (detached) visit.intValue++
+				detached = false
+			}
+
+			override fun onViewDetachedFromWindow(v: android.view.View) {
+				detached = true
+			}
 		}
-		lifecycle.addObserver(observer)
-		onDispose { lifecycle.removeObserver(observer) }
+		view.addOnAttachStateChangeListener(listener)
+		onDispose { view.removeOnAttachStateChangeListener(listener) }
 	}
 	return visit.intValue
 }
