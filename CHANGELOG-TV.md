@@ -1,6 +1,6 @@
 # Änderungen – Quallenkino (Jellyfin-TV-Client)
 
-## Unveröffentlicht
+## 1.50.0 – 2026-12-25
 
 - **Verfügbare Sprachen auf der Detailseite:** Unter der Beschreibung steht jetzt, in welchen Sprachen es Ton und Untertitel gibt, z. B. „Ton: Deutsch, Englisch, Japanisch“ und „Untertitel: Deutsch, Englisch“. Die eigene Sprache steht vorn, Kommentarspuren zählen nicht mit. Bei Serien gilt die Angabe für alle vorhandenen Folgen (höchstens 300); „teilweise“ heißt, dass nicht jede Folge die Sprache hat. „Nur erzwungen“ heißt, dass die Untertitel nur fremdsprachige Stellen übersetzen.
 
