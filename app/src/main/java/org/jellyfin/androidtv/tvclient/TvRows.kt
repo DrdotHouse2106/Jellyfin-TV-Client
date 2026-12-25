@@ -118,7 +118,8 @@ suspend fun restoreFocus(restore: androidx.compose.ui.focus.FocusRequester, fall
 	if (fallback != null) requestFocusRepeatedly(fallback, "Anfang")
 }
 
-private suspend fun requestFocusRepeatedly(requester: androidx.compose.ui.focus.FocusRequester, name: String): Boolean {
+/** Fokus setzen, bis er angenommen wird (höchstens 1,5 s). */
+suspend fun requestFocusRepeatedly(requester: androidx.compose.ui.focus.FocusRequester, name: String): Boolean {
 	repeat(FOCUS_ATTEMPTS) { attempt ->
 		if (runCatching { requester.requestFocus() }.getOrDefault(false)) {
 			android.util.Log.i("Quallenkino", "Fokus wiederherstellen ($name): Versuch ${attempt + 1} ok")

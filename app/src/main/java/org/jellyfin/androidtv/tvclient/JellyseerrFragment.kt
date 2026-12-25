@@ -76,12 +76,10 @@ class JellyseerrFragment : Fragment() {
 /** Letzte Suche, damit sie nach der Detailseite (Zurück) noch da ist. */
 internal object JellyseerrSearchState {
 	var query: String = ""
-	var focusedKey: String? = null
 
 	/** Neu öffnen (über die Navigation): leere Suche, Fokus ins Suchfeld. */
 	fun reset() {
 		query = ""
-		focusedKey = null
 	}
 }
 
@@ -99,8 +97,9 @@ private fun JellyseerrScreen() {
 	val inputFocus = remember { FocusRequester() }
 	val firstResultFocus = remember { FocusRequester() }
 	val restoreFocus = remember { FocusRequester() }
-	// Beim Zurückkommen von der Detailseite die dort geöffnete Karte (einmal beim Aufbau gemerkt)
-	val returnKey = remember { JellyseerrSearchState.focusedKey }
+	// Beim Zurückkommen von der Detailseite die dort geöffnete Karte
+	val returnFocus = rememberReturnFocus()
+	val returnKey = returnFocus.restoreKey
 	val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
 	var available by remember { mutableStateOf<Boolean?>(null) }
 	var initialFocusDone by remember { mutableStateOf(false) }
@@ -132,7 +131,13 @@ private fun JellyseerrScreen() {
 			// Ohne Suchbegriff: Empfehlungen passend zu den eigenen Vorlieben, neuere zuerst
 			else JellyseerrDiscover.forYou(api, userRepository.currentUser.value?.id).ifEmpty { Jellyseerr.trending() }
 		}
-			.onSuccess { results.clear(); results.addAll(it); error = null }
+			.onSuccess {
+				results.clear()
+				results.addAll(it)
+				error = null
+				// Neue Suche: Treffer von oben zeigen, sonst blieb die alte Scrollposition stehen
+				if (initialFocusDone) gridState.scrollToItem(0)
+			}
 			.onFailure {
 				// Neue Eingabe bricht die laufende Suche ab – das ist kein Fehler (sonst stand „nicht möglich“ über den Treffern)
 				if (it is kotlinx.coroutines.CancellationException) throw it
@@ -144,25 +149,23 @@ private fun JellyseerrScreen() {
 		// Suchfeld (sonst geht sofort die Tastatur auf); ins Suchfeld kommt man mit „Hoch“.
 		// Die Karte muss dafür komponiert sein (Liste neu geladen bzw. gescrollt) – klappt nichts, Fokus ins Suchfeld.
 		// Sonst hatte nach „Zurück“ nichts mehr den Fokus und keine Taste reagierte.
-		val restoreKey = returnKey.takeIf { JellyseerrSearchState.focusedKey != null }
-		JellyseerrSearchState.focusedKey = null
-		if (restoreKey != null || !initialFocusDone) {
-			fun focus(requester: FocusRequester) = runCatching { requester.requestFocus() }.getOrDefault(false)
-			val index = results.indexOfFirst { "${it.type}-${it.id}" == restoreKey }
+		// Jeweils mehrfach versuchen: Während der Überblendung nimmt die Ansicht den Fokus noch nicht an.
+		if (!initialFocusDone) {
+			val index = results.indexOfFirst { "${it.type}-${it.id}" == returnKey }
 			val restored = index >= 0 && run {
 				gridState.scrollToItem(index)
 				delay(100)
-				focus(restoreFocus)
+				requestFocusRepeatedly(restoreFocus, "Karte")
 			}
 			val first = !restored && results.isNotEmpty() && run {
 				gridState.scrollToItem(0)
 				delay(100)
-				focus(firstResultFocus)
+				requestFocusRepeatedly(firstResultFocus, "Anfang")
 			}
 			if (!restored && !first) {
 				inputFocusable = true
 				delay(50)
-				focus(inputFocus)
+				requestFocusRepeatedly(inputFocus, "Suchfeld")
 			}
 		}
 		initialFocusDone = true
@@ -218,7 +221,7 @@ private fun JellyseerrScreen() {
 						.then(if (index == 0) Modifier.focusRequester(firstResultFocus) else Modifier)
 						.then(if (key == returnKey) Modifier.focusRequester(restoreFocus) else Modifier)
 					MediaCard(media, focusModifier) {
-						JellyseerrSearchState.focusedKey = key
+						returnFocus.set(key)
 						navigationRepository.navigate(Destinations.jellyseerrDetails(media.type, media.id))
 					}
 				}
