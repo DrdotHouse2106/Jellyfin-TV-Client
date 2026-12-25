@@ -84,8 +84,8 @@ private fun JellyseerrPersonScreen(personId: Int) {
 	var bioExpanded by remember { mutableStateOf(false) }
 	val firstFocus = remember { FocusRequester() }
 	// Zurück von einer Detailseite: wieder auf die zuletzt gewählte Karte statt auf die Biografie
-	val page = "person-$personId"
-	val restoreKey = remember { PageFocus.take(page) }
+	val returnFocus = rememberReturnFocus()
+	val restoreKey = returnFocus.restoreKey
 	val restore = remember { FocusRequester() }
 
 	LaunchedEffect(personId) {
@@ -169,7 +169,7 @@ private fun JellyseerrPersonScreen(personId: Int) {
 			val split = splitByLibrary(info.movies, info.series)
 			// Titel aus der Bibliothek direkt auf ihre Detailseite, die anderen auf die Anfrage-Seite
 			val open = { key: String, media: Jellyseerr.Media ->
-				PageFocus.set(page, key)
+				returnFocus.set(key)
 				navigationRepository.navigate(media.jellyfinId?.let { Destinations.itemDetails(it) } ?: Destinations.jellyseerrDetails(media.type, media.id))
 			}
 			val focusFirst = info.biography == null

@@ -96,7 +96,8 @@ private fun WorldScreen(key: String) {
 	val firstFocus = remember { FocusRequester() }
 	// Zurück von einer Detailseite: wieder auf die zuletzt gewählte Karte
 	val page = "world-$key"
-	val restoreKey = remember { PageFocus.take(page) }
+	val returnFocus = rememberReturnFocus()
+	val restoreKey = returnFocus.restoreKey
 	val restore = remember { FocusRequester() }
 	// „Chronologisch (Handlungszeit)“ (Plugin ab 12.55); Standard Erscheinungsjahr, bleibt nach „Zurück“ erhalten
 	var chronological by remember { mutableStateOf(PageFocus.chronological(page)) }
@@ -242,7 +243,7 @@ private fun WorldScreen(key: String) {
 								expanded = expanded + section.key
 								return@WorldRow
 							}
-							PageFocus.set(page, itemKey)
+							returnFocus.set(itemKey)
 							// Fehlender Titel: Entdecken-Fenster (Im Abo, Kinotermin, „Anfragen …“, Trailer)
 							if (gap != null) onDiscoverClicked(context, gap)
 							else navigationRepository.navigate(Destinations.itemDetails(item.id))

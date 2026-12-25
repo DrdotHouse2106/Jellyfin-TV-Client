@@ -84,7 +84,6 @@ class YearReviewFragment : Fragment() {
 	}
 }
 
-private const val PAGE = "yearreview"
 private val Grey = Color(0xFFB3B3B3)
 
 @Composable
@@ -95,7 +94,8 @@ private fun YearReviewScreen() {
 	var result by remember { mutableStateOf<YearReview.Result?>(null) }
 	// Titel, die es auf dem Server noch gibt (für Bild und Sprung zur Detailseite)
 	var items by remember { mutableStateOf<Map<UUID, BaseItemDto>>(emptyMap()) }
-	val restoreKey = remember { PageFocus.take(PAGE) }
+	val returnFocus = rememberReturnFocus()
+	val restoreKey = returnFocus.restoreKey
 	val restore = remember { FocusRequester() }
 	val start = remember { FocusRequester() }
 
@@ -168,7 +168,7 @@ private fun YearReviewScreen() {
 							TopItemCard(entry, item, index + 1, YearReview.itemLine(entry, words), modifier) {
 								// Gibt es den Titel auf dem Server nicht mehr: kein Sprung
 								if (item != null) {
-									PageFocus.set(PAGE, item.id.toString())
+									returnFocus.set(item.id.toString())
 									navigationRepository.navigate(Destinations.itemDetails(item.id))
 								}
 							}

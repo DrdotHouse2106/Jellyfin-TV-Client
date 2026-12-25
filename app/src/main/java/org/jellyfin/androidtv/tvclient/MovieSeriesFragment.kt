@@ -99,8 +99,8 @@ private fun MovieSeriesScreen(id: String) {
 	var failed by remember { mutableStateOf(false) }
 	val continueFocus = remember { FocusRequester() }
 	// Zurück von der Detailseite eines Teils: wieder auf diesen Teil statt auf „Weiter mit …“
-	val page = "movieseries-$id"
-	val restoreKey = remember { PageFocus.take(page) }
+	val returnFocus = rememberReturnFocus()
+	val restoreKey = returnFocus.restoreKey
 	val restore = remember { FocusRequester() }
 
 	LaunchedEffect(id) {
@@ -174,7 +174,7 @@ private fun MovieSeriesScreen(id: String) {
 								if (part == parts.first()) modifier = modifier.focusRequester(first).firstItemScroll(listState, scope)
 								if (part.id.toString() == restoreKey) modifier = modifier.focusRequester(restore)
 								PartCard(part, modifier) {
-									PageFocus.set(page, part.id.toString())
+									returnFocus.set(part.id.toString())
 									navigationRepository.navigate(Destinations.itemDetails(part.id))
 								}
 							}

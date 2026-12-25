@@ -50,20 +50,30 @@ fun androidx.compose.ui.Modifier.firstItemScroll(
 })
 
 /**
- * Zuletzt gewählte Karte je Seite (Personen-, Welt-, Filmreihen-Seite). Die Seiten werden nach „Zurück“
- * neu aufgebaut und laden ihre Reihen nach – ohne Merker landete der Fokus wieder am Seitenanfang
+ * Zuletzt gewählte Karte einer Seite (Personen-, Welt-, Filmreihen-Seite, Jahresrückblick). Die Seiten werden nach
+ * „Zurück“ neu aufgebaut und laden ihre Reihen nach – ohne Merker landete der Fokus wieder am Seitenanfang
  * (z. B. auf der Biografie) statt auf dem eben geöffneten Titel.
  */
-object PageFocus {
-	private val keys = mutableMapOf<String, String>()
+class ReturnFocus(private val saved: androidx.compose.runtime.MutableState<String?>) {
+	/** Beim Aufbau der Seite gemerkte Karte; ändert sich danach nicht mehr. */
+	val restoreKey: String? = saved.value
 
-	fun set(page: String, key: String) {
-		keys[page] = key
+	fun set(key: String) {
+		saved.value = key
 	}
+}
 
-	/** Einmalig abholen – ein späteres neues Öffnen der Seite beginnt wieder oben. */
-	fun take(page: String): String? = keys.remove(page)
+/**
+ * Der Merker liegt im gespeicherten Zustand der Seite, wie die Scrollposition: Er überlebt „Zurück“, und eine neu
+ * geöffnete Seite beginnt oben. Nichts wird beim Aufbau verbraucht, ein doppelter Aufbau schadet also nicht.
+ */
+@Composable
+fun rememberReturnFocus(): ReturnFocus {
+	val saved = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+	return androidx.compose.runtime.remember { ReturnFocus(saved) }
+}
 
+object PageFocus {
 	private val chronologicalPages = mutableSetOf<String>()
 
 	/** Welt-Seite: zuletzt gewählte Sortierung („Chronologisch“), damit sie nach „Zurück“ erhalten bleibt. */
@@ -102,14 +112,22 @@ fun androidx.compose.ui.Modifier.rowFocusRestorer(first: androidx.compose.ui.foc
 
 /** Fokus auf die gemerkte Karte, sofern sie noch auf der Seite ist ([present]); sonst auf das übliche erste Element. */
 suspend fun restoreFocus(restore: androidx.compose.ui.focus.FocusRequester, fallback: androidx.compose.ui.focus.FocusRequester?, present: Boolean) {
-	if (present) {
-		// Erst nach dem Scrollen der Reihe ist die Karte da; beim ersten Versuch hat die Ansicht evtl. noch keinen Fokus
-		repeat(3) { attempt ->
-			kotlinx.coroutines.delay(150)
-			val ok = runCatching { restore.requestFocus() }.getOrDefault(false)
-			android.util.Log.i("Quallenkino", "Fokus wiederherstellen: Versuch ${attempt + 1} ${if (ok) "ok" else "fehlgeschlagen"}")
-			if (ok) return
-		}
-	}
-	if (fallback != null) runCatching { fallback.requestFocus() }
+	// Erst nach dem Scrollen der Reihe ist die Karte da; während der Überblendung hat die Ansicht evtl. noch keinen Fokus
+	if (present && requestFocusRepeatedly(restore, "Karte")) return
+	// Auch hier mehrfach: Sonst hatte nach „Zurück“ nichts den Fokus
+	if (fallback != null) requestFocusRepeatedly(fallback, "Anfang")
 }
+
+private suspend fun requestFocusRepeatedly(requester: androidx.compose.ui.focus.FocusRequester, name: String): Boolean {
+	repeat(FOCUS_ATTEMPTS) { attempt ->
+		if (runCatching { requester.requestFocus() }.getOrDefault(false)) {
+			android.util.Log.i("Quallenkino", "Fokus wiederherstellen ($name): Versuch ${attempt + 1} ok")
+			return true
+		}
+		kotlinx.coroutines.delay(150)
+	}
+	android.util.Log.i("Quallenkino", "Fokus wiederherstellen ($name): fehlgeschlagen")
+	return false
+}
+
+private const val FOCUS_ATTEMPTS = 10
