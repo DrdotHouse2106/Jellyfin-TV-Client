@@ -74,6 +74,9 @@ object HomeHeroState {
 	/** Ausgewählte Welt-Kachel – dann zeigt der Infobereich die Welt statt eines Titels. */
 	val world = MutableStateFlow<Worlds.World?>(null)
 
+	/** Ausgewählte Karte ohne Titel auf dem Server (z. B. Kinostart) – dann zeigt der Infobereich ihre Angaben. */
+	val card = MutableStateFlow<HeroCard?>(null)
+
 	/** Ist die Banner-Knopfzeile ausgewählt? Dann läuft die Trailer-Vorschau. */
 	val billboardFocused = MutableStateFlow(false)
 
@@ -96,6 +99,11 @@ fun HomeHeroBackdrop(modifier: Modifier = Modifier) {
 	val selectedWorld by HomeHeroState.world.collectAsState()
 	selectedWorld?.let {
 		WorldHeroBackdrop(it)
+		return
+	}
+	val selectedCard by HomeHeroState.card.collectAsState()
+	selectedCard?.let {
+		HeroCardBackdrop(it)
 		return
 	}
 	val item by HomeHeroState.item.collectAsState()
@@ -219,6 +227,11 @@ fun HomeHero(modifier: Modifier = Modifier) {
 	val selectedWorld by HomeHeroState.world.collectAsState()
 	selectedWorld?.let {
 		Box(modifier) { WorldHeroContent(it) }
+		return
+	}
+	val selectedCard by HomeHeroState.card.collectAsState()
+	selectedCard?.let {
+		Box(modifier) { HeroCardContent(it) }
 		return
 	}
 	val item by HomeHeroState.item.collectAsState()

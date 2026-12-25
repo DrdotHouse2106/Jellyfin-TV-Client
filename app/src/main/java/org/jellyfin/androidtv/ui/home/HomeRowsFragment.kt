@@ -318,7 +318,8 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			HomeHeroState.rowsFocused.value = newFocus != null && newFocus !== grid && isDescendant(grid, newFocus)
 			if (newFocus != null && newFocus !== grid && isDescendant(grid, newFocus)) {
 				HomeHeroState.world.value = selectedWorld
-				if (selectedWorld == null && selectedHeroItem != null && HomeHeroState.item.value?.id != selectedHeroItem?.id) HomeHeroState.item.value = selectedHeroItem
+				HomeHeroState.card.value = selectedCard
+				if (selectedWorld == null && selectedCard == null && selectedHeroItem != null && HomeHeroState.item.value?.id != selectedHeroItem?.id) HomeHeroState.item.value = selectedHeroItem
 			}
 		}
 		view.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
@@ -499,6 +500,15 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 					HomeHeroState.item.value = top
 				}
 			}
+			// Karte ohne Titel auf dem Server (Kinostart, Neuheit …): Infobereich zeigt ihre eigenen Angaben
+			if (item != null) {
+				selectedCard = context?.let { org.jellyfin.androidtv.tvclient.HeroCard.of(it, item) }
+				if (selectedCard != null) selectedWorld = null
+				if (verticalGridView?.hasFocus() == true) {
+					if (selectedCard != null) HomeHeroState.world.value = null
+					HomeHeroState.card.value = selectedCard
+				}
+			}
 			// Welt-Kachel: Infobereich zeigt die Welt; sonst die ausgewählte Karte
 			if (item is Worlds.World || item is BaseRowItem) selectedWorld = item as? Worlds.World
 			if (verticalGridView?.hasFocus() == true) {
@@ -529,6 +539,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 	// Jellyfin-TV-Client: zuletzt ausgewählte Karte (für den Infobereich, sobald die Zeilen den Fokus bekommen)
 	private var selectedHeroItem: org.jellyfin.sdk.model.api.BaseItemDto? = null
 	private var selectedWorld: Worlds.World? = null
+	private var selectedCard: org.jellyfin.androidtv.tvclient.HeroCard? = null
 
 	private companion object {
 		// Höhe der Querformat-Karten in der Netflix-Ansicht (dp)

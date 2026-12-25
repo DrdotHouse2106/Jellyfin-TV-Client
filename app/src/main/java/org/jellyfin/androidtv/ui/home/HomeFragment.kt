@@ -178,7 +178,10 @@ class HomeFragment : Fragment() {
 										billboardFocused = it.hasFocus
 										HomeHeroState.billboardFocused.value = it.hasFocus
 										// Zurück im Banner: wieder der Titel statt einer Welt
-										if (it.hasFocus) HomeHeroState.world.value = null
+										if (it.hasFocus) {
+											HomeHeroState.world.value = null
+											HomeHeroState.card.value = null
+										}
 									}
 									// Knöpfe nur zeigen, solange der Fokus im Banner ist (Platz bleibt, nichts springt);
 									// „Hoch“ aus der ersten Reihe holt sie zurück
