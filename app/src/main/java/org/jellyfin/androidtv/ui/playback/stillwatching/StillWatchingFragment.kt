@@ -20,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -216,26 +218,33 @@ fun StillWatchingOverlay(
 					.focusRestorer(focusRequester)
 			) {
 				val coroutineScope = rememberCoroutineScope()
+				// Jellyfin-TV-Client: „Weiterschauen“ ist vorausgewählt, OK führt also zur nächsten Folge.
+				// Der Ablauf bis zum Verlassen bleibt am Knopf „Verlassen“ sichtbar.
+				var continueWasFocused by remember { mutableStateOf(false) }
 				ProgressButton(
 					progress = endWatchingTimer.value,
 					onClick = onCancel,
-					modifier = Modifier
-						.focusRequester(focusRequester)
-						.onFocusChanged { state ->
-							// Cancel timer if focus is moved away from the button
-							if (!state.isFocused) {
-								coroutineScope.launch {
-									endWatchingTimer.snapTo(0f)
-								}
-							}
-						},
 				) {
 					Text(stringResource(R.string.lbl_exit))
 				}
 
 				Spacer(Modifier.width(8.dp))
 
-				Button(onClick = onConfirm) {
+				Button(
+					onClick = onConfirm,
+					modifier = Modifier
+						.focusRequester(focusRequester)
+						.onFocusChanged { state ->
+							// Cancel timer if focus is moved away from the button, ignore the initial unfocused state
+							if (state.isFocused) {
+								continueWasFocused = true
+							} else if (continueWasFocused) {
+								coroutineScope.launch {
+									endWatchingTimer.snapTo(0f)
+								}
+							}
+						},
+				) {
 					Text(stringResource(R.string.lbl_continue_watching))
 				}
 			}
