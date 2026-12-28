@@ -7,6 +7,7 @@
   - Dolby Vision bleibt erhalten, wenn der Server das Video nur in fMP4 umpackt. fMP4 ist vorerst aus und lässt sich in den Entwickler-Einstellungen einschalten.
   - Bildwiederholrate: Videos mit 23,976 Bildern je Sekunde nutzen auch 24 Hz, wenn der Fernseher nur ganze Werte anbietet.
   - Bildschirmschoner startet nach einem Benutzerwechsel wieder, Medientasten steuern dabei den Player.
+  - Nach einem Benutzerwechsel greift auch die 30-Minuten-Grenze wieder, nach der das Gerät schlafen darf.
   - Wiedergabe wird zuverlässiger beendet, Just Player als externer Player, Media3 1.11.2.
 - **„Schaust du noch?“:** Vorausgewählt ist jetzt „Weiterschauen“ statt „Verlassen“, OK startet also die nächste Folge. Ohne Tastendruck endet die Wiedergabe weiterhin nach 30 Sekunden.
 

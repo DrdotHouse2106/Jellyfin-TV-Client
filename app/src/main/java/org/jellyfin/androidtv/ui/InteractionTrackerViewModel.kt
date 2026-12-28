@@ -104,7 +104,7 @@ class InteractionTrackerViewModel(
 		if (userInitiated) idleExpired = false
 		if (userInitiated || idleTimer?.isActive != true) {
 			idleTimer?.cancel()
-			idleTimer = viewModelScope.launch {
+			idleTimer = ProcessLifecycleOwner.get().lifecycleScope.launch {
 				delay(IDLE_LIMIT)
 				onIdleLimit()
 			}
@@ -180,7 +180,7 @@ class InteractionTrackerViewModel(
 	private fun onIdleLimit() {
 		if (isVideoPlaying()) {
 			// Film läuft: weiter wachhalten und später erneut prüfen
-			idleTimer = viewModelScope.launch {
+			idleTimer = ProcessLifecycleOwner.get().lifecycleScope.launch {
 				delay(IDLE_LIMIT)
 				onIdleLimit()
 			}
