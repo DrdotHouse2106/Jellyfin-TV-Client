@@ -71,7 +71,7 @@ Alles andere ist wie in der offiziellen App: Player, Live-TV, Intro Skipper, Bed
 > English version: [README.en.md](README.en.md) · Original-README: [README.upstream.md](README.upstream.md)
 
 > [!NOTE]
-> Basis ist die offizielle App **v0.20.1** (GPL v2). Alle Rechte an der eigentlichen App liegen beim Jellyfin-Team. Die eigenen Änderungen sind mit Kommentaren „Jellyfin-TV-Client“ markiert, neue Dateien liegen in `tvclient/`. Alle Änderungen: [CHANGELOG-TV.md](CHANGELOG-TV.md).
+> Basis ist die offizielle App **v0.20.3** (GPL v2). Alle Rechte an der eigentlichen App liegen beim Jellyfin-Team. Die eigenen Änderungen sind mit Kommentaren „Jellyfin-TV-Client“ markiert, neue Dateien liegen in `tvclient/`. Alle Änderungen: [CHANGELOG-TV.md](CHANGELOG-TV.md).
 
 ## Download
 
@@ -348,7 +348,7 @@ Das Repository enthält die Git-Historie der offiziellen App, Updates lassen sic
 ```
 git remote add upstream https://github.com/jellyfin/jellyfin-androidtv.git
 git fetch upstream --tags
-git merge <Tag>             # gewünschte offizielle Version, z. B. v0.20.1
+git merge <Tag>             # gewünschte offizielle Version, z. B. v0.20.3
 # Konflikte lösen, bauen und testen, dann tv-client-version.txt erhöhen, CHANGELOG-TV.md ergänzen, pushen
 ```
 

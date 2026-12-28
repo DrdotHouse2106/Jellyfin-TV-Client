@@ -1,5 +1,6 @@
 package org.jellyfin.androidtv.ui.screensaver
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -32,6 +33,7 @@ fun InAppScreensaver() {
 	val visible by interactionTrackerViewModel.visible.collectAsState()
 	val navigationRepository = koinInject<NavigationRepository>()
 	val playbackControllerContainer = koinInject<PlaybackControllerContainer>()
+	val activity = LocalActivity.current
 
 	DialogBase(
 		visible = visible,
@@ -61,13 +63,16 @@ fun InAppScreensaver() {
 					}
 					return@onKeyEvent true
 				}
-				if (!event.nativeKeyEvent.isMediaSessionKeyEvent()) {
+				if (event.nativeKeyEvent.isMediaSessionKeyEvent()) {
+					// Forward media keys to the activity behind the screensaver window so the player can handle them
+					activity?.dispatchKeyEvent(event.nativeKeyEvent) ?: false
+				} else {
 					interactionTrackerViewModel.notifyInteraction(
 						canCancel = event.type == KeyEventType.KeyUp,
 						userInitiated = true,
 					)
+					false
 				}
-				false
 			}
 	) {
 		DreamHost()

@@ -69,6 +69,17 @@ private val hlsFmp4AudioCodecs = arrayOf(
 	Codec.Audio.DTS,
 )
 
+private val doviRangeTypes = setOf(
+	VideoRangeType.DOVI,
+	VideoRangeType.DOVI_WITH_HDR10,
+	VideoRangeType.DOVI_WITH_HLG,
+	VideoRangeType.DOVI_WITH_SDR,
+	VideoRangeType.DOVI_WITH_EL,
+	VideoRangeType.DOVI_WITH_HDR10_PLUS,
+	VideoRangeType.DOVI_WITH_ELHDR10_PLUS,
+	VideoRangeType.DOVI_INVALID,
+)
+
 private fun UserPreferences.getMaxBitrate(): Int {
 	var maxBitrate = this[UserPreferences.maxBitrate].toFloatOrNull()
 
@@ -119,6 +130,7 @@ fun createDeviceProfile(
 		userHEVCLevel = userPreferences[UserPreferences.userHEVCLevel].level,
 		forceEnabledHdr = userPreferences.getHdrRangeTypesFor(HdrOverrideMode.ENABLE),
 		forceDisabledHdr = userPreferences.getHdrRangeTypesFor(HdrOverrideMode.DISABLE),
+		fmp4TranscodingEnabled = userPreferences[UserPreferences.fmp4TranscodingEnabled],
 		directHdAudio = org.jellyfin.androidtv.tvclient.TvClientAudioOutput.directHdAudio(context, userPreferences[UserPreferences.dtsMode]),
 		displayHdr = org.jellyfin.androidtv.tvclient.TvClientHdr.display(context, userPreferences[UserPreferences.hdrMode]),
 		sound = sound?.takeUnless { it.stereo },
@@ -139,6 +151,7 @@ fun createDeviceProfile(
 	userHEVCLevel: Int?,
 	forceEnabledHdr: Set<VideoRangeType>,
 	forceDisabledHdr: Set<VideoRangeType>,
+	fmp4TranscodingEnabled: Boolean,
 	/** Jellyfin-TV-Client: erlaubte DTS-/TrueHD-Codecs (null = alle), siehe [org.jellyfin.androidtv.tvclient.TvClientAudioOutput]. */
 	directHdAudio: Set<String>? = null,
 	/** Jellyfin-TV-Client: HDR-Arten, die der Bildschirm zeigen kann (siehe [org.jellyfin.androidtv.tvclient.TvClientHdr]). */
@@ -233,7 +246,7 @@ fun createDeviceProfile(
 		enableSubtitlesInManifest = true
 	}
 
-	transcodingProfile {
+	if (fmp4TranscodingEnabled) transcodingProfile {
 		type = DlnaProfileType.VIDEO
 		context = EncodingContext.STREAMING
 
@@ -563,37 +576,38 @@ fun createDeviceProfile(
 		}
 	} - forceEnabledHdr + forceDisabledHdr
 
-	// Note: The codec profiles use a workaround to create correct behavior
-	// The notEquals condition will always fail the ConditionProcessor test in the server so we use applyConditions to only have the codec
-	// profile be active when the media in question uses one of the unsupported range types. The server will then use the value of the
-	// notEquals in the StreamBuilder to create a correct transcode pipeline
+	val supportedRangeTypesAv1 = VideoRangeType.entries - VideoRangeType.UNKNOWN - unsupportedRangeTypesAv1
+	val supportedRangeTypesHevc = VideoRangeType.entries - VideoRangeType.UNKNOWN - unsupportedRangeTypesHevc
 
 	// Codecs
 	// AV1
-	if (unsupportedRangeTypesAv1.isNotEmpty()) codecProfile {
+	codecProfile {
 		type = CodecType.VIDEO
 		codec = Codec.Video.AV1
 
 		conditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE notEquals unsupportedRangeTypesAv1.joinToString("|") { it.serialName }
-		}
-
-		applyConditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection unsupportedRangeTypesAv1.map { it.serialName }
+			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection supportedRangeTypesAv1.map { it.serialName }
 		}
 	}
 
 	// HEVC
-	if (unsupportedRangeTypesHevc.isNotEmpty()) codecProfile {
+	codecProfile {
 		type = CodecType.VIDEO
 		codec = Codec.Video.HEVC
 
 		conditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE notEquals unsupportedRangeTypesHevc.joinToString("|") { it.serialName }
+			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection supportedRangeTypesHevc.map { it.serialName }
 		}
+	}
 
-		applyConditions {
-			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection unsupportedRangeTypesHevc.map { it.serialName }
+	// The player can't detect Dolby Vision in MPEG-TS, exclude it so the server prefers fMP4
+	if (VideoRangeType.DOVI in supportedRangeTypesHevc) codecProfile {
+		type = CodecType.VIDEO
+		codec = Codec.Video.HEVC
+		container = Codec.Container.TS
+
+		conditions {
+			ProfileConditionValue.VIDEO_RANGE_TYPE inCollection (supportedRangeTypesHevc - doviRangeTypes).map { it.serialName }
 		}
 	}
 

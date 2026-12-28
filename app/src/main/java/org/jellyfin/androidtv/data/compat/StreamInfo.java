@@ -1,5 +1,7 @@
 package org.jellyfin.androidtv.data.compat;
 
+import androidx.annotation.NonNull;
+
 import org.jellyfin.sdk.model.api.MediaSourceInfo;
 import org.jellyfin.sdk.model.api.MediaStream;
 import org.jellyfin.sdk.model.api.MediaStreamType;
@@ -7,6 +9,7 @@ import org.jellyfin.sdk.model.api.PlayMethod;
 import org.jellyfin.sdk.model.api.SubtitleDeliveryMethod;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class StreamInfo {
@@ -70,15 +73,21 @@ public class StreamInfo {
         MediaSource = value;
     }
 
-    public final org.jellyfin.sdk.model.api.SubtitleDeliveryMethod getSubtitleDeliveryMethod() {
+    @NonNull
+    public final SubtitleDeliveryMethod getSubtitleDeliveryMethod() {
+        if (MediaSource == null) return SubtitleDeliveryMethod.DROP;
         Integer subtitleStreamIndex = MediaSource.getDefaultSubtitleStreamIndex();
-        if (subtitleStreamIndex == null || subtitleStreamIndex == -1) return SubtitleDeliveryMethod.DROP;
-        // Jellyfin-TV-Client: Index ist die Spurnummer des Servers, nicht die Listenposition
-        if (MediaSource.getMediaStreams() != null) {
-            for (org.jellyfin.sdk.model.api.MediaStream stream : MediaSource.getMediaStreams()) {
-                if (stream.getIndex() == subtitleStreamIndex && stream.getDeliveryMethod() != null) return stream.getDeliveryMethod();
+        if (subtitleStreamIndex == null || subtitleStreamIndex < 0) return SubtitleDeliveryMethod.DROP;
+        List<MediaStream> mediaStreams = MediaSource.getMediaStreams();
+        if (mediaStreams == null) return SubtitleDeliveryMethod.DROP;
+
+        for (MediaStream stream : mediaStreams) {
+            if (stream.getType() == MediaStreamType.SUBTITLE && stream.getIndex() == subtitleStreamIndex) {
+                SubtitleDeliveryMethod deliveryMethod = stream.getDeliveryMethod();
+                return deliveryMethod != null ? deliveryMethod : SubtitleDeliveryMethod.DROP;
             }
         }
+
         return SubtitleDeliveryMethod.DROP;
     }
 
