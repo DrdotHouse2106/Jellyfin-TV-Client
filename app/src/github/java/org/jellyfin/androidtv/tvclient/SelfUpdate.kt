@@ -461,7 +461,9 @@ object SelfUpdate {
 	@Suppress("DEPRECATION")
 	private fun sameSignature(context: Context, file: File): Boolean = runCatching {
 		val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
-		val archive = context.packageManager.getPackageArchiveInfo(file.path, flags) ?: return false
+		// Android 9 und 10 lesen die Signatur einer APK-Datei nur mit GET_SIGNATURES ein; ohne das Flag bleibt auch
+		// signingInfo leer, und jedes Update würde als „nicht von derselben Quelle“ verworfen
+		val archive = context.packageManager.getPackageArchiveInfo(file.path, flags or PackageManager.GET_SIGNATURES) ?: return false
 		if (archive.packageName != context.packageName) return false
 		val installed = context.packageManager.getPackageInfo(context.packageName, flags)
 		val expected = signatures(installed)

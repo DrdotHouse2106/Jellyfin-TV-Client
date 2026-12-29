@@ -9,6 +9,7 @@
   - Bildschirmschoner startet nach einem Benutzerwechsel wieder, Medientasten steuern dabei den Player.
   - Nach einem Benutzerwechsel greift auch die 30-Minuten-Grenze wieder, nach der das Gerät schlafen darf.
   - Wiedergabe wird zuverlässiger beendet, Just Player als externer Player, Media3 1.11.2.
+- **Selbst-Update auf Android 9 und 10 (z. B. Fire OS 7):** Die App verwarf jedes Update mit „nicht von derselben Quelle signiert“, weil Android dort die Signatur der geladenen Datei nicht mitlieferte. Betroffene Geräte brauchen diese Version einmal von Hand (Downloader).
 - **„Schaust du noch?“:** Vorausgewählt ist jetzt „Weiterschauen“ statt „Verlassen“, OK startet also die nächste Folge. Ohne Tastendruck endet die Wiedergabe weiterhin nach 30 Sekunden.
 
 ## 1.50.0 – 2026-12-25
