@@ -10,7 +10,6 @@
   - Nach einem Benutzerwechsel greift auch die 30-Minuten-Grenze wieder, nach der das Gerät schlafen darf.
   - Wiedergabe wird zuverlässiger beendet, Just Player als externer Player, Media3 1.11.2.
 - **Selbst-Update auf Android 9 und 10 (z. B. Fire OS 7):** Die App verwarf jedes Update mit „nicht von derselben Quelle signiert“, weil Android dort die Signatur der geladenen Datei nicht mitlieferte. Betroffene Geräte brauchen diese Version einmal von Hand (Downloader).
-- **Logo auf der Fire-TV-Startseite:** Die Kachel zeigt das breite Bild mit Qualle und Name statt des kleinen Symbols mit grauen Rändern.
 - **Fehlerprotokoll:** Beim Benutzerwechsel löscht die App die gesammelten Log-Zeilen, sie landen nicht mehr im Bericht des nächsten Benutzers. Die Datenschutzerklärung nennt jetzt, dass bei Player-Fehlern auch die letzten 100 Log-Zeilen an den eigenen Server gehen.
 - **„Schaust du noch?“:** Vorausgewählt ist jetzt „Weiterschauen“ statt „Verlassen“, OK startet also die nächste Folge. Ohne Tastendruck endet die Wiedergabe weiterhin nach 30 Sekunden.
 
