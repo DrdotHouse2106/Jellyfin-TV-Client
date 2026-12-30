@@ -1110,7 +1110,13 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
         // rebuild the stream
         // if an older device uses exoplayer to play a transcoded stream but falls back to the generic http stream instead of hls, rebuild the stream
-        if (!mVideoManager.isSeekable()) {
+        // Jellyfin-TV-Client: auch bei HLS mit unverändertem Bild, sonst kommen externe Untertitel nach dem Spulen zu spät.
+        // Der erste Sprung zur Startposition bleibt im Player: Die Umwandlung beginnt dort passend zur Abspielliste.
+        final boolean reloadHls = finishedInitialSeek && !isLiveTv && mVideoManager.isSeekable()
+                && mCurrentStreamInfo.getPlayMethod() != PlayMethod.DIRECT_PLAY
+                && org.jellyfin.androidtv.tvclient.HlsSeek.needsReload(mCurrentStreamInfo.getMediaUrl());
+        final long reloadPosition = pos;
+        if (reloadHls || !mVideoManager.isSeekable()) {
             Timber.d("Seek method - rebuilding the stream");
             //mkv transcodes require re-start of stream for seek
             mVideoManager.stopPlayback();
@@ -1124,10 +1130,18 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
                     updateBurningSubs(response);
 
-                    if (mVideoManager != null) {
+                    if (mVideoManager == null) return;
+                    if (!reloadHls) {
                         mVideoManager.setMediaStreamInfo(api.getValue(), response);
                         mVideoManager.start();
+                        return;
                     }
+                    mVideoManager.setMediaStreamInfo(api.getValue(), response, reloadPosition);
+                    // Automatisches Überspringen hängt am alten Stream und muss neu angemeldet werden
+                    PlaybackControllerHelperKt.applyMediaSegments(PlaybackController.this, getCurrentlyPlayingItem(), () -> {
+                        if (mVideoManager != null) mVideoManager.start();
+                        return null;
+                    });
                 }
 
                 @Override
