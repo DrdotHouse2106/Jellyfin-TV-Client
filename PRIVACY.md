@@ -1,6 +1,6 @@
 # Datenschutzerklärung – Quallenkino
 
-*Stand: 4. November 2026* · [English version](PRIVACY.en.md)
+*Stand: 30. Dezember 2026* · [English version](PRIVACY.en.md)
 
 Quallenkino („die App“) ist eine App für Android TV und Fire TV, mit der man Medien von einem **eigenen Jellyfin-Server** ansieht. Sie basiert auf der offiziellen Jellyfin-App für Android TV und ist kein offizielles Produkt des Jellyfin-Projekts.
 
@@ -19,7 +19,7 @@ Wie jede Jellyfin-App sendet Quallenkino an den eingetragenen Server:
 - **Einstellungen**, die zwischen deinen Jellyfin-Apps synchronisiert werden (z. B. Startseitenabschnitte).
 - **Liste der installierten Apps** auf dem Fernseher (nur Name und Paketname, z. B. „Netflix“), damit du sie mit der Handy-Fernbedienung „Jellyfin Remote“ starten kannst. Das passiert nur, solange die Zeile „Apps“ eingeschaltet ist (Einstellungen → Startseite).
 - **Absturzberichte** (technische Fehlerdaten und Protokoll), falls die App abstürzt. Sie gehen ebenfalls nur an deinen Jellyfin-Server und lassen sich in den Einstellungen der App abschalten.
-- **Fehlerhinweise** ins Client-Log des Servers (z. B. „Player hängt“, „Trailer abgebrochen“, HDR-Hinweise): Gerätemodell, Android- und App-Version und die technische Meldung. Zugangsdaten werden geschwärzt, Titel in Anführungszeichen durch „…“ ersetzt; Element-IDs können enthalten sein. Abschaltbar unter Einstellungen → Erweitert → Absturzberichte → „Fehlerhinweise an den Server senden“.
+- **Fehlerhinweise** ins Client-Log des Servers (z. B. „Player hängt“, „Trailer abgebrochen“, HDR-Hinweise): Gerätemodell, Android- und App-Version und die technische Meldung. Zugangsdaten werden geschwärzt, Titel in Anführungszeichen durch „…“ ersetzt; Element-IDs können enthalten sein. Zeigt die App einen **Player-Fehler** an, sendet sie ohne Nachfrage zusätzlich Uhrzeit, Element-ID, Position, Wiedergabeart, Ton- und Untertitelspur, Ton-Ausgang und die **letzten 100 Zeilen des App-Protokolls** (höchstens zehnmal je Stunde). Zugangsdaten und der laufende Titel werden dabei ersetzt; Serveradresse, Dateipfade und einzelne andere Titel können enthalten sein. In Versionen nach 1.50.0 wird das gesammelte Protokoll beim Benutzerwechsel gelöscht. Abschaltbar unter Einstellungen → Erweitert → Absturzberichte → „Fehlerhinweise an den Server senden“.
 - **Zeitzone** des Geräts (z. B. „Europe/Berlin“) bzw. die Abweichung von UTC, damit Sendezeiten, Termine und Vorschläge nach Tageszeit stimmen (mit dem Plugin Local Recommendations).
 - **„Seltener vorschlagen“** in „Heute im TV für dich“ (ab Plugin 12.58): Sendung (ID, Serie, Titel) bzw. Genre und die gewählte Art („Seltener“, „Weniger <Genre>“, „Nie mehr“). Der Server merkt sich das für dein Konto; „Rückgängig“ löscht es wieder.
 - **Problemberichte** (ab 1.46.0, mit dem Plugin Local Recommendations ab 12.63) – nur wenn du „Melden“ bzw. „Problem melden“ wählst: Titel (Element-ID), Gerätemodell, Android- und App-Version, Wiedergabeart, Ton- und Untertitelspur, erkannter Ton-Ausgang, letzte Fehlermeldung des Players und die letzten 100 Zeilen des App-Protokolls (Zugangsdaten geschwärzt). Der Server speichert den Bericht mit deinem Benutzernamen, bis ein Administrator ihn erledigt bzw. löscht. Dafür merkt sich die App auf dem Gerät, wie oft ein Titel gleich wieder beendet wurde.

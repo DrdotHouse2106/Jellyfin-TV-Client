@@ -99,4 +99,19 @@ class SelfUpdateTests : FunSpec({
 		// Verstellte Uhr (Zeitpunkte in der Zukunft) sperrt nicht für immer
 		SelfUpdate.shouldCheck(now + 100 * hour, now + 100 * hour, now) shouldBe true
 	}
+
+	test("Update nur mit genau der Signatur der installierten App (TV-N13)") {
+		for (sdk in listOf(23, 27, 28, 29, 30, 34)) {
+			SelfUpdate.signaturesMatch(setOf("a"), setOf("a"), sdk) shouldBe true
+			SelfUpdate.signaturesMatch(setOf("a"), setOf("b"), sdk) shouldBe false
+			SelfUpdate.signaturesMatch(setOf("a"), setOf("a", "b"), sdk) shouldBe false
+			SelfUpdate.signaturesMatch(setOf("a", "b"), setOf("a"), sdk) shouldBe false
+			SelfUpdate.signaturesMatch(emptySet(), setOf("a"), sdk) shouldBe false
+			SelfUpdate.signaturesMatch(emptySet(), emptySet(), sdk) shouldBe false
+		}
+		// Archiv ohne Signatur: vor Android 9 prüft Android selbst, ab Android 9 ablehnen
+		SelfUpdate.signaturesMatch(setOf("a"), emptySet(), 27) shouldBe true
+		SelfUpdate.signaturesMatch(setOf("a"), emptySet(), 28) shouldBe false
+		SelfUpdate.signaturesMatch(setOf("a"), emptySet(), 34) shouldBe false
+	}
 })

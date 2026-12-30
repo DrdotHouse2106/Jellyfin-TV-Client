@@ -47,12 +47,14 @@ object ClientDiagnostics {
 		}.getOrDefault(false)
 		if (!enabled) return
 		val api = runCatching { KoinJavaComponent.get<ApiClient>(ApiClient::class.java) }.getOrNull() ?: return
-		if (api.accessToken == null) return
+		val token = api.accessToken ?: return
 		val body = "Quallenkino ${BuildConfig.VERSION_NAME} (${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE})\n$text\n"
 		runCatching {
 			ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO) {
 				for (wait in listOf(0L) + retriesMs) {
 					delay(wait)
+					// Inzwischen anderer Benutzer: nicht unter dessen Anmeldung senden
+					if (api.accessToken != token) break
 					val sent = runCatching { api.clientLogApi.logFile(body) }.onFailure { Timber.w(it, "Diagnose nicht übertragen") }
 					if (sent.isSuccess) break
 				}

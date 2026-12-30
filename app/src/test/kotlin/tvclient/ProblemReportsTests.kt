@@ -2,6 +2,11 @@ package org.jellyfin.androidtv.tvclient
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import org.jellyfin.androidtv.auth.repository.UserRepositoryImpl
+import org.jellyfin.sdk.model.api.UserDto
+import java.util.UUID
 
 class ProblemReportsTests : FunSpec({
 	val film = 120 * 60 * 1000L
@@ -55,5 +60,24 @@ class ProblemReportsTests : FunSpec({
 		repeat(10) { ProblemReports.allowProtocol(times, it * 1000L) shouldBe true }
 		ProblemReports.allowProtocol(times, 20_000L) shouldBe false
 		ProblemReports.allowProtocol(times, 60 * 60 * 1000L) shouldBe true
+	}
+
+	test("Benutzerwechsel verwirft die Log-Zeilen des vorigen Benutzers, dieselbe Anmeldung nicht (TV-N12)") {
+		val anna = mockk<UserDto> { every { id } returns UUID.randomUUID() }
+		val annaUpdated = mockk<UserDto> { every { id } returns anna.id }
+		val ben = mockk<UserDto> { every { id } returns UUID.randomUUID() }
+		val users = UserRepositoryImpl()
+		fun log() = ProblemReports.logTree.i("Zeile")
+
+		ProblemReports.onUserChanged()
+		log()
+		users.setCurrentUser(anna)
+		users.setCurrentUser(annaUpdated)
+		ProblemReports.logLines().size shouldBe 1
+		users.setCurrentUser(ben)
+		ProblemReports.logLines().size shouldBe 0
+		log()
+		users.setCurrentUser(null)
+		ProblemReports.logLines().size shouldBe 0
 	}
 })

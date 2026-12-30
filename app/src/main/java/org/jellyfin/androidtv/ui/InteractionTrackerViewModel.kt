@@ -28,7 +28,8 @@ class InteractionTrackerViewModel(
 	private var timer: Job? = null
 	private var locks = 0
 
-	// Jellyfin-TV-Client: lange keine Eingabe → Gerät darf schlafen (siehe notifyInteraction)
+	// Jellyfin-TV-Client: lange keine Eingabe → Gerät darf schlafen (siehe notifyInteraction). Nicht in onCleared
+	// abbrechen: Koin liefert immer dieselbe Instanz (single im AppModule), sie lebt nach einem Benutzerwechsel weiter.
 	private var idleTimer: Job? = null
 	private var idleExpired = false
 

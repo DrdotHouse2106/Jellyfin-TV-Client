@@ -374,10 +374,12 @@ object SelfUpdate {
 					}
 				}
 			}.onFailure { Timber.w(it, "Update konnte nicht geladen werden") }.getOrNull()
+			// Android liest dafür die ganze APK, das dauert auf langsamen Geräten: nicht im Hauptthread
+			val trusted = file != null && withContext(Dispatchers.IO) { sameSignature(activity, file) }
 			dialog.dismiss()
 			when {
 				file == null -> Toast.makeText(activity, R.string.tvclient_update_failed, Toast.LENGTH_LONG).show()
-				!sameSignature(activity, file) -> {
+				!trusted -> {
 					file.delete()
 					Toast.makeText(activity, R.string.tvclient_update_signature, Toast.LENGTH_LONG).show()
 				}
@@ -466,13 +468,19 @@ object SelfUpdate {
 		val archive = context.packageManager.getPackageArchiveInfo(file.path, flags or PackageManager.GET_SIGNATURES) ?: return false
 		if (archive.packageName != context.packageName) return false
 		val installed = context.packageManager.getPackageInfo(context.packageName, flags)
-		val expected = signatures(installed)
-		val actual = signatures(archive)
-		if (expected.isEmpty()) return false
-		// Nur sehr alte Geräte (vor Android 9) liefern für Archive manchmal keine Signaturen; dann prüft Android beim
-		// Installieren selbst, dass die Signatur zur installierten App passt. Ab Android 9 muss sie hier passen.
-		if (actual.isEmpty()) Build.VERSION.SDK_INT < Build.VERSION_CODES.P else actual == expected
+		signaturesMatch(signatures(installed), signatures(archive), Build.VERSION.SDK_INT)
 	}.onFailure { Timber.w(it, "Signatur des Updates nicht prüfbar") }.getOrDefault(false)
+
+	/**
+	 * Passt die Signatur der geladenen APK zur installierten App (testbar)? Nur sehr alte Geräte (vor Android 9) liefern
+	 * für Archive manchmal keine Signaturen; dann prüft Android beim Installieren selbst, dass die Signatur zur
+	 * installierten App passt. Ab Android 9 muss sie hier passen.
+	 */
+	fun signaturesMatch(installed: Set<String>, archive: Set<String>, sdk: Int): Boolean = when {
+		installed.isEmpty() -> false
+		archive.isEmpty() -> sdk < Build.VERSION_CODES.P
+		else -> archive == installed
+	}
 
 	private fun canInstall(context: Context): Boolean =
 		Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()

@@ -80,7 +80,15 @@ object ProblemReports {
 		}
 	}
 
-	private fun logLines(): List<String> = synchronized(log) { log.toList() }
+	/** Testbar: gesammelte Log-Zeilen. */
+	fun logLines(): List<String> = synchronized(log) { log.toList() }
+
+	/** Benutzer gewechselt oder abgemeldet: Log-Zeilen und Fehler des vorigen gehören in keinen Bericht des nächsten. */
+	fun onUserChanged() {
+		synchronized(log) { log.clear() }
+		lastError = null
+		lastErrorAt = 0L
+	}
 
 	/** Fehler des Players merken (für den Bericht). */
 	@JvmStatic
@@ -89,7 +97,7 @@ object ProblemReports {
 			(error as? androidx.media3.common.PlaybackException)?.errorCodeName,
 			error.message,
 			error.cause?.let { "${it.javaClass.simpleName}: ${it.message}" },
-		).joinToString(" – ")
+		).joinToString(" – ").let(::redactSecrets)
 		lastErrorAt = nowMs()
 	}
 
