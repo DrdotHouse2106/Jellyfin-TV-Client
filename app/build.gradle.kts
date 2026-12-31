@@ -6,8 +6,8 @@ plugins {
 }
 
 // Jellyfin-TV-Client
-val TV_CLIENT_APPLICATION_ID = "de.drdothouse.jellyfintv"
-val TV_CLIENT_APP_NAME = "Quallenkino"
+val TV_CLIENT_APPLICATION_ID = "de.drdothouse.jellyfintv.test"
+val TV_CLIENT_APP_NAME = "Quallenkino Test"
 
 android {
 	namespace = "org.jellyfin.androidtv"
