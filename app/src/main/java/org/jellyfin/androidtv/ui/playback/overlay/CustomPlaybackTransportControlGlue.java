@@ -67,6 +67,7 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
     private org.jellyfin.androidtv.ui.playback.overlay.action.NoSoundAction noSoundAction;
     private org.jellyfin.androidtv.ui.playback.overlay.action.ProblemReportAction problemReportAction;
     private org.jellyfin.androidtv.ui.playback.overlay.action.SleepTimerAction sleepTimerAction;
+    private org.jellyfin.androidtv.ui.playback.overlay.action.WatchTogetherAction watchTogetherAction;
 
     // TV actions
     private PreviousLiveTvChannelAction previousLiveTvChannelAction;
@@ -120,6 +121,7 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         selectQualityAction.dismissPopup();
         zoomAction.dismissPopup();
         sleepTimerAction.dismissPopup();
+        watchTogetherAction.dismissPopup();
 
         super.onDetachedFromHost();
     }
@@ -220,6 +222,9 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         // Jellyfin-TV-Client: „Einschlaf-Timer“
         sleepTimerAction = new org.jellyfin.androidtv.ui.playback.overlay.action.SleepTimerAction(context, this);
         sleepTimerAction.setLabels(new String[]{context.getString(R.string.tvclient_sleep_title)});
+        // Jellyfin-TV-Client: „Auf anderem Fernseher mitgucken“
+        watchTogetherAction = new org.jellyfin.androidtv.ui.playback.overlay.action.WatchTogetherAction(context, this);
+        watchTogetherAction.setLabels(new String[]{context.getString(R.string.tvclient_together)});
         chapterAction = new ChapterAction(context, this);
         chapterAction.setLabels(new String[]{context.getString(R.string.lbl_chapters)});
 
@@ -307,6 +312,7 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         secondaryActionsAdapter.add(sleepTimerAction);
 
         if (!playerAdapter.isLiveTv()) {
+            secondaryActionsAdapter.add(watchTogetherAction);
             secondaryActionsAdapter.add(problemReportAction);
         }
     }

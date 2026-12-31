@@ -396,4 +396,13 @@
     <string name="tvclient_languages_subtitles">Subtitles: %1$s</string>
     <string name="tvclient_languages_forced">forced only</string>
     <string name="tvclient_languages_partial">some episodes</string>
+    <!-- Mitgucken auf zweitem Fernseher -->
+    <string name="tvclient_together">Watch on another TV too</string>
+    <string name="tvclient_together_none">No other TV found. Open Quallenkino there with the same profile.</string>
+    <string name="tvclient_together_started">Now also playing on “%1$s”</string>
+    <string name="tvclient_together_joined">Watching along with “%1$s”</string>
+    <string name="tvclient_together_stop">Stop watching along with “%1$s”</string>
+    <string name="tvclient_together_ended">No longer watching along</string>
+    <string name="tvclient_together_no_answer">“%1$s” does not respond. Is Quallenkino open and up to date there?</string>
+    <string name="tvclient_together_update">Update Quallenkino on this TV first to watch along.</string>
 </resources>

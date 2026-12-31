@@ -61,6 +61,7 @@ Angepasste Version der offiziellen **Jellyfin-App für Android TV und Fire TV** 
 - **Autostart** beim Einschalten des Geräts (bis Android 9, z. B. Fire TV Stick mit Fire OS 7; standardmäßig aus)
 - Steuerung komplett per Handy, z. B. mit [Jellyfin Remote](https://github.com/DrdotHouse2106/Quallenkino-Fernbedienung)
 - **Einschlaf-Timer** (ab 1.47.9): 15/30/45/60/90 Min. oder „Bis zum Ende der Folge“, im Player und in den Schnelleinstellungen; eine Minute vorher fragt die App nach. Dazu **„Schaust du noch?“** nach mehreren Folgen am Stück (Vorgabe 3, einstellbar bzw. abschaltbar).
+- **Auf anderem Fernseher mitgucken** (ab 1.51.0): Im Player ein zweites Gerät mit offenem Quallenkino und demselben Profil wählen – dort startet der Titel an derselben Stelle und gleicht sich laufend an. Pause, Spulen und die nächste Folge gelten auf beiden. Hakt der zweite Fernseher, läuft der erste weiter.
 - **„Dein Kinojahr“** (ab 1.47.9, Plugin ab 12.66)*: Jahresrückblick des Profils – Stunden, Filme, Folgen, Top-Titel, Genres, Besetzung. Im Dezember und Januar als Hinweis auf der Startseite, ganzjährig in den Schnelleinstellungen.
 - **Gedächtnis für Wiedergabe-Probleme** (ab 1.47.9): Hängt der Bild-Decoder bei einer Kombination aus Codec, Auflösung und HDR, merkt sich das Gerät das und lässt solche Titel gleich vom Server umwandeln. In den Schnelleinstellungen sichtbar und löschbar; nach einem App- oder System-Update wird neu probiert.
 

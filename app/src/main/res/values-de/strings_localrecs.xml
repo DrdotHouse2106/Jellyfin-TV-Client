@@ -396,4 +396,13 @@
     <string name="tvclient_languages_subtitles">Untertitel: %1$s</string>
     <string name="tvclient_languages_forced">nur erzwungen</string>
     <string name="tvclient_languages_partial">teilweise</string>
+    <!-- Mitgucken auf zweitem Fernseher -->
+    <string name="tvclient_together">Auf anderem Fernseher mitgucken</string>
+    <string name="tvclient_together_none">Kein anderer Fernseher gefunden. Dort Quallenkino mit demselben Profil öffnen.</string>
+    <string name="tvclient_together_started">Läuft jetzt auch auf „%1$s“</string>
+    <string name="tvclient_together_joined">Mitgucken mit „%1$s“</string>
+    <string name="tvclient_together_stop">Mitgucken mit „%1$s“ beenden</string>
+    <string name="tvclient_together_ended">Mitgucken beendet</string>
+    <string name="tvclient_together_no_answer">„%1$s“ antwortet nicht. Ist Quallenkino dort offen und aktuell?</string>
+    <string name="tvclient_together_update">Zum Mitgucken hier zuerst Quallenkino aktualisieren.</string>
 </resources>
