@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.jellyfin.androidtv.data.model.DataRefreshService
 import org.jellyfin.androidtv.tvclient.RemoteCommands
+import org.jellyfin.androidtv.tvclient.WatchTogether
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
@@ -158,6 +159,13 @@ class SocketHandler(
 
 		subscribeGeneralCommand(GeneralCommandType.DISPLAY_MESSAGE)
 			.onEach { message ->
+				// Jellyfin-TV-Client: „Mitgucken“ schickt seine Nachrichten auf diesem Weg
+				val command = message.data
+				if (command != null && WatchTogether.isMessage(command)) {
+					WatchTogether.onMessage(command)
+					return@onEach
+				}
+
 				val header by message
 				val text by message
 

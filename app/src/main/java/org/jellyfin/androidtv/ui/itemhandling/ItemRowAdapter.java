@@ -695,6 +695,13 @@ public class ItemRowAdapter extends MutableObjectAdapter<Object> {
 
     private void loadStaticItems() {
         if (mItems != null) {
+            // Jellyfin-TV-Client: feste Titel ändern sich nicht – beim Auffrischen der Startseite nicht noch einmal anhängen
+            if (size() > 0) {
+                itemsLoaded = mItems.size();
+                notifyRetrieveFinished();
+                return;
+            }
+
             for (org.jellyfin.sdk.model.api.BaseItemDto item : mItems) {
                 add(new BaseItemDtoBaseRowItem(item));
             }

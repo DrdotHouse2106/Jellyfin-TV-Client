@@ -177,6 +177,28 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         return mItems.size() > mCurrentIndex ? mItems.get(mCurrentIndex) : null;
     }
 
+    /** Jellyfin-TV-Client („Mitgucken“): Wiedergabe hat begonnen, der Sprung zur Startposition ist erledigt. */
+    public boolean isStartedPlayback() {
+        return hasInitializedVideoManager() && finishedInitialSeek;
+    }
+
+    /** Jellyfin-TV-Client („Mitgucken“): Es läuft ruhig – kein Laden, kein Sprung unterwegs. */
+    public boolean isSteadyPlayback() {
+        return isStartedPlayback() && isPlaying() && !wasSeeking && currentSkipPos == 0;
+    }
+
+    /** Jellyfin-TV-Client („Mitgucken“): genaue Stelle direkt vom Player. */
+    public long getPlayerPosition() {
+        return hasInitializedVideoManager() ? mVideoManager.getCurrentPosition() : mCurrentPosition;
+    }
+
+    /** Jellyfin-TV-Client („Mitgucken“): kurz anhalten, ohne dass es als Pause gilt. */
+    public void setPlayerRunning(boolean running) {
+        if (!hasInitializedVideoManager()) return;
+        if (running) mVideoManager.play();
+        else mVideoManager.pause();
+    }
+
     public boolean hasInitializedVideoManager() {
         return mVideoManager != null && mVideoManager.isInitialized();
     }
@@ -424,6 +446,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
                 mPlaybackState = PlaybackState.PLAYING; // won't get another onPrepared call
                 mFragment.setFadingEnabled(true);
                 startReportLoop();
+                org.jellyfin.androidtv.tvclient.WatchTogether.onUserPlay();
                 break;
             case BUFFERING:
                 // onPrepared should take care of it
@@ -878,6 +901,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         stopReportLoop();
         // start a slower report for pause state to keep session alive
         startPauseReportLoop();
+        org.jellyfin.androidtv.tvclient.WatchTogether.onUserPause();
 
     }
 
@@ -1056,9 +1080,18 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
         if (mCurrentStreamInfo == null) return;
 
+        // Jellyfin-TV-Client: „Mitgucken“ – der Sprung zur Startposition zählt nicht als Eingabe
+        if (finishedInitialSeek) org.jellyfin.androidtv.tvclient.WatchTogether.onUserSeek(pos);
+
         // rebuild the stream
         // if an older device uses exoplayer to play a transcoded stream but falls back to the generic http stream instead of hls, rebuild the stream
-        if (!mVideoManager.isSeekable()) {
+        // Jellyfin-TV-Client: auch bei HLS mit unverändertem Bild, sonst kommen externe Untertitel nach dem Spulen zu spät.
+        // Der erste Sprung zur Startposition bleibt im Player: Die Umwandlung beginnt dort passend zur Abspielliste.
+        final boolean reloadHls = finishedInitialSeek && !isLiveTv && mVideoManager.isSeekable()
+                && mCurrentStreamInfo.getPlayMethod() != PlayMethod.DIRECT_PLAY
+                && org.jellyfin.androidtv.tvclient.HlsSeek.needsReload(mCurrentStreamInfo.getMediaUrl());
+        final long reloadPosition = pos;
+        if (reloadHls || !mVideoManager.isSeekable()) {
             Timber.d("Seek method - rebuilding the stream");
             //mkv transcodes require re-start of stream for seek
             mVideoManager.stopPlayback();
@@ -1069,10 +1102,18 @@ public class PlaybackController implements PlaybackControllerNotifiable {
                 public void onResponse(StreamInfo response) {
                     if (!isActive()) return;
                     mCurrentStreamInfo = response;
-                    if (mVideoManager != null) {
+                    if (mVideoManager == null) return;
+                    if (!reloadHls) {
                         mVideoManager.setMediaStreamInfo(api.getValue(), response);
                         mVideoManager.start();
+                        return;
                     }
+                    mVideoManager.setMediaStreamInfo(api.getValue(), response, reloadPosition);
+                    // Automatisches Überspringen hängt am alten Stream und muss neu angemeldet werden
+                    PlaybackControllerHelperKt.applyMediaSegments(PlaybackController.this, getCurrentlyPlayingItem(), () -> {
+                        if (mVideoManager != null) mVideoManager.start();
+                        return null;
+                    });
                 }
 
                 @Override
@@ -1241,6 +1282,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     }
 
     private void itemComplete() {
+        BaseItemDto completed = getCurrentlyPlayingItem();
+        org.jellyfin.androidtv.tvclient.WatchTogether.onCompleted(completed == null ? null : completed.getId());
         interactionTracker.onEpisodeWatched();
         stop();
         resetPlayerErrors();

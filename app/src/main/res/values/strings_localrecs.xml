@@ -367,4 +367,13 @@
     <string name="tvclient_crash_title">Quallenkino closed unexpectedly several times</string>
     <string name="tvclient_crash_message">The app crashed shortly after starting several times. A newer version may fix the problem.</string>
     <string name="tvclient_crash_start">Start normally</string>
+    <!-- Mitgucken auf zweitem Fernseher -->
+    <string name="tvclient_together">Watch on another TV too</string>
+    <string name="tvclient_together_none">No other TV found. Open Quallenkino there with the same profile.</string>
+    <string name="tvclient_together_started">Now also playing on “%1$s”</string>
+    <string name="tvclient_together_joined">Watching along with “%1$s”</string>
+    <string name="tvclient_together_stop">Stop watching along with “%1$s”</string>
+    <string name="tvclient_together_ended">No longer watching along</string>
+    <string name="tvclient_together_no_answer">“%1$s” does not respond. Is Quallenkino open and up to date there?</string>
+    <string name="tvclient_together_update">Update Quallenkino on this TV first to watch along.</string>
 </resources>
