@@ -23,6 +23,7 @@ import org.jellyfin.androidtv.auth.model.ServerVersionNotSupported
 import org.jellyfin.androidtv.auth.model.User
 import org.jellyfin.androidtv.auth.store.AuthenticationPreferences
 import org.jellyfin.androidtv.auth.store.AuthenticationStore
+import org.jellyfin.androidtv.tvclient.DeviceName
 import org.jellyfin.androidtv.util.apiclient.JellyfinImage
 import org.jellyfin.androidtv.util.apiclient.JellyfinImageSource
 import org.jellyfin.androidtv.util.apiclient.getUrl
@@ -99,7 +100,7 @@ class AuthenticationRepositoryImpl(
 	}.flowOn(Dispatchers.IO)
 
 	private fun authenticateQuickConnect(server: Server, secret: String) = flow {
-		val api = jellyfin.createApi(server.address, deviceInfo = defaultDeviceInfo)
+		val api = jellyfin.createApi(server.address, deviceInfo = DeviceName.named(defaultDeviceInfo))
 		val result = try {
 			val response = api.userApi.authenticateWithQuickConnect(secret)
 			response.content

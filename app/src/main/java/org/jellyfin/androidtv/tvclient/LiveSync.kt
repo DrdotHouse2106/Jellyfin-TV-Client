@@ -11,7 +11,7 @@ object LiveSync {
 	const val WRAP_MS = (1L shl 33) / 90
 
 	/** Weiter auseinander gehören die Zeitmarken nicht zum selben Strom. */
-	const val MAX_WAIT_MS = 30_000L
+	const val MAX_WAIT_MS = 45_000L
 
 	sealed interface Step {
 		data object None : Step

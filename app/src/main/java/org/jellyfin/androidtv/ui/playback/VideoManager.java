@@ -154,7 +154,10 @@ public class VideoManager {
                 Timber.e("***** Got error from player");
                 // Jellyfin-TV-Client: Fehler für einen Problembericht merken
                 org.jellyfin.androidtv.tvclient.ProblemReports.onPlayerError(error);
-                if (mPlaybackControllerNotifiable != null) mPlaybackControllerNotifiable.onError();
+                // Live-TV, das schon lief: bei Netzfehlern neu verbinden statt umwandeln
+                boolean network = error.errorCode >= 2000 && error.errorCode < 3000;
+                boolean reconnecting = network && hasPlayed() && mPlaybackControllerNotifiable != null && mPlaybackControllerNotifiable.onLiveInterrupted();
+                if (!reconnecting && mPlaybackControllerNotifiable != null) mPlaybackControllerNotifiable.onError();
                 stopProgressLoop();
             }
 
@@ -221,6 +224,11 @@ public class VideoManager {
                 Timber.d("Tracks changed");
             }
         });
+    }
+
+    /** Jellyfin-TV-Client: Seit dem Laden lief schon etwas (sonst kann der Sender auch ganz fehlen). */
+    private boolean hasPlayed() {
+        return mExoPlayer != null && mExoPlayer.getCurrentPosition() > 1_000;
     }
 
     public void subscribe(@NonNull PlaybackControllerNotifiable notifier) {
@@ -718,12 +726,15 @@ public class VideoManager {
             @Override
             public void run() {
                 if (mExoPlayer == null || mExoPlayer.getPlaybackState() != Player.STATE_BUFFERING || !mExoPlayer.getPlayWhenReady()) return;
-                if (bufferWatch.check(mExoPlayer.getBufferedPosition(), android.os.SystemClock.elapsedRealtime())) {
+                boolean live = hasPlayed() && mPlaybackControllerNotifiable != null && mPlaybackControllerNotifiable.isLiveStream();
+                long limit = live ? org.jellyfin.androidtv.tvclient.BufferStallWatch.LIVE_STALL_MS : org.jellyfin.androidtv.tvclient.BufferStallWatch.STALL_MS;
+                if (bufferWatch.check(mExoPlayer.getBufferedPosition(), android.os.SystemClock.elapsedRealtime(), limit)) {
                     long position = mExoPlayer.getCurrentPosition();
                     long buffered = mExoPlayer.getBufferedPosition();
                     // Puffer gut gefüllt, Uhr steht: Der Decoder läuft nicht an (auch frisch geladen und im Remux nicht) –
                     // dann muss der Server das Bild neu kodieren. Sonst (Puffer leer) wie ein Abspielfehler
                     boolean decoder = buffered - position > 5_000;
+                    if (live && !decoder && mPlaybackControllerNotifiable.onLiveInterrupted()) return;
                     String text = bufferWatch.describe(position, buffered, mExoPlayer.getDuration()) + ". " + stallDetails()
                             + (decoder ? " – Decoder läuft nicht an, Neustart mit Umwandlung des Bildes" : " – Neustart ohne Direktwiedergabe");
                     Timber.w(text);

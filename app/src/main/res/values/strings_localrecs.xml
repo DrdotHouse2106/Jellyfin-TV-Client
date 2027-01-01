@@ -376,4 +376,8 @@
     <string name="tvclient_together_ended">No longer watching along</string>
     <string name="tvclient_together_no_answer">“%1$s” does not respond. Is Quallenkino open and up to date there?</string>
     <string name="tvclient_together_update">Update Quallenkino on this TV first to watch along.</string>
+    <!-- Gerätename -->
+    <string name="tvclient_device_name">Name of this device</string>
+    <string name="tvclient_device_name_value">This device: %1$s</string>
+    <string name="tvclient_device_name_hint">How other TVs (watch together), the phone remote and the server see this device, e.g. “Living room”.</string>
 </resources>

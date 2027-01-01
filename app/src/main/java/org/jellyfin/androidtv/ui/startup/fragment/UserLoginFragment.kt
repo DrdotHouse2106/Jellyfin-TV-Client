@@ -19,7 +19,10 @@ import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.auth.model.UnavailableQuickConnectState
 import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.databinding.FragmentUserLoginBinding
+import org.jellyfin.androidtv.di.defaultDeviceInfo
+import org.jellyfin.androidtv.tvclient.DeviceName
 import org.jellyfin.androidtv.ui.startup.UserLoginViewModel
+import org.jellyfin.sdk.model.DeviceInfo
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
@@ -34,6 +37,7 @@ class UserLoginFragment : Fragment() {
 
 	private val userLoginViewModel: UserLoginViewModel by activityViewModel()
 	private val backgroundService: BackgroundService by inject()
+	private val defaultDevice: DeviceInfo by inject(defaultDeviceInfo)
 	private var _binding: FragmentUserLoginBinding? = null
 	private val binding get() = _binding!!
 
@@ -58,6 +62,10 @@ class UserLoginFragment : Fragment() {
 		binding.cancel.setOnClickListener { parentFragmentManager.popBackStack() }
 		binding.useCredentials.setOnClickListener { setLoginMethod<UserLoginCredentialsFragment>() }
 		binding.useQuickconnect.setOnClickListener { setLoginMethod<UserLoginQuickConnectFragment>() }
+
+		// Jellyfin-TV-Client: Gerät schon beim Anmelden benennen
+		showDeviceName(DeviceName.named(defaultDevice).name)
+		binding.deviceName.setOnClickListener { DeviceName.edit(requireContext(), defaultDevice) { showDeviceName(it) } }
 
 		return binding.root
 	}
@@ -89,6 +97,10 @@ class UserLoginFragment : Fragment() {
 				}.launchIn(this)
 			}
 		}
+	}
+
+	private fun showDeviceName(name: String) {
+		_binding?.deviceName?.text = getString(R.string.tvclient_device_name_value, name)
 	}
 
 	override fun onDestroyView() {

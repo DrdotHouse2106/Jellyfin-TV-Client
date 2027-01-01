@@ -1402,11 +1402,27 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         itemComplete();
     }
 
+    @Override
+    public boolean onLiveInterrupted() {
+        return isLiveTv && restartLiveStream();
+    }
+
+    @Override
+    public boolean isLiveStream() {
+        return isLiveTv;
+    }
+
     /** Jellyfin-TV-Client: Live-TV endet nie von selbst – reißt der Sendestrom ab, denselben Sender neu verbinden. */
     private boolean restartLiveStream() {
         if (mFragment == null) return false;
         final long wait = liveReconnect.next(android.os.SystemClock.elapsedRealtime());
         if (wait < 0) return false;
+
+        // Nach einem früheren Fehler umgewandelt: beim neuen Verbinden wieder direkt versuchen
+        if (playbackRetries > 0 && Instant.now().toEpochMilli() - lastPlaybackError > 30000) {
+            playbackRetries = 0;
+            directStreamLiveTv = userPreferences.getValue().get(UserPreferences.Companion.getLiveTvDirectPlayEnabled());
+        }
 
         final BaseItemDto channel = getCurrentlyPlayingItem();
         Timber.w("Live-TV: Sendestrom zu Ende, neu verbinden in %d ms", wait);
