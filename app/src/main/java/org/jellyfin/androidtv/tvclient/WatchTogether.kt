@@ -3,6 +3,7 @@ package org.jellyfin.androidtv.tvclient
 import android.content.Context
 import android.os.SystemClock
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
@@ -45,6 +46,9 @@ import kotlin.math.abs
  * gleicht sich an (kurz anhalten, minimal schneller oder springen). Hakt der zweite, läuft der erste weiter. Pause,
  * Spulen und Titelwechsel gelten in beide Richtungen. Die Nachrichten laufen als Jellyfin-Befehl über den Server,
  * nur zwischen Geräten desselben Profils.
+ *
+ * „Immer zusammen“ ([WatchTogetherPair]): Gekoppelte Fernseher verbinden sich bei jeder Wiedergabe von selbst, sobald
+ * auf beiden Quallenkino offen ist, und beenden auch zusammen.
  */
 object WatchTogether {
 	private const val TICK_MS = 500L
@@ -58,6 +62,14 @@ object WatchTogether {
 	private const val CLOCK_EVERY_MS = 300_000L
 	private const val MAX_QUEUE = 30
 	private const val MAX_SEEKS = 4
+	private const val PAIR_TICK_MS = 2_000L
+	private const val PAIR_SEARCH_MS = 15_000L
+	private const val PAIR_RETRY_MS = 60_000L
+	private const val PAIR_FRESH_MS = 20_000L
+	private const val PAIR_ACK_MS = 8_000L
+
+	/** So lange nach dem Verlassen des Players warten: Geht das Gerät gerade aus, läuft der andere weiter. */
+	private const val GONE_MS = 1_500L
 
 	data class Target(val sessionId: String, val name: String)
 
@@ -66,6 +78,8 @@ object WatchTogether {
 		val own: Target,
 		val partner: Target,
 		val leader: Boolean,
+		/** Ohne Zutun verbunden: keine Meldung, wenn der andere nicht antwortet. */
+		val auto: Boolean = false,
 	) {
 		val startedAt = SystemClock.elapsedRealtime()
 		var confirmed = !leader
@@ -97,12 +111,20 @@ object WatchTogether {
 		var nudgeWorks = true
 		var nudgedFrom: Long? = null
 		var seeks = 0
+
+		var partnerDevice = ""
+		/** Hier kam der Player wegen eines Fehlers nicht weiter. */
+		var failed = false
+		var goneAt = 0L
+		var pairAsked = false
 	}
 
 	private var link: Link? = null
 	private var ticker: Job? = null
 	private var correction: Job? = null
 	private var applying = false
+	private var pairWatch: Job? = null
+	private var pairRetryAt = 0L
 	private var clockOffset = 0L
 	private val sendLock = Mutex()
 
@@ -122,6 +144,15 @@ object WatchTogether {
 	/** Name des verbundenen Fernsehers oder `null`. */
 	val partnerName: String? get() = link?.partner?.name
 
+	/** Fest gekoppelter Fernseher dieses Profils oder `null`. */
+	val pair: WatchTogetherPair? get() = userId?.let { WatchTogetherPair.load(context, it) }
+
+	private fun savePair(pair: WatchTogetherPair?) {
+		userId?.let { WatchTogetherPair.save(context, it, pair) }
+	}
+
+	private fun Link.isPaired() = partnerDevice.isNotEmpty() && pair?.device == partnerDevice
+
 	// Auswahl und Verbindung
 
 	/** Andere Geräte mit offenem Quallenkino und demselben Profil. */
@@ -139,7 +170,9 @@ object WatchTogether {
 
 	private suspend fun ownTarget(): Target? = sessions().firstOrNull { it.deviceId == api.deviceInfo.id }?.toTarget()
 
-	fun start(target: Target) {
+	fun start(target: Target, always: Boolean = false) = start(target, always, auto = false)
+
+	private fun start(target: Target, always: Boolean, auto: Boolean) {
 		scope.launch {
 			leave(notify = false)
 			val own = attempt { ownTarget() }
@@ -147,14 +180,15 @@ object WatchTogether {
 			val controller = controller()
 			val item = controller?.itemId()
 			if (own == null || controller == null || item == null) {
-				toast(context.getString(R.string.tvclient_together_no_answer, target.name))
+				if (!auto) toast(context.getString(R.string.tvclient_together_no_answer, target.name))
 				return@launch
 			}
-			val new = Link(UUID.randomUUID().toString(), own, target, leader = true)
+			val new = Link(UUID.randomUUID().toString(), own, target, leader = true, auto = auto)
+			new.pairAsked = always
 			new.ownItem = item
 			new.queue = currentQueue(item)
 			link = new
-			send(new, state(new, controller, WatchTogetherMessage.INVITE, WatchTogetherMessage.ITEM))
+			send(new, state(new, controller, WatchTogetherMessage.INVITE, WatchTogetherMessage.ITEM).copy(auto = auto))
 			startTicker()
 		}
 	}
@@ -165,6 +199,108 @@ object WatchTogether {
 		send(old, message(old, WatchTogetherMessage.LEAVE))
 		unlink()
 		if (notify) toast(context.getString(R.string.tvclient_together_ended))
+	}
+
+	/** Gekoppelt und hier bewusst beendet: Der andere beendet auch. */
+	private fun leaveBoth(link: Link) {
+		send(link, message(link, WatchTogetherMessage.LEAVE, WatchTogetherMessage.STOP))
+		unlink()
+	}
+
+	// Immer zusammen
+
+	/** Den gerade verbundenen Fernseher fest koppeln. */
+	fun pairWithPartner() {
+		val active = link ?: return
+		if (!active.confirmed) {
+			active.pairAsked = true
+			return
+		}
+		active.pairAsked = false
+		send(active, message(active, WatchTogetherMessage.PAIR))
+		scope.launch {
+			delay(PAIR_ACK_MS)
+			if (link === active && !active.isPaired()) toast(context.getString(R.string.tvclient_together_no_answer, active.partner.name))
+		}
+	}
+
+	/** Kopplung auf beiden Geräten aufheben; was läuft, läuft weiter. */
+	fun unpair() {
+		val old = pair ?: return
+		savePair(null)
+		leave(notify = false)
+		toast(context.getString(R.string.tvclient_pair_off, old.name))
+		scope.launch {
+			val partner = attempt { sessions() }?.firstOrNull { it.deviceId == old.device }?.toTarget() ?: return@launch
+			sendUnpair(partner.sessionId)
+		}
+	}
+
+	private fun sendUnpair(sessionId: String) = sendTo(
+		sessionId,
+		WatchTogetherMessage(link = "pair", kind = WatchTogetherMessage.UNPAIR, from = api.deviceInfo.id, name = "", seq = 1, device = api.deviceInfo.id),
+	)
+
+	private fun onPaired(active: Link, message: WatchTogetherMessage) {
+		if (message.device.isEmpty()) return
+		savePair(WatchTogetherPair(message.device, active.partner.name))
+		toast(context.getString(R.string.tvclient_pair_on, active.partner.name))
+		if (message.what != WatchTogetherMessage.ACK) send(active, message(active, WatchTogetherMessage.PAIR, WatchTogetherMessage.ACK))
+	}
+
+	/** Läuft hier etwas und ist der gekoppelte Fernseher (auch erst später) erreichbar, kommt er dazu. */
+	fun watchPair() {
+		if (pairWatch?.isActive == true) return
+		pairWatch = scope.launch {
+			var seen: String? = null
+			var freshUntil = 0L
+			var searchAt = 0L
+			while (true) {
+				delay(PAIR_TICK_MS)
+				val now = SystemClock.elapsedRealtime()
+				val controller = controller()
+				val item = controller?.itemId()
+				if (controller == null || item == null) {
+					seen = null
+					continue
+				}
+				// Gemeinsam Gestartetes ist danach nicht „neu“
+				if (link != null) {
+					seen = item
+					freshUntil = 0
+					continue
+				}
+				if (item != seen) {
+					seen = item
+					freshUntil = now + PAIR_FRESH_MS
+					searchAt = 0
+				}
+				if (now < searchAt || now < pairRetryAt || !controller.isSteadyPlayback) continue
+				val paired = pair ?: continue
+				searchAt = now + PAIR_SEARCH_MS
+				val session = attempt { sessions() }.orEmpty()
+					.firstOrNull { it.deviceId == paired.device && it.client == api.clientInfo.name && it.supportsRemoteControl }
+				val target = session?.toTarget()
+				val playing = session?.nowPlayingItem
+				val partner = when {
+					target == null -> WatchTogetherPair.Partner.MISSING
+					playing == null -> WatchTogetherPair.Partner.IDLE
+					playing.type == BaseItemKind.AUDIO -> WatchTogetherPair.Partner.MUSIC
+					playing.id.toString() == item -> WatchTogetherPair.Partner.SAME_ITEM
+					else -> WatchTogetherPair.Partner.OTHER_ITEM
+				}
+				if (target == null || link != null || !WatchTogetherPair.invites(partner, now < freshUntil, api.deviceInfo.id, paired.device)) continue
+				if (target.name != paired.name) savePair(paired.copy(name = target.name))
+				Timber.i("Mitgucken: gekoppelter Fernseher kommt dazu (%s)", partner)
+				start(target, always = false, auto = true)
+			}
+		}
+	}
+
+	/** Player gab nach Fehlern auf: Der andere läuft weiter. */
+	@JvmStatic
+	fun onFailed() {
+		link?.failed = true
 	}
 
 	private fun unlink() {
@@ -213,7 +349,7 @@ object WatchTogether {
 
 	private fun message(link: Link, kind: String, what: String = "") = WatchTogetherMessage(
 		link = link.id, kind = kind, from = link.own.sessionId, name = link.own.name,
-		seq = ++link.seq, ack = link.partnerAction, what = what,
+		seq = ++link.seq, ack = link.partnerAction, what = what, device = api.deviceInfo.id,
 	)
 
 	private fun state(link: Link, controller: PlaybackController, kind: String, what: String = "", position: Long? = null): WatchTogetherMessage {
@@ -233,6 +369,10 @@ object WatchTogether {
 
 	private fun send(link: Link, message: WatchTogetherMessage) {
 		link.sentAt = SystemClock.elapsedRealtime()
+		sendTo(link.partner.sessionId, message)
+	}
+
+	private fun sendTo(sessionId: String, message: WatchTogetherMessage) {
 		val user = userId ?: return
 		// Ältere Fassungen zeigen nur diesen Hinweis an
 		val hint = if (message.kind == WatchTogetherMessage.INVITE) mapOf("Text" to context.getString(R.string.tvclient_together_update)) else emptyMap()
@@ -242,7 +382,7 @@ object WatchTogether {
 					withTimeout(5_000) {
 						withContext(Dispatchers.IO) {
 							api.sessionApi.sendFullGeneralCommand(
-								link.partner.sessionId,
+								sessionId,
 								GeneralCommand(GeneralCommandType.DISPLAY_MESSAGE, user, hint + message.toArguments()),
 							)
 						}
@@ -309,23 +449,41 @@ object WatchTogether {
 		if (command.controllingUserId != userId) return@withContext
 		val message = WatchTogetherMessage.parse(command.arguments) ?: return@withContext
 
-		if (message.kind == WatchTogetherMessage.INVITE) return@withContext accept(message)
+		if (message.kind == WatchTogetherMessage.UNPAIR) {
+			val old = pair?.takeIf { it.device == message.device } ?: return@withContext
+			savePair(null)
+			toast(context.getString(R.string.tvclient_pair_off, old.name))
+			return@withContext
+		}
+		if (message.kind == WatchTogetherMessage.INVITE) {
+			// Hier schon aufgehoben, dort noch nicht
+			if (message.auto && (pair == null || pair?.device != message.device)) {
+				sendUnpair(message.from)
+				return@withContext
+			}
+			return@withContext accept(message)
+		}
 
 		val active = link?.takeIf { it.id == message.link } ?: return@withContext
 		if (message.seq <= active.partnerSeq) return@withContext
 		active.partnerSeq = message.seq
 		active.heardAt = SystemClock.elapsedRealtime()
+		if (message.device.isNotEmpty()) active.partnerDevice = message.device
 
 		when (message.kind) {
 			WatchTogetherMessage.HELLO -> if (!active.confirmed) {
 				active.confirmed = true
 				toast(context.getString(R.string.tvclient_together_started, active.partner.name))
+				if (active.pairAsked) pairWithPartner()
 			}
+			WatchTogetherMessage.PAIR -> onPaired(active, message)
 			WatchTogetherMessage.STATE -> if (!active.leader) onLeaderState(active, message)
 			WatchTogetherMessage.ACTION -> if (active.leader) onFollowerAction(active, message)
 			WatchTogetherMessage.LEAVE -> {
+				val stop = message.what == WatchTogetherMessage.STOP && active.isPaired()
 				unlink()
-				toast(context.getString(R.string.tvclient_together_ended))
+				if (stop) remotely { controller()?.endPlayback(true) }
+				else toast(context.getString(R.string.tvclient_together_ended))
 			}
 		}
 	}
@@ -337,6 +495,7 @@ object WatchTogether {
 		attempt { syncClock() }
 		val new = Link(message.link, own, Target(message.from, message.name.ifBlank { "TV" }), leader = false)
 		new.partnerSeq = message.seq
+		new.partnerDevice = message.device
 		link = new
 		send(new, message(new, WatchTogetherMessage.HELLO))
 		toast(context.getString(R.string.tvclient_together_joined, new.partner.name))
@@ -476,7 +635,8 @@ object WatchTogether {
 		if (!link.confirmed && now - link.startedAt > CONFIRM_TIMEOUT_MS) {
 			val name = link.partner.name
 			leave(notify = false)
-			toast(context.getString(R.string.tvclient_together_no_answer, name))
+			if (link.auto) pairRetryAt = now + PAIR_RETRY_MS
+			else toast(context.getString(R.string.tvclient_together_no_answer, name))
 			return false
 		}
 		if (now - link.heardAt > PARTNER_TIMEOUT_MS) {
@@ -490,14 +650,20 @@ object WatchTogether {
 			val waiting = (link.launching != null && now < link.launchUntil) ||
 				(link.completedAt > 0 && now - link.completedAt < NEXT_ITEM_TIMEOUT_MS)
 			if (!waiting) {
-				// Player verlassen: Der andere spielt für sich weiter
-				leave()
+				// Player verlassen: Der andere spielt für sich weiter, außer bei „Immer zusammen“
+				if (link.goneAt == 0L) link.goneAt = now
+				val paired = link.isPaired()
+				if (paired && now - link.goneAt < GONE_MS) return true
+				val visible = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+				if (WatchTogetherPair.stopsPartner(paired, visible, link.launching != null, link.completedAt > 0, link.failed)) leaveBoth(link)
+				else leave()
 				return false
 			}
 			if (now - link.sentAt >= ALIVE_EVERY_MS) send(link, message(link, WatchTogetherMessage.ALIVE))
 			return true
 		}
 
+		link.goneAt = 0
 		if (item == link.launching) link.launching = null
 		if (item != link.ownItem) {
 			val changedHere = link.ownItem != null && link.launching == null && (link.leader || item != link.remote?.item)

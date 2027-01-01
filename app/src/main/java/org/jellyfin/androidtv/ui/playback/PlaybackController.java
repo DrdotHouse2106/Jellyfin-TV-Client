@@ -309,6 +309,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             play(mCurrentPosition);
         } else {
             mPlaybackState = PlaybackState.ERROR;
+            org.jellyfin.androidtv.tvclient.WatchTogether.onFailed();
             if (mFragment != null) {
                 Utils.showToast(mFragment.getContext(), mFragment.getString(R.string.too_many_errors));
                 mFragment.closePlayer();

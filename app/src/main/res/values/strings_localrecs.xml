@@ -409,4 +409,11 @@
     <string name="tvclient_device_name">Name of this device</string>
     <string name="tvclient_device_name_value">This device: %1$s</string>
     <string name="tvclient_device_name_hint">How other TVs (watch together), the phone remote and the server see this device, e.g. “Living room”.</string>
+    <!-- Immer zusammen -->
+    <string name="tvclient_pair_title">Always together</string>
+    <string name="tvclient_pair_with">Always together with “%1$s”</string>
+    <string name="tvclient_pair_stop">Stop “always together” with “%1$s”</string>
+    <string name="tvclient_pair_on">Now always together with “%1$s”</string>
+    <string name="tvclient_pair_off">No longer together with “%1$s”</string>
+    <string name="tvclient_pair_hint">Whatever starts on one of the two TVs also plays on the other, as soon as Quallenkino is open there.</string>
 </resources>

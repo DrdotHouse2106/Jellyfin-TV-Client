@@ -409,4 +409,11 @@
     <string name="tvclient_device_name">Name dieses Geräts</string>
     <string name="tvclient_device_name_value">Dieses Gerät: %1$s</string>
     <string name="tvclient_device_name_hint">So heißt dieses Gerät für andere Fernseher (Mitgucken), die Handy-Fernbedienung und den Server, z. B. „Wohnzimmer“.</string>
+    <!-- Immer zusammen -->
+    <string name="tvclient_pair_title">Immer zusammen</string>
+    <string name="tvclient_pair_with">Immer zusammen mit „%1$s“</string>
+    <string name="tvclient_pair_stop">„Immer zusammen“ mit „%1$s“ aufheben</string>
+    <string name="tvclient_pair_on">Ab jetzt immer zusammen mit „%1$s“</string>
+    <string name="tvclient_pair_off">Nicht mehr zusammen mit „%1$s“</string>
+    <string name="tvclient_pair_hint">Was auf einem der beiden Fernseher startet, läuft auch auf dem anderen, sobald dort Quallenkino offen ist.</string>
 </resources>
