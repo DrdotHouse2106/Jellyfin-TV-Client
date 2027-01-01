@@ -37,9 +37,15 @@ class WatchTogetherAction(
 		view: View,
 	) {
 		dismissPopup()
+		val pair = WatchTogether.pair
+		if (pair != null) {
+			show(videoPlayerAdapter, context, view, listOf(context.getString(R.string.tvclient_pair_stop, pair.name))) { WatchTogether.unpair() }
+			return
+		}
 		val partner = WatchTogether.partnerName
 		if (partner != null) {
-			show(videoPlayerAdapter, context, view, listOf(context.getString(R.string.tvclient_together_stop, partner))) { WatchTogether.leave() }
+			val labels = listOf(context.getString(R.string.tvclient_together_stop, partner), context.getString(R.string.tvclient_pair_with, partner))
+			show(videoPlayerAdapter, context, view, labels) { if (it == 0) WatchTogether.leave() else WatchTogether.pairWithPartner() }
 			return
 		}
 		loading = ProcessLifecycleOwner.get().lifecycleScope.launch {
@@ -54,7 +60,11 @@ class WatchTogetherAction(
 			when {
 				!view.isAttachedToWindow -> Unit
 				targets.isEmpty() -> Toast.makeText(context, R.string.tvclient_together_none, Toast.LENGTH_LONG).show()
-				else -> show(videoPlayerAdapter, context, view, targets.map { it.name }) { WatchTogether.start(targets[it]) }
+				else -> {
+					// Erst alle einmalig, darunter alle fest gekoppelt
+					val labels = targets.map { it.name } + targets.map { context.getString(R.string.tvclient_pair_with, it.name) }
+					show(videoPlayerAdapter, context, view, labels) { WatchTogether.start(targets[it % targets.size], always = it >= targets.size) }
+				}
 			}
 		}
 	}
