@@ -3,6 +3,9 @@ package org.jellyfin.androidtv.tvclient
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.os.Build
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -222,12 +225,20 @@ object TvClientLocalAddress {
 	 */
 	private fun currentNetwork(): String? = runCatching {
 		val context = KoinJavaComponent.get<Context>(Context::class.java)
-		val connectivity = context.getSystemService(ConnectivityManager::class.java)
-		val properties = connectivity.getLinkProperties(connectivity.activeNetwork) ?: return null
+		val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+		val properties = connectivity.getLinkProperties(activeNetwork(connectivity)) ?: return null
 		val gateway = properties.routes.filter { it.isDefaultRoute }.mapNotNull { it.gateway?.hostAddress }.sorted()
 		val dns = properties.dnsServers.mapNotNull { it.hostAddress }.sorted()
 		networkKey(gateway, dns, properties.domains)
 	}.getOrNull()
+
+	/** Aktives Netz; vor Android 6 über den Netztyp gesucht. */
+	@Suppress("DEPRECATION")
+	private fun activeNetwork(connectivity: ConnectivityManager): Network? =
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) connectivity.activeNetwork
+		else connectivity.activeNetworkInfo?.let { active ->
+			connectivity.allNetworks.firstOrNull { connectivity.getNetworkInfo(it)?.type == active.type }
+		}
 
 	/** Kennung aus Gateway, DNS und Domain (testbar). Ohne Gateway keine Kennung. */
 	fun networkKey(gateways: List<String>, dns: List<String>, domains: String?): String? {
@@ -323,11 +334,13 @@ object TvClientLocalAddress {
 			override fun onStart(owner: LifecycleOwner) = recheck()
 		})
 		runCatching {
-			val connectivity = context.getSystemService(ConnectivityManager::class.java)
-			connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+			val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+			val callback = object : ConnectivityManager.NetworkCallback() {
 				override fun onAvailable(network: Network) = recheck()
 				override fun onLost(network: Network) = recheck()
-			})
+			}
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) connectivity.registerDefaultNetworkCallback(callback)
+			else connectivity.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), callback)
 		}.onFailure { Timber.w(it, "Netzwechsel können nicht beobachtet werden") }
 	}
 }

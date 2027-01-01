@@ -83,7 +83,7 @@ class MediaSegmentRepositoryImpl(
 		// Always return no action for unsupported types
 		if (!MediaSegmentRepository.SupportedTypes.contains(type)) return MediaSegmentAction.NOTHING
 
-		return mediaTypeActions.getOrDefault(type, MediaSegmentAction.NOTHING)
+		return mediaTypeActions[type] ?: MediaSegmentAction.NOTHING
 	}
 
 	override fun setDefaultSegmentTypeAction(type: MediaSegmentType, action: MediaSegmentAction) {
