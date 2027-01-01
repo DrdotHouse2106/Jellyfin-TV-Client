@@ -311,8 +311,8 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         secondaryActionsAdapter.add(zoomAction);
         secondaryActionsAdapter.add(sleepTimerAction);
 
+        secondaryActionsAdapter.add(watchTogetherAction);
         if (!playerAdapter.isLiveTv()) {
-            secondaryActionsAdapter.add(watchTogetherAction);
             secondaryActionsAdapter.add(problemReportAction);
         }
     }

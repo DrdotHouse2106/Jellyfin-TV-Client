@@ -87,6 +87,7 @@ public class VideoManager {
 
     private final UserPreferences userPreferences = KoinJavaComponent.get(UserPreferences.class);
     @Nullable private AssHandler assHandler;
+    private final org.jellyfin.androidtv.tvclient.LiveClock liveClock = new org.jellyfin.androidtv.tvclient.LiveClock();
     private final HttpDataSource.Factory exoPlayerHttpDataSourceFactory = KoinJavaComponent.get(HttpDataSource.Factory.class);
 
     public VideoManager(@NonNull Activity activity, @NonNull View view, @NonNull PlaybackOverlayFragmentHelper helper) {
@@ -269,13 +270,13 @@ public class VideoManager {
             // libass: Schriften aus den MKV-Anhängen, eigene Darstellung über dem Bild
             AssSubtitleParserFactory assParserFactory = new AssSubtitleParserFactory(assHandler);
             ExtractorsFactory assExtractorsFactory = AssPlayerKt.withAssMkvSupport(extractorsFactory, assParserFactory, assHandler);
-            DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory);
+            DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, liveClock.wrap(assExtractorsFactory));
             mediaSourceFactory.setSubtitleParserFactory(assParserFactory);
             exoPlayerBuilder.setMediaSourceFactory(mediaSourceFactory);
             exoPlayerBuilder.setRenderersFactory(AssPlayerKt.withAssSupport(defaultRendererFactory, assHandler));
         } else {
             exoPlayerBuilder.setRenderersFactory(defaultRendererFactory);
-            exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory));
+            exoPlayerBuilder.setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, liveClock.wrap(extractorsFactory)));
         }
 
         exoPlayerBuilder.setAudioAttributes(new AudioAttributes.Builder()
@@ -337,6 +338,11 @@ public class VideoManager {
             lastExoPlayerPosition = mExoPlayerCurrentPosition;
             return mExoPlayerCurrentPosition;
         }
+    }
+
+    /** Jellyfin-TV-Client („Mitgucken“): Zeitmarke des Sendestroms in ms oder -1. */
+    public long getLiveClock() {
+        return mExoPlayer == null ? -1 : liveClock.at(mExoPlayer.getCurrentPosition());
     }
 
     public boolean isPlaying() {

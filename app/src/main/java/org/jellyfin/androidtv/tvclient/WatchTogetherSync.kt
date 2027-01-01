@@ -48,6 +48,9 @@ data class WatchTogetherMessage(
 		const val SEEK = "seek"
 		const val ITEM = "item"
 
+		/** Live-TV: Der andere soll [positionMs] lang warten. */
+		const val HOLD = "hold"
+
 		fun isMessage(arguments: Map<String, String?>) = arguments.keys.any { it.equals(KEY, ignoreCase = true) }
 
 		/** `null`: keine oder unvollständige Nachricht. */
