@@ -118,7 +118,10 @@ android {
 
 	lint {
 		lintConfig = file("$rootDir/android-lint.xml")
-		abortOnError = false
+		abortOnError = true
+		textReport = true
+		explainIssues = false
+		checkOnly += "NewApi"
 		sarifReport = true
 		checkDependencies = true
 	}

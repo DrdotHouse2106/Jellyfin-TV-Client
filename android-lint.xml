@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <lint>
+    <issue id="NewApi" severity="fatal" />
     <issue id="BinaryOperationInTimber" severity="error" />
     <issue id="ConvertToWebp" severity="warning" />
     <issue id="DuplicateStrings" severity="ignore" />
