@@ -3,6 +3,7 @@ package org.jellyfin.androidtv.tvclient
 import android.content.Context
 import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.preference.UserPreferences
+import org.jellyfin.androidtv.util.locale
 import org.jellyfin.preference.booleanPreference
 import org.jellyfin.preference.stringPreference
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -77,7 +78,7 @@ object TvClientSubtitles {
 		add(Locale.getDefault().language)
 		runCatching {
 			val context = KoinJavaComponent.get<Context>(Context::class.java)
-			add(context.resources.configuration.locales[0].language)
+			add(context.locale.language)
 		}
 		runCatching {
 			val user = KoinJavaComponent.get<UserRepository>(UserRepository::class.java).currentUser.value

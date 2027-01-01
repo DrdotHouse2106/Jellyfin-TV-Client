@@ -27,6 +27,7 @@ import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.fragmentDestination
 import org.jellyfin.androidtv.ui.presentation.CardPresenter
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
+import org.jellyfin.androidtv.util.locale
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.koin.java.KoinJavaComponent
 import timber.log.Timber
@@ -143,7 +144,7 @@ object YearReview {
 	}
 
 	fun words(context: Context) = Words(
-		german = context.resources.configuration.locales[0].language == "de",
+		german = context.locale.language == "de",
 		hour = context.getString(R.string.tvclient_year_hour), hours = context.getString(R.string.tvclient_year_hours),
 		movie = context.getString(R.string.tvclient_year_movie), movies = context.getString(R.string.tvclient_year_movies),
 		episode = context.getString(R.string.tvclient_year_episode), episodes = context.getString(R.string.tvclient_year_episodes),
