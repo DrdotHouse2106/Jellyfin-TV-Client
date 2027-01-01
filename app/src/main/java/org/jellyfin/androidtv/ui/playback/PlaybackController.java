@@ -211,6 +211,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         return hasInitializedVideoManager() ? mVideoManager.getCurrentPosition() : mCurrentPosition;
     }
 
+    /** Jellyfin-TV-Client („Mitgucken“): Zeitmarke des Sendestroms in ms oder -1. */
+    public long getLiveClock() {
+        return isLiveTv && hasInitializedVideoManager() ? mVideoManager.getLiveClock() : -1;
+    }
+
     /** Jellyfin-TV-Client („Mitgucken“): kurz anhalten, ohne dass es als Pause gilt. */
     public void setPlayerRunning(boolean running) {
         if (!hasInitializedVideoManager()) return;

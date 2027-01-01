@@ -91,6 +91,7 @@ public class VideoManager {
 
     private final UserPreferences userPreferences = KoinJavaComponent.get(UserPreferences.class);
     @Nullable private AssHandler assHandler;
+    private final org.jellyfin.androidtv.tvclient.LiveClock liveClock = new org.jellyfin.androidtv.tvclient.LiveClock();
     private final HttpDataSource.Factory exoPlayerHttpDataSourceFactory = KoinJavaComponent.get(HttpDataSource.Factory.class);
 
     public VideoManager(@NonNull Activity activity, @NonNull View view, @NonNull PlaybackOverlayFragmentHelper helper) {
@@ -273,14 +274,14 @@ public class VideoManager {
             // libass: Schriften aus den MKV-Anhängen, eigene Darstellung über dem Bild
             AssSubtitleParserFactory assParserFactory = new AssSubtitleParserFactory(assHandler);
             ExtractorsFactory assExtractorsFactory = MkvNestedSeekHeadKt.withNestedSeekHeads(AssPlayerKt.withAssMkvSupport(extractorsFactory, assParserFactory, assHandler));
-            DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, assExtractorsFactory);
+            DefaultMediaSourceFactory mediaSourceFactory = new DefaultMediaSourceFactory(dataSourceFactory, liveClock.wrap(assExtractorsFactory));
             mediaSourceFactory.setSubtitleParserFactory(assParserFactory);
             // Jellyfin-TV-Client: Video lädt weiter, während externe Untertitel noch ausstehen
             exoPlayerBuilder.setMediaSourceFactory(new org.jellyfin.playback.media3.exoplayer.VideoFirstMediaSourceFactory(mediaSourceFactory));
             exoPlayerBuilder.setRenderersFactory(AssPlayerKt.withAssSupport(defaultRendererFactory, assHandler));
         } else {
             exoPlayerBuilder.setRenderersFactory(defaultRendererFactory);
-            exoPlayerBuilder.setMediaSourceFactory(new org.jellyfin.playback.media3.exoplayer.VideoFirstMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, MkvNestedSeekHeadKt.withNestedSeekHeads(extractorsFactory))));
+            exoPlayerBuilder.setMediaSourceFactory(new org.jellyfin.playback.media3.exoplayer.VideoFirstMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, liveClock.wrap(MkvNestedSeekHeadKt.withNestedSeekHeads(extractorsFactory)))));
         }
 
         BufferLength bufferLength = userPreferences.get(UserPreferences.Companion.getBufferLength());
@@ -357,6 +358,11 @@ public class VideoManager {
             lastExoPlayerPosition = mExoPlayerCurrentPosition;
             return mExoPlayerCurrentPosition;
         }
+    }
+
+    /** Jellyfin-TV-Client („Mitgucken“): Zeitmarke des Sendestroms in ms oder -1. */
+    public long getLiveClock() {
+        return mExoPlayer == null ? -1 : liveClock.at(mExoPlayer.getCurrentPosition());
     }
 
     public boolean isPlaying() {

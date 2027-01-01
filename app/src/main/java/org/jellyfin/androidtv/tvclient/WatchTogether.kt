@@ -26,6 +26,8 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.itemsApi
 import org.jellyfin.sdk.api.client.extensions.sessionApi
 import org.jellyfin.sdk.api.client.extensions.timeSyncApi
+import org.jellyfin.sdk.api.client.extensions.userLibraryApi
+import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.GeneralCommand
 import org.jellyfin.sdk.model.api.GeneralCommandType
 import org.jellyfin.sdk.model.api.SessionInfoDto
@@ -216,11 +218,12 @@ object WatchTogether {
 
 	private fun state(link: Link, controller: PlaybackController, kind: String, what: String = "", position: Long? = null): WatchTogetherMessage {
 		val item = controller.itemId().orEmpty()
-		val steady = what.isEmpty() && controller.isSteadyPlayback
+		val clock = if (controller.isLiveTv) controller.liveClock else null
+		val steady = what.isEmpty() && controller.isSteadyPlayback && (clock == null || clock >= 0)
 		return message(link, kind, what).copy(
 			item = item,
 			queue = if (what == WatchTogetherMessage.ITEM) currentQueue(item) else emptyList(),
-			positionMs = position ?: if (steady) controller.playerPosition else controller.currentPosition,
+			positionMs = position ?: clock?.coerceAtLeast(0) ?: if (steady) controller.playerPosition else controller.currentPosition,
 			at = serverNow(),
 			playing = !controller.isPaused,
 			steady = steady,
@@ -273,6 +276,7 @@ object WatchTogether {
 	@JvmStatic
 	fun onUserSeek(position: Long) {
 		val active = link?.takeIf { !applying } ?: return
+		if (controller()?.isLiveTv == true) return
 		stopCorrection()
 		report(active, WatchTogetherMessage.SEEK, position)
 	}
@@ -359,7 +363,7 @@ object WatchTogether {
 		}
 
 		link.launching = null
-		if (message.what == WatchTogetherMessage.SEEK) {
+		if (message.what == WatchTogetherMessage.SEEK && !controller.isLiveTv) {
 			val target = WatchTogetherSync.expected(message.positionMs, message.at, message.speed, serverNow())
 			if (abs(target - controller.currentPosition) > 1_000) seek(controller, target)
 			return
@@ -386,7 +390,11 @@ object WatchTogether {
 		} else if (controller != null && controller.itemId() == message.item) when (message.what) {
 			WatchTogetherMessage.PAUSE -> if (!controller.isPaused) remotely { controller.pause() }
 			WatchTogetherMessage.PLAY -> if (controller.isPaused) remotely { controller.play(controller.currentPosition) }
-			WatchTogetherMessage.SEEK -> {
+			WatchTogetherMessage.HOLD -> if (controller.isLiveTv && !controller.isPaused) {
+				stopCorrection()
+				hold(link, controller, message.positionMs.coerceAtMost(LiveSync.MAX_WAIT_MS))
+			}
+			WatchTogetherMessage.SEEK -> if (!controller.isLiveTv) {
 				seek(controller, message.positionMs)
 				what = WatchTogetherMessage.SEEK
 				position = message.positionMs
@@ -425,14 +433,21 @@ object WatchTogether {
 			val found = attempt {
 				withContext(Dispatchers.IO) { api.itemsApi.getItems(ids = uuids, fields = ItemRepository.itemFields).content.items }
 			}.orEmpty().associateBy { it.id }
-			val items = uuids.mapNotNull { found[it] }
+			var items = uuids.mapNotNull { found[it] }
+			// Sender: einzeln laden, die Liste liefert sie nicht vollständig
+			val first = uuids.firstOrNull()
+			if (first != null && (items.firstOrNull()?.id != first || items.first().type == BaseItemKind.TV_CHANNEL)) {
+				val single = attempt { withContext(Dispatchers.IO) { api.userLibraryApi.getItem(first).content } }
+				if (single != null) items = listOf(single)
+			}
 			if (WatchTogether.link !== link || link.launching != message.item) return@launch
 			if (items.firstOrNull()?.id?.toString() != message.item) {
 				Timber.w("Mitgucken: Titel nicht gefunden")
 				leave()
 				return@launch
 			}
-			val start = if (message.playing) WatchTogetherSync.expected(message.positionMs, message.at, message.speed, serverNow()) else message.positionMs
+			val live = items.first().type == BaseItemKind.TV_CHANNEL
+			val start = if (live) 0L else if (message.playing) WatchTogetherSync.expected(message.positionMs, message.at, message.speed, serverNow()) else message.positionMs
 			koin<PlaybackLauncher>().launch(context, items, start.toInt(), controller() != null, 0)
 		}
 	}
@@ -521,7 +536,14 @@ object WatchTogether {
 		if (now < link.settleUntil) return
 
 		val expected = WatchTogetherSync.expected(remote.positionMs, remote.at, remote.speed, serverNow())
-		link.samples += controller.playerPosition - expected
+		val live = controller.isLiveTv
+		if (live) {
+			val clock = controller.liveClock
+			if (clock < 0) return
+			link.samples += LiveSync.drift(clock, expected)
+		} else {
+			link.samples += controller.playerPosition - expected
+		}
 		if (link.samples.size < 3) return
 		val drift = WatchTogetherSync.median(link.samples)
 		link.samples.clear()
@@ -531,31 +553,18 @@ object WatchTogether {
 		if (link.learnLead) link.lead = WatchTogetherSync.nextLead(link.lead, drift)
 		link.learnLead = false
 
+		if (live) {
+			alignLive(link, controller, now, drift, remote.speed)
+			return
+		}
+
 		when (val step = WatchTogetherSync.decide(drift, link.nudgeWorks)) {
 			WatchTogetherSync.Step.None -> link.seeks = 0
 			is WatchTogetherSync.Step.Hold -> {
 				Timber.i("Mitgucken: %d ms voraus, kurz anhalten", drift)
-				correct(link) {
-					controller.setPlayerRunning(false)
-					try {
-						delay(step.ms)
-					} finally {
-						if (!controller.isPaused) controller.setPlayerRunning(true)
-					}
-				}
+				hold(link, controller, step.ms)
 			}
-			is WatchTogetherSync.Step.Nudge -> {
-				Timber.i("Mitgucken: %d ms zurück, etwas schneller", -drift)
-				link.nudgedFrom = drift
-				correct(link) {
-					controller.playbackSpeed = remote.speed * (1 + WatchTogetherSync.NUDGE)
-					try {
-						delay(step.ms)
-					} finally {
-						controller.playbackSpeed = remote.speed
-					}
-				}
-			}
+			is WatchTogetherSync.Step.Nudge -> nudge(link, controller, drift, step.ms, remote.speed)
 			WatchTogetherSync.Step.Seek -> {
 				val target = expected + link.lead
 				// Kurz vor Schluss nicht mehr springen; klappt es mehrfach nicht, eine Minute Ruhe geben
@@ -569,6 +578,55 @@ object WatchTogether {
 				link.settleUntil = now + 1_500
 				seek(controller, target)
 				link.learnLead = true
+			}
+		}
+	}
+
+	/** Live-TV: Vorspulen geht nicht, also wartet immer der vordere. */
+	private fun alignLive(link: Link, controller: PlaybackController, now: Long, drift: Long, speed: Float) {
+		when (val step = LiveSync.decide(drift, link.nudgeWorks)) {
+			LiveSync.Step.None -> link.seeks = 0
+			is LiveSync.Step.Hold -> {
+				Timber.i("Mitgucken: live %d ms voraus, kurz anhalten", drift)
+				hold(link, controller, step.ms)
+			}
+			is LiveSync.Step.Nudge -> nudge(link, controller, drift, step.ms, speed)
+			is LiveSync.Step.LeaderHold -> {
+				if (++link.seeks > MAX_SEEKS) {
+					link.seeks = 0
+					link.settleUntil = now + 60_000
+					return
+				}
+				Timber.i("Mitgucken: live %d ms zurück, der andere wartet", -drift)
+				link.remote = null
+				link.settleUntil = now + step.ms + 2_000
+				report(link, WatchTogetherMessage.HOLD, step.ms)
+			}
+			LiveSync.Step.Lost -> {
+				Timber.w("Mitgucken: live %d ms daneben, nicht vergleichbar", drift)
+				link.settleUntil = now + 30_000
+			}
+		}
+	}
+
+	private fun hold(link: Link, controller: PlaybackController, ms: Long) = correct(link) {
+		controller.setPlayerRunning(false)
+		try {
+			delay(ms)
+		} finally {
+			if (!controller.isPaused) controller.setPlayerRunning(true)
+		}
+	}
+
+	private fun nudge(link: Link, controller: PlaybackController, drift: Long, ms: Long, speed: Float) {
+		Timber.i("Mitgucken: %d ms zurück, etwas schneller", -drift)
+		link.nudgedFrom = drift
+		correct(link) {
+			controller.playbackSpeed = speed * (1 + WatchTogetherSync.NUDGE)
+			try {
+				delay(ms)
+			} finally {
+				controller.playbackSpeed = speed
 			}
 		}
 	}
