@@ -529,6 +529,13 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 			Hint(stringResource(R.string.tvclient_local_unconfirmed))
 		}
 
+		// Name dieses Geräts (Mitgucken, Handy-Fernbedienung, Server)
+		val defaultDevice = remember { org.koin.java.KoinJavaComponent.get<org.jellyfin.sdk.model.DeviceInfo>(org.jellyfin.sdk.model.DeviceInfo::class.java, org.jellyfin.androidtv.di.defaultDeviceInfo) }
+		var deviceName by remember { mutableStateOf(DeviceName.named(defaultDevice).name) }
+		Section(stringResource(R.string.tvclient_device_name))
+		ActionChip(deviceName, R.drawable.ic_tv) { DeviceName.edit(context, defaultDevice) { deviceName = it } }
+		Hint(stringResource(R.string.tvclient_device_name_hint))
+
 		Section(stringResource(R.string.tvclient_quick_more))
 		ActionChip(stringResource(R.string.tvclient_quick_more_button), R.drawable.ic_settings) {
 			settingsViewModel.show()

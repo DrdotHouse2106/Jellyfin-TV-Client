@@ -10,6 +10,9 @@ class BufferStallWatch {
 	companion object {
 		/** So lange darf das Puffern ohne jeden Fortschritt dauern. */
 		const val STALL_MS = 20_000L
+
+		/** Live-TV, das schon lief: Nachschub kommt laufend, also früher neu verbinden. */
+		const val LIVE_STALL_MS = 8_000L
 	}
 
 	private var lastBuffered = -1L
@@ -23,13 +26,14 @@ class BufferStallWatch {
 	/**
 	 * Regelmäßig aufrufen, solange der Player puffert und abspielen soll. true = hängt (einmal je Hänger).
 	 */
-	fun check(bufferedMs: Long, now: Long): Boolean {
+	@JvmOverloads
+	fun check(bufferedMs: Long, now: Long, limitMs: Long = STALL_MS): Boolean {
 		if (bufferedMs != lastBuffered || since < 0) {
 			lastBuffered = bufferedMs
 			since = now
 			return false
 		}
-		if (now - since < STALL_MS) return false
+		if (now - since < limitMs) return false
 		since = now
 		return true
 	}

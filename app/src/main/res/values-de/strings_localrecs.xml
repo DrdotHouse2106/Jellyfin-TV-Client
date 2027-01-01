@@ -405,4 +405,8 @@
     <string name="tvclient_together_ended">Mitgucken beendet</string>
     <string name="tvclient_together_no_answer">„%1$s“ antwortet nicht. Ist Quallenkino dort offen und aktuell?</string>
     <string name="tvclient_together_update">Zum Mitgucken hier zuerst Quallenkino aktualisieren.</string>
+    <!-- Gerätename -->
+    <string name="tvclient_device_name">Name dieses Geräts</string>
+    <string name="tvclient_device_name_value">Dieses Gerät: %1$s</string>
+    <string name="tvclient_device_name_hint">So heißt dieses Gerät für andere Fernseher (Mitgucken), die Handy-Fernbedienung und den Server, z. B. „Wohnzimmer“.</string>
 </resources>
