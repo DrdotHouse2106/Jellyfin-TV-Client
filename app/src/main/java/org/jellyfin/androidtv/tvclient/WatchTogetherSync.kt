@@ -22,6 +22,10 @@ data class WatchTogetherMessage(
 	/** Wiedergabe läuft ruhig – nur dann taugt die Position zum Angleichen. */
 	val steady: Boolean = false,
 	val speed: Float = 1f,
+	/** Gerätekennung des Absenders („Immer zusammen“). */
+	val device: String = "",
+	/** Einladung ohne Zutun, weil die Geräte gekoppelt sind. */
+	val auto: Boolean = false,
 ) {
 	fun toArguments(): Map<String, String> = mapOf(
 		KEY to VERSION,
@@ -30,6 +34,7 @@ data class WatchTogetherMessage(
 		"QkItem" to item, "QkQueue" to queue.joinToString(","),
 		"QkPosition" to positionMs.toString(), "QkAt" to at.toString(),
 		"QkPlaying" to playing.toString(), "QkSteady" to steady.toString(), "QkSpeed" to speed.toString(),
+		"QkDevice" to device, "QkAuto" to auto.toString(),
 	)
 
 	companion object {
@@ -42,6 +47,14 @@ data class WatchTogetherMessage(
 		const val ACTION = "action"
 		const val ALIVE = "alive"
 		const val LEAVE = "leave"
+
+		/** „Immer zusammen“ einrichten bzw. aufheben. */
+		const val PAIR = "pair"
+		const val UNPAIR = "unpair"
+		const val ACK = "ack"
+
+		/** Mit [LEAVE]: auch dort beenden. */
+		const val STOP = "stop"
 
 		const val PAUSE = "pause"
 		const val PLAY = "play"
@@ -73,6 +86,8 @@ data class WatchTogetherMessage(
 				playing = text("QkPlaying").toBoolean(),
 				steady = text("QkSteady").toBoolean(),
 				speed = text("QkSpeed").toFloatOrNull()?.takeIf { it in 0.25f..4f } ?: 1f,
+				device = text("QkDevice"),
+				auto = text("QkAuto").toBoolean(),
 			)
 		}
 	}

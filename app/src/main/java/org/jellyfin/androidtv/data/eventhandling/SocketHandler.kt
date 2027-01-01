@@ -59,6 +59,9 @@ class SocketHandler(
 	private val lifecycle: Lifecycle,
 ) {
 	init {
+		// Jellyfin-TV-Client: fest gekoppelten Fernseher bei jeder Wiedergabe dazuholen
+		lifecycle.coroutineScope.launch(Dispatchers.Main) { WatchTogether.watchPair() }
+
 		lifecycle.coroutineScope.launch(Dispatchers.IO) {
 			lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
 				subscribe(this)

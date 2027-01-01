@@ -480,6 +480,17 @@ private fun QuickSettings(onChooseAvatar: () -> Unit) {
 		ActionChip(deviceName, R.drawable.ic_tv) { DeviceName.edit(context, defaultDevice) { deviceName = it } }
 		Hint(stringResource(R.string.tvclient_device_name_hint))
 
+		// Fest gekoppelter zweiter Fernseher
+		var pair by remember { mutableStateOf(WatchTogether.pair) }
+		pair?.let { current ->
+			Section(stringResource(R.string.tvclient_pair_title))
+			ActionChip(stringResource(R.string.tvclient_pair_stop, current.name), R.drawable.ic_tvclient_together) {
+				WatchTogether.unpair()
+				pair = null
+			}
+			Hint(stringResource(R.string.tvclient_pair_hint))
+		}
+
 		Section(stringResource(R.string.tvclient_quick_more))
 		ActionChip(stringResource(R.string.tvclient_quick_more_button), R.drawable.ic_settings) {
 			context.startActivity(ActivityDestinations.userPreferences(context))
