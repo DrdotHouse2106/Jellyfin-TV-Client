@@ -127,6 +127,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     private boolean isLiveTv = false;
     private boolean directStreamLiveTv;
     private int playbackRetries = 0;
+    private final org.jellyfin.androidtv.tvclient.LiveReconnect liveReconnect = new org.jellyfin.androidtv.tvclient.LiveReconnect();
     private long lastPlaybackError = 0;
 
     private Display.Mode[] mDisplayModes;
@@ -1448,7 +1449,25 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     @Override
     public void onCompletion() {
         Timber.i("On Completion fired");
+        if (isLiveTv && restartLiveStream()) return;
         itemComplete();
+    }
+
+    /** Jellyfin-TV-Client: Live-TV endet nie von selbst – reißt der Sendestrom ab, denselben Sender neu verbinden. */
+    private boolean restartLiveStream() {
+        if (mFragment == null) return false;
+        final long wait = liveReconnect.next(android.os.SystemClock.elapsedRealtime());
+        if (wait < 0) return false;
+
+        final BaseItemDto channel = getCurrentlyPlayingItem();
+        Timber.w("Live-TV: Sendestrom zu Ende, neu verbinden in %d ms", wait);
+        stop();
+        mHandler.postDelayed(() -> {
+            // Inzwischen beendet oder umgeschaltet
+            if (mFragment == null || mPlaybackState != PlaybackState.IDLE || getCurrentlyPlayingItem() != channel) return;
+            play(0);
+        }, wait);
+        return true;
     }
 
     @Override
